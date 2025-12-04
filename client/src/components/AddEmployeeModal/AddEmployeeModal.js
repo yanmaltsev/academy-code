@@ -1,0 +1,227 @@
+import React, { useState, useEffect } from 'react';
+import './AddEmployeeModal.css';
+
+const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
+  const [formData, setFormData] = useState({
+    name: '',
+    surname: '',
+    login: '',
+    password: '',
+    id_type: ''
+  });
+  const [positions, setPositions] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState('');
+
+  // Загружаем должности при открытии модального окна
+  useEffect(() => {
+    if (isOpen) {
+      loadPositions();
+      // Сбрасываем форму при открытии
+      setFormData({
+        name: '',
+        surname: '',
+        login: '',
+        password: '',
+        id_type: ''
+      });
+      setMessage('');
+    }
+  }, [isOpen]);
+
+  const loadPositions = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('http://localhost:5000/api/employees/positions', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        setPositions(data.positions);
+      } else {
+        setMessage('Ошибка загрузки должностей');
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки должностей:', error);
+      setMessage('Ошибка подключения к серверу');
+    }
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+
+    // Валидация
+    if (!formData.name || !formData.surname || !formData.login || !formData.password || !formData.id_type) {
+      setMessage('Все поля обязательны для заполнения');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('http://localhost:5000/api/employees', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setMessage('Сотрудник успешно добавлен');
+        
+        // Закрываем модальное окно через секунду и обновляем список
+        setTimeout(() => {
+          onClose();
+          if (onEmployeeAdded) {
+            onEmployeeAdded();
+          }
+        }, 1000);
+      } else {
+        setMessage(data.message || 'Ошибка добавления сотрудника');
+      }
+    } catch (error) {
+      console.error('Ошибка добавления сотрудника:', error);
+      setMessage('Ошибка подключения к серверу');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+        
+        {/* Заголовок модального окна */}
+        <div className="modal-header">
+          <h2 className="modal-title">Добавление сотрудника</h2>
+          <button className="close-button" onClick={onClose}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        {/* Форма добавления сотрудника */}
+        <form onSubmit={handleSubmit} className="add-employee-form">
+          <div className="add-employee-fields">
+            <div className="form-row">
+              <div className="form-group">
+                <label className="input-label">Имя</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  className="form-input"
+                  placeholder="Введите имя"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="input-label">Фамилия</label>
+                <input
+                  type="text"
+                  name="surname"
+                  value={formData.surname}
+                  onChange={handleInputChange}
+                  className="form-input"
+                  placeholder="Введите фамилию"
+                  required
+                />
+              </div>
+            </div>
+            <div className="form-row">
+                <div className="form-group">
+                    <label className="input-label">Логин</label>
+                    <input
+                        type="text"
+                        name="login"
+                        value={formData.login}
+                        onChange={handleInputChange}
+                        className="form-input"
+                        placeholder="Введите логин"
+                        required
+                    />
+                    </div>
+
+                    <div className="form-group">
+                    <label className="input-label">Пароль</label>
+                    <input
+                        type="password"
+                        name="password"
+                        value={formData.password}
+                        onChange={handleInputChange}
+                        className="form-input"
+                        placeholder="Введите пароль"
+                        required
+                    />
+                </div>
+            </div>
+
+            <div className="form-group">
+              <label className="input-label">Должность</label>
+              <select
+                name="id_type"
+                value={formData.id_type}
+                onChange={handleInputChange}
+                className="form-select"
+                required
+              >
+                <option value="">Выберите должность</option>
+                {positions.map((position) => (
+                  <option key={position.id} value={position.id}>
+                    {position.ru_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Сообщение */}
+          {message && (
+            <div className={`add-employee-message ${message.includes('успешно') ? 'success' : 'error'}`}>
+              {message}
+            </div>
+          )}
+
+          {/* Кнопка добавления */}
+          <div className="add-employee-actions">
+            <button 
+              type="submit" 
+              className="button button-primary"
+              disabled={loading}
+            >
+              {loading ? 'Добавление...' : 'Добавить'}
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  );
+};
+
+export default AddEmployeeModal;

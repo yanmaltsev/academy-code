@@ -1,0 +1,39 @@
+@import '../styles/variables.css';
+
+.join-community-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.join-community-content {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.shield-icon-large {
+  color: var(--text-dark);
+  margin-bottom: var(--spacing-lg);
+}
+
+.join-community-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.2;
+  margin-bottom: var(--spacing-md);
+}
+
+.join-community-description {
+  font-size: 1.2rem;
+  color: var(--text-gray);
+  line-height: 1.6;
+  margin-bottom: var(--spacing-md);
+}
+
+.join-community-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}

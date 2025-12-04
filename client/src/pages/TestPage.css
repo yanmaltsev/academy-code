@@ -1,0 +1,106 @@
+@import '../styles/variables.css';
+
+.test-content {
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    max-width: 900px;
+    margin: auto;
+    margin-bottom: 40px;
+}
+
+.test-header{
+    max-width: 900px;
+    margin: auto;
+    line-height: 2.8rem;
+}
+
+.question-card {
+    padding: 24px;
+}
+
+.question-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.question-image {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+}
+
+.question-img {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.answers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.answer-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 6px 0px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.answer-radio {
+    margin-top: 2px;
+    cursor: pointer;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 3px;
+    outline: none;
+    position: relative;
+    vertical-align: middle;
+}
+
+/* Цвет выделения */
+.answer-radio:checked {
+    background-color: var(--primary-color);
+    border: var(--primary-color);
+}
+
+.answer-text {
+    font-size: 1rem;
+    color: var(--text-dark);
+    line-height: 1.4;
+    flex: 1;
+}
+
+.test-footer {
+    display: flex;
+    margin-top: 10px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0px 24px;
+}
+
+.progress{
+    padding: 0px 24px;
+}
+
+.results-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.score-footer{
+    color: var(--text-gray);
+}

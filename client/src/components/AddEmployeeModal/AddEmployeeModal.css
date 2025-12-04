@@ -1,0 +1,48 @@
+@import '../../styles/variables.css';
+
+/* Форма добавления сотрудника */
+.add-employee-form {
+  padding: 24px;
+}
+
+.add-employee-fields {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.add-employee-message {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-top: 20px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.add-employee-message.success {
+  background: #f0f9f0;
+  color: #2d5a2d;
+  border: 1px solid #c8e6c9;
+}
+
+.add-employee-message.error {
+  background: #fee;
+  color: #c33;
+  border: 1px solid #fcc;
+}
+
+.add-employee-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}

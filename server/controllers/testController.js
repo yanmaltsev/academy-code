@@ -1,0 +1,158 @@
+const pool = require('../config/database');
+
+const getTest = async (req, res) => {
+    const { lessonId } = req.params;
+    const userId = req.user.id; // Получаем ID пользователя из middleware аутентификации
+
+    try {
+        const testQuery = 'SELECT id, name, id_course FROM lessons WHERE id = $1 AND type = 3';
+        const testResult = await pool.query(testQuery, [lessonId]);
+
+        if (testResult.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Тест не найден'
+            });
+        }
+
+        const test = testResult.rows[0];
+
+        const questionsQuery = `
+            SELECT 
+                id,
+                question,
+                image
+            FROM questions 
+            WHERE id_test = $1
+            ORDER BY id
+        `;
+
+        const questionsResult = await pool.query(questionsQuery, [lessonId]);
+
+        const answersQuery = `
+            SELECT 
+                id,
+                answer,
+                id_question,
+                correct
+            FROM answers 
+            WHERE id_test = $1
+            ORDER BY id_question, id
+        `;
+
+        const answersResult = await pool.query(answersQuery, [lessonId]);
+
+        // Проверяем, есть ли предыдущая попытка
+        const previousAttemptQuery = `
+            SELECT score 
+            FROM users_lessons 
+            WHERE id_user = $1 AND id_lesson = $2
+        `;
+        const previousAttemptResult = await pool.query(previousAttemptQuery, [userId, lessonId]);
+
+        const previousAttempt = previousAttemptResult.rows.length > 0 ? previousAttemptResult.rows[0] : null;
+
+        res.json({
+            success: true,
+            test: test,
+            questions: questionsResult.rows,
+            answers: answersResult.rows,
+            previousAttempt: previousAttempt
+        });
+
+    } catch (error) {
+        console.error('Ошибка получения теста:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка сервера при получении теста'
+        });
+    }
+};
+
+const submitTest = async (req, res) => {
+  const { lessonId } = req.params;
+  const { answers } = req.body;
+  const userId = req.user.id;
+
+  try {
+    // Получаем все вопросы теста
+    const questionsQuery = 'SELECT id FROM questions WHERE id_test = $1';
+    const questionsResult = await pool.query(questionsQuery, [lessonId]);
+    
+    if (questionsResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Вопросы для теста не найдены'
+      });
+    }
+
+    const questions = questionsResult.rows;
+    let correctAnswersCount = 0;
+
+    // Проверяем каждый ответ
+    for (const question of questions) {
+      const userAnswerId = answers[question.id];
+      
+      if (userAnswerId) {
+        // Проверяем, правильный ли ответ
+        const answerCheckQuery = `
+          SELECT correct FROM answers 
+          WHERE id = $1 AND id_question = $2
+        `;
+        const answerCheckResult = await pool.query(answerCheckQuery, [userAnswerId, question.id]);
+        
+        if (answerCheckResult.rows.length > 0 && answerCheckResult.rows[0].correct) {
+          correctAnswersCount++;
+        }
+      }
+    }
+
+    const totalQuestions = questions.length;
+    const percentage = Math.round((correctAnswersCount / totalQuestions) * 100);
+
+    // Проверяем, существует ли уже запись в users_lessons для этого пользователя и теста
+    const checkExistingQuery = `
+      SELECT id FROM users_lessons 
+      WHERE id_user = $1 AND id_lesson = $2
+    `;
+    const existingResult = await pool.query(checkExistingQuery, [userId, lessonId]);
+
+    if (existingResult.rows.length > 0) {
+      // Обновляем существующую запись
+      const updateQuery = `
+        UPDATE users_lessons 
+        SET score = $1
+        WHERE id_user = $2 AND id_lesson = $3
+      `;
+      await pool.query(updateQuery, [correctAnswersCount, userId, lessonId]);
+    } else {
+      // Создаем новую запись
+      const insertQuery = `
+        INSERT INTO users_lessons (id_user, id_lesson, score)
+        VALUES ($1, $2, $3)
+      `;
+      await pool.query(insertQuery, [userId, lessonId, correctAnswersCount]);
+    }
+
+    res.json({
+      success: true,
+      results: {
+        correctAnswers: correctAnswersCount,
+        totalQuestions: totalQuestions,
+        percentage: percentage,
+      }
+    });
+
+  } catch (error) {
+    console.error('Ошибка проверки теста:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при проверке теста'
+    });
+  }
+};
+
+module.exports = {
+  getTest,
+  submitTest
+};

@@ -1,0 +1,16 @@
+const express = require('express');
+const { getEmployees, getPositions, addEmployee, getEmployeeProgress, getEmployee, getEmployeeCoursesWithProgress, getEmployeeActivity, resetEmployeeProgress } = require('../controllers/employeeController');
+const { authenticateToken } = require('../middleware/auth');
+
+const router = express.Router();
+
+router.get('/', authenticateToken, getEmployees);
+router.get('/positions', authenticateToken, getPositions);
+router.post('/', authenticateToken, addEmployee);
+router.get('/:employeeId', authenticateToken, getEmployee);
+router.get('/:employeeId/progress', authenticateToken, getEmployeeProgress);
+router.get('/:employeeId/courses-with-progress', authenticateToken, getEmployeeCoursesWithProgress);
+router.get('/:employeeId/activity', authenticateToken, getEmployeeActivity);
+router.post('/:employeeId/reset-progress', authenticateToken, resetEmployeeProgress);
+
+module.exports = router;

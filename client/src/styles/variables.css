@@ -1,0 +1,28 @@
+:root {
+  /* Цвета */
+  --primary-color: #039866;
+  --text-dark: #000000;
+  --text-gray: #666666;
+  --text-light: #999999;
+  --border-color: #dddddd;
+  --bg-white: #ffffff;
+  --bg-black: #000000;
+  
+  /* Отступы */
+  --spacing-sm: 1rem;
+  --spacing-md: 1.5rem;
+  --spacing-lg: 2rem;
+  --spacing-xl: 3rem;
+  
+  /* Шрифты */
+  --font-family: 'Arial', 'Helvetica', sans-serif;
+  --font-size-base: 1rem;
+  --font-size-sm: 0.875rem;
+  --font-size-lg: 1.125rem;
+  
+  /* Прочее */
+  --transition: all 0.3s ease;
+  --container-width: 98%;
+  --header-height: 70px;
+  --footer-height: 70px;
+}

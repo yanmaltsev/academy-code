@@ -1,0 +1,58 @@
+@import '../../../styles/variables.css';
+
+.footer {
+  background: var(--bg-white);
+  border-top: 1px solid var(--border-color);
+  height: var(--footer-height);
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  color: var(--text-gray);
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--footer-height);
+  font-size: var(--font-size-sm);
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+}
+
+.footer-right {
+  display: flex;
+  gap: var(--spacing-lg);
+  align-items: center;
+}
+
+.footer-link {
+  color: var(--text-gray);
+  text-decoration: none;
+  transition: var(--transition);
+  font-size: var(--font-size-sm);
+}
+
+.footer-link:hover {
+  color: var(--text-dark);
+}
+
+@media (max-width: 768px) {
+  .footer-content {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    text-align: center;
+  }
+  
+  .footer-right {
+    gap: var(--font-size-sm);
+  }
+  
+  .footer-link {
+    font-size: 0.8rem;
+  }
+}

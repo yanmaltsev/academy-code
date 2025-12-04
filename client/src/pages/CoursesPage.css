@@ -1,0 +1,28 @@
+@import '../styles/variables.css';
+
+/* Сетка курсов */
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.courses-stats {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 0px;
+  margin-bottom: 10px;
+}
+
+.course-name {
+  margin-bottom: 0px;
+}
+
+.courses-actions {
+    display: flex;
+    margin-top: 20px;
+    justify-content: space-between;
+    align-items: center;
+}

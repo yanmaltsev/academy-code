@@ -1,0 +1,441 @@
+const pool = require('../config/database');
+
+const getCoursesByTypes = async (req, res) => {
+  try {
+    const query = `
+      SELECT 
+        tu.id,
+        tu.ru_name,
+        tu.description_courses,
+        COUNT(c.id) as courses_count
+      FROM types_users tu
+      LEFT JOIN courses c ON tu.id = c.id_type
+      WHERE tu.id != 1
+      GROUP BY tu.id, tu.ru_name, tu.description_courses
+      ORDER BY tu.id
+    `;
+
+    const result = await pool.query(query);
+
+    res.json({
+      success: true,
+      courses: result.rows
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения курсов:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении курсов'
+    });
+  }
+};
+
+const getCoursesByPosition = async (req, res) => {
+  const { positionId } = req.params;
+  const userId = req.user.id;
+  const userType = req.user.type;
+
+  try {
+    // Сначала получаем название должности
+    const positionQuery = 'SELECT ru_name FROM types_users WHERE id = $1';
+    const positionResult = await pool.query(positionQuery, [positionId]);
+
+    if (positionResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Должность не найдена'
+      });
+    }
+
+    const positionName = positionResult.rows[0].ru_name;
+
+    let coursesQuery;
+    let queryParams = [];
+
+    if (userType === 'lpr') {
+      coursesQuery = `
+        SELECT 
+          c.id,
+          c.name,
+          COUNT(l.id) as lessons_count,
+          COALESCE(SUM(l.scores), 0) as total_scores,
+          ARRAY_AGG(
+            json_build_object(
+              'id', l.id,
+              'name', l.name,
+              'scores', l.scores
+            )
+          ) as lessons,
+          true as has_access
+        FROM courses c
+        LEFT JOIN lessons l ON c.id = l.id_course
+        WHERE c.id_type = $1
+        GROUP BY c.id, c.name
+        ORDER BY c.id
+      `;
+      queryParams = [positionId];
+    } else {
+      // Для обычного пользователя показываем только назначенные курсы
+      coursesQuery = `
+        SELECT 
+          c.id,
+          c.name,
+          COUNT(l.id) as lessons_count,
+          COALESCE(SUM(l.scores), 0) as total_scores,
+          ARRAY_AGG(
+            json_build_object(
+              'id', l.id,
+              'name', l.name,
+              'scores', l.scores
+            )
+          ) as lessons,
+          true as has_access
+        FROM courses c
+        LEFT JOIN lessons l ON c.id = l.id_course
+        INNER JOIN users_courses uc ON c.id = uc.id_course
+        WHERE c.id_type = $1 AND uc.id_user = $2
+        GROUP BY c.id, c.name
+        ORDER BY c.id
+      `;
+      queryParams = [positionId, userId];
+    }
+
+    const coursesResult = await pool.query(coursesQuery, queryParams);
+
+    res.json({
+      success: true,
+      positionName: positionName,
+      courses: coursesResult.rows,
+      userType: userType
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения курсов:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении курсов'
+    });
+  }
+};
+
+const getCourseWithLessons = async (req, res) => {
+  const { courseId } = req.params;
+
+  try {
+    // Получаем данные курса
+    const courseQuery = 'SELECT id, name, id_type FROM courses WHERE id = $1';
+    const courseResult = await pool.query(courseQuery, [courseId]);
+
+    if (courseResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Курс не найден'
+      });
+    }
+
+    const course = courseResult.rows[0];
+
+    // Получаем уроки курса с типами
+    const lessonsQuery = `
+      SELECT 
+        l.id,
+        l.name,
+        l.type,
+        l.link,
+        l.id_course,
+        l.duration,
+        l.scores,
+        tl.ru_name as type_name,
+        COUNT(q.id) as questions_count
+      FROM lessons l
+      LEFT JOIN types_lessons tl ON l.type = tl.id
+      LEFT JOIN questions q ON l.id = q.id_test AND l.type = 3
+      WHERE l.id_course = $1
+      GROUP BY l.id, l.name, l.type, l.link, l.id_course, l.duration, l.scores, tl.ru_name
+      ORDER BY l.id
+    `;
+
+    const lessonsResult = await pool.query(lessonsQuery, [courseId]);
+
+    res.json({
+      success: true,
+      course: course,
+      lessons: lessonsResult.rows
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения курса:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении курса'
+    });
+  }
+};
+
+const assignCourseToUsers = async (req, res) => {
+  const { 
+    course_ids, // Теперь массив ID курсов
+    user_ids_to_add = [], 
+    user_ids_to_remove = [],
+    is_multiple = false 
+  } = req.body;
+
+  try {
+    // Проверяем существование курсов
+    const courseQuery = 'SELECT id FROM courses WHERE id = ANY($1)';
+    const courseResult = await pool.query(courseQuery, [course_ids]);
+
+    if (courseResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Курсы не найдены'
+      });
+    }
+
+    // Начинаем транзакцию
+    await pool.query('BEGIN');
+
+    if (is_multiple) {
+      // Логика для назначения всех курсов
+      for (const user_id of user_ids_to_add) {
+        for (const course_id of course_ids) {
+          // Проверяем, не назначен ли уже курс
+          const checkQuery = 'SELECT id FROM users_courses WHERE id_user = $1 AND id_course = $2';
+          const checkResult = await pool.query(checkQuery, [user_id, course_id]);
+
+          if (checkResult.rows.length === 0) {
+            // Добавляем запись
+            const insertQuery = `
+              INSERT INTO users_courses (id_user, id_course)
+              VALUES ($1, $2)
+            `;
+            await pool.query(insertQuery, [user_id, course_id]);
+          }
+        }
+      }
+    } else {
+      // Логика для одного курса (оригинальная)
+      // Добавляем курс сотрудникам
+      if (user_ids_to_add.length > 0) {
+        for (const user_id of user_ids_to_add) {
+          const checkQuery = 'SELECT id FROM users_courses WHERE id_user = $1 AND id_course = $2';
+          const checkResult = await pool.query(checkQuery, [user_id, course_ids[0]]);
+
+          if (checkResult.rows.length === 0) {
+            const insertQuery = `
+              INSERT INTO users_courses (id_user, id_course)
+              VALUES ($1, $2)
+            `;
+            await pool.query(insertQuery, [user_id, course_ids[0]]);
+          }
+        }
+      }
+
+      // Удаляем курс у сотрудников
+      if (user_ids_to_remove.length > 0) {
+        for (const user_id of user_ids_to_remove) {
+          const deleteQuery = 'DELETE FROM users_courses WHERE id_user = $1 AND id_course = $2';
+          await pool.query(deleteQuery, [user_id, course_ids[0]]);
+        }
+      }
+    }
+
+    // Завершаем транзакцию
+    await pool.query('COMMIT');
+
+    let message = '';
+    if (is_multiple) {
+      message = `Все курсы (${course_ids.length}) назначены ${user_ids_to_add.length} сотрудникам`;
+    } else {
+      if (user_ids_to_add.length > 0 && user_ids_to_remove.length > 0) {
+        message = `Курс назначен ${user_ids_to_add.length} сотрудникам и снят с ${user_ids_to_remove.length} сотрудников`;
+      } else if (user_ids_to_add.length > 0) {
+        message = `Курс назначен ${user_ids_to_add.length} сотрудникам`;
+      } else if (user_ids_to_remove.length > 0) {
+        message = `Курс снят с ${user_ids_to_remove.length} сотрудников`;
+      } else {
+        message = 'Нет изменений для сохранения';
+      }
+    }
+
+    res.json({
+      success: true,
+      message: message
+    });
+
+  } catch (error) {
+    // Откатываем транзакцию в случае ошибки
+    await pool.query('ROLLBACK');
+    console.error('Ошибка обновления назначения курсов:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при обновлении назначения курсов'
+    });
+  }
+};
+
+const getCourseWithProgress = async (req, res) => {
+  const { courseId } = req.params;
+  const userId = req.user.id;
+
+  try {
+    // Получаем данные курса
+    const courseQuery = `
+      SELECT 
+        c.id,
+        c.name,
+        COUNT(DISTINCT l.id) as total_lessons,
+        SUM(l.scores) as total_scores
+      FROM courses c
+      LEFT JOIN lessons l ON c.id = l.id_course
+      WHERE c.id = $1
+      GROUP BY c.id, c.name
+    `;
+
+    const courseResult = await pool.query(courseQuery, [courseId]);
+
+    if (courseResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Курс не найден'
+      });
+    }
+
+    const course = courseResult.rows[0];
+
+    // Получаем прогресс пользователя по курсу
+    const progressQuery = `
+      SELECT 
+        COUNT(DISTINCT ul.id_lesson) as completed_lessons,
+        COALESCE(SUM(ul.score), 0) as earned_scores,
+        MIN(ul.datetime) as start_date,
+        MAX(ul.datetime) as last_activity
+      FROM users_lessons ul
+      LEFT JOIN lessons l ON ul.id_lesson = l.id
+      WHERE ul.id_user = $1 AND l.id_course = $2
+    `;
+
+    const progressResult = await pool.query(progressQuery, [userId, courseId]);
+
+    res.json({
+      success: true,
+      course: course,
+      progress: progressResult.rows[0] || {
+        completed_lessons: 0,
+        earned_scores: 0,
+        start_date: null,
+        last_activity: null
+      }
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения курса с прогрессом:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении курса с прогрессом'
+    });
+  }
+};
+
+// Получение активности по курсу
+const getCourseActivity = async (req, res) => {
+  const { courseId } = req.params;
+  const userId = req.user.id;
+
+  try {
+    const query = `
+      SELECT 
+        ul.datetime as datetime,
+        l.name as lesson_name,
+        l.type as lesson_type,
+        ul.score,
+        CASE 
+          WHEN l.type = 3 THEN 'test_completed'
+          ELSE 'lesson_completed'
+        END as type,
+        CASE 
+          WHEN l.type = 3 THEN (
+            SELECT COUNT(*) FROM questions q WHERE q.id_test = l.id
+          )
+          ELSE NULL
+        END as total_questions
+      FROM users_lessons ul
+      LEFT JOIN lessons l ON ul.id_lesson = l.id
+      WHERE ul.id_user = $1 AND l.id_course = $2
+      ORDER BY ul.datetime DESC
+    `;
+
+    const result = await pool.query(query, [userId, courseId]);
+
+    res.json({
+      success: true,
+      activity: result.rows
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения активности курса:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении активности курса'
+    });
+  }
+};
+
+// Получение статистики прогресса по курсу
+const getCourseProgressStats = async (req, res) => {
+  const { courseId } = req.params;
+  const userId = req.user.id;
+
+  try {
+    const query = `
+      SELECT 
+        COUNT(DISTINCT l.id) as total_lessons,
+        COUNT(DISTINCT ul.id_lesson) as completed_lessons,
+        COALESCE(SUM(l.scores), 0) as total_scores,
+        COALESCE(SUM(ul.score), 0) as earned_scores,
+        CASE 
+          WHEN SUM(l.scores) > 0 THEN ROUND((COALESCE(SUM(ul.score), 0) / SUM(l.scores)) * 100)
+          ELSE 0 
+        END as percentage,
+        MIN(ul.datetime) as start_date,
+        MAX(ul.datetime) as last_activity
+      FROM lessons l
+      LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $1
+      WHERE l.id_course = $2
+      GROUP BY l.id_course
+    `;
+
+    const result = await pool.query(query, [userId, courseId]);
+
+    res.json({
+      success: true,
+      progress: result.rows[0] || {
+        total_lessons: 0,
+        completed_lessons: 0,
+        total_scores: 0,
+        earned_scores: 0,
+        percentage: 0,
+        start_date: null,
+        last_activity: null
+      }
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения статистики курса:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении статистики курса'
+    });
+  }
+};
+
+module.exports = {
+  getCoursesByTypes,
+  getCoursesByPosition,
+  getCourseWithLessons,
+  assignCourseToUsers,
+  getCourseProgressStats,
+  getCourseWithProgress,
+  getCourseActivity
+};

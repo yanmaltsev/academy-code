@@ -1,0 +1,58 @@
+@import '../styles/variables.css';
+
+/* Поиск */
+.search-container {
+  position: relative;
+  width: 300px;
+}
+
+.add-icon {
+  color: white;
+}
+
+/* Сетка сотрудников */
+.employees-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.employee-card {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: var(--transition);
+}
+
+.employee-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.employee-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.employee-login {
+  color: var(--text-gray);
+  font-size: 0.9rem;
+  margin: 0;
+  margin-bottom: 30px;
+  line-height: 1.4;
+}
+
+.progress-footer{
+    margin-top: 30px;
+    color: var(--text-gray);
+    font-weight: 600;
+}
+
+.total-score{
+  color: var(--text-dark);
+}
