@@ -32,7 +32,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   const loadPositions = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/employees/positions', {
+      const response = await fetch('/api/employees/positions', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -75,7 +75,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/employees', {
+      const response = await fetch('/api/employees', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

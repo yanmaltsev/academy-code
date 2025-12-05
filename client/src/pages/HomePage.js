@@ -29,7 +29,7 @@ const HomePage = () => {
   const loadCourses = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/courses/types', {
+      const response = await fetch('/api/courses/types', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,

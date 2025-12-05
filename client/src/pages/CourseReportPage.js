@@ -29,7 +29,7 @@ const CourseReportPage = () => {
   const loadCourseData = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/courses/${id}/with-progress`, {
+      const response = await fetch(`/api/courses/${id}/with-progress`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -53,7 +53,7 @@ const CourseReportPage = () => {
   const loadCourseActivity = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/courses/${id}/activity`, {
+      const response = await fetch(`/api/courses/${id}/activity`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -76,7 +76,7 @@ const CourseReportPage = () => {
   const loadCourseProgress = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/courses/${id}/progress-stats`, {
+      const response = await fetch(`/api/courses/${id}/progress-stats`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,

@@ -22,7 +22,7 @@ const Header = () => {
   const loadUserProfile = async (userData) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/user/profile', {
+      const response = await fetch('/api/user/profile', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
