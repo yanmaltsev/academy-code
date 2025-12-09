@@ -3,6 +3,7 @@ const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
 
+// Подключаем маршруты
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/user');
 const courseRoutes = require('./routes/courses');
@@ -15,15 +16,27 @@ const PORT = process.env.PORT || 5000;
 
 // Middleware
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production' 
-    ? ['https://avto-kratiya.ru']
-    : ['http://localhost:3000', 'http://localhost:5000'],
-  credentials: true
+    origin: [
+        'https://avto-kratiya.ru',
+        'http://localhost:3000'
+    ],
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
-
 app.use(express.json());
 
-// API Routes
+// Тестовый эндпоинт (ДО статики!)
+app.get('/api/health', (req, res) => {
+    res.json({
+        status: 'OK',
+        timestamp: new Date().toISOString(),
+        environment: process.env.NODE_ENV || 'development',
+        server: 'Avtokratiya API'
+    });
+});
+
+// API Routes - ВАЖНО: перед статикой!
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/courses', courseRoutes);
@@ -31,29 +44,42 @@ app.use('/api/employees', employeeRoutes);
 app.use('/api/lessons', lessonRoutes);
 app.use('/api/tests', testRoutes);
 
-// В зависимости от среды
+// Обслуживание статических файлов
 if (process.env.NODE_ENV === 'production') {
-  // В продакшене: обслуживаем статические файлы из сборки React
-  app.use(express.static(path.join(__dirname, '../client/build')));
-  
-  // Все остальные запросы отправляем на React приложение
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../client/build', 'index.html'));
-  });
+    // В продакшене отдаем статику из сборки React
+    const buildPath = path.join(__dirname, '../client/build');
+
+    // Проверяем, существует ли сборка
+    const fs = require('fs');
+    if (fs.existsSync(buildPath)) {
+        app.use(express.static(buildPath));
+
+        // Все остальные GET запросы отправляем на React
+        app.get('*', (req, res) => {
+            // Но НЕ API запросы!
+            if (req.path.startsWith('/api/')) {
+                return res.status(404).json({ error: 'API route not found' });
+            }
+            res.sendFile(path.join(buildPath, 'index.html'));
+        });
+    } else {
+        console.warn('React сборка не найдена:', buildPath);
+    }
 } else {
-  // В разработке: обслуживаем статические файлы из public
-  app.use(express.static(path.join(__dirname, '../client/public')));
-  
-  // Для разработки React Router
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../client/public', 'index.html'));
-  });
+    // В разработке
+    app.use(express.static(path.join(__dirname, '../client/public')));
+    app.get('*', (req, res) => {
+        res.sendFile(path.join(__dirname, '../client/public', 'index.html'));
+    });
 }
 
+// Обработка ошибок 404 для API
+app.use('/api/*', (req, res) => {
+    res.status(404).json({ error: 'API route not found' });
+});
+
 app.listen(PORT, () => {
-  console.log(`Сервер запущен на порту ${PORT}`);
-  console.log(`Режим: ${process.env.NODE_ENV || 'development'}`);
-  if (process.env.DB_NAME) {
-    console.log(`База данных: ${process.env.DB_NAME}`);
-  }
+    console.log(`Сервер запущен на порту ${PORT}`);
+    console.log(`Режим: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`База данных: ${process.env.DB_NAME || 'not configured'}`);
 });

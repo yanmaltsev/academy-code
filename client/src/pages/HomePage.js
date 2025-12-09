@@ -126,13 +126,32 @@ const HomePage = () => {
                         <span className="preview-title">Превью курса</span>
                     </div>
                     <div className="video-container">
-                        <iframe 
+                      <div style={{ padding: '56.25% 0 0 0', position: 'relative' }}>
+                        <iframe
+                          src="https://player.vimeo.com/video/1144794902?badge=0&autopause=0&player_id=0&app_id=58479"
+                          frameBorder="0"
+                          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                          referrerPolicy="strict-origin-when-cross-origin"
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            width: '100%',
+                            height: '100%',
+                            border: '1px solid white'
+                          }}
+                          title="Как жить с НДС в 2026 году?"
+                          allowFullScreen
+                          className="video"
+                        ></iframe>
+                      </div>
+                        {/* <iframe 
                         src="https://rutube.ru/play/embed/870682bcf6b36de2d38a9eda52ab8f93/?p=Fsvw15shV8ooGDTYsBZOxw&skinColor=039866"
                         title='Вводный урок'
                         style={{ border: '1px solid white' }}
                         allow="clipboard-write; autoplay" allowFullScreen
                         className='video'>
-                        </iframe>
+                        </iframe> */}
                     </div>
                 </div>
             </div>
@@ -162,7 +181,7 @@ const HomePage = () => {
 
           {/* Блоки с курсами */}
           {loading ? (
-            <div className="loading-courses">Загрузка курсов...</div>
+            <div className="loading">Загрузка курсов...</div>
           ) : (
             <div className="courses-grid">
               {courses.map((courseType) => (

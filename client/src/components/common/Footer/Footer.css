@@ -42,9 +42,10 @@
 
 @media (max-width: 768px) {
   .footer-content {
-    flex-direction: column;
+    flex-direction: column-reverse;
     justify-content: center;
-    gap: var(--spacing-sm);
+    gap: 0.4rem;
+    padding-top: 5px;
     text-align: center;
   }
   

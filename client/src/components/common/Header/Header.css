@@ -1,13 +1,13 @@
 @import '../../../styles/variables.css';
 
 .header {
-  background: var(--bg-white);
   border-bottom: 1px solid var(--border-color);
   height: var(--header-height);
   position: fixed;
   top: 0;
   width: 100%;
   z-index: 1000;
+  background-color: var(--bg-white);
 }
 
 .header-content {
@@ -21,6 +21,7 @@
   height: 40px;
   width: auto;
   object-fit: contain;
+  cursor: pointer;
 }
 
 .login-icon {
@@ -31,4 +32,18 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .logo-image {
+    height: 30px;
+  }
+
+  .login-icon {
+    font-size: var(--font-size-sm);
+  }
+
+  .user-menu > .badge {
+    display: none;
+  }
 }

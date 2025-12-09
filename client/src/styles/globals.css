@@ -303,3 +303,12 @@ body {
   color: var(--text-dark);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
+
+@media (max-width: 768px) {
+  .button{
+    padding: 10px 10px;
+    border-radius: 6px;
+    font-size: var(--font-size-sm);
+    gap: 4px;
+  }
+}

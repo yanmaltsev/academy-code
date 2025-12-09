@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import AuthModal from '../../AuthModal/AuthModal';
 import ProfileModal from '../../ProfileModal/ProfileModal';
 import './Header.css';
 
 const Header = () => {
+  const navigate = useNavigate();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [user, setUser] = useState(null);
@@ -22,7 +23,7 @@ const Header = () => {
   const loadUserProfile = async (userData) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/profile', {
+      const response = await fetch('http://localhost:5000/api/user/profile', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -37,6 +38,10 @@ const Header = () => {
     } catch (error) {
       console.error('Ошибка загрузки профиля:', error);
     }
+  };
+
+  const openMainPage = () => {
+    navigate(`/`);
   };
 
   const openAuthModal = () => {
@@ -103,13 +108,12 @@ const Header = () => {
       <div className="container">
         <div className="header-content">
           {/* Логотип */}
-          <Link to="/" className="logo">
             <img 
-              src="/images/logo.jpg" 
+              src="/images/logo.png" 
               alt="Автократия" 
               className="logo-image"
+              onClick={openMainPage}
             />
-          </Link>
           
           {user ? (
               <div className="user-menu">
@@ -131,9 +135,6 @@ const Header = () => {
                   </svg>
                   <span className="button-text">Профиль</span>
                 </button>
-                {/* <button className="logout-button" onClick={handleLogout}>
-                  Выйти
-                </button> */}
               </div>
             ) : (
               <button className="button button-primary" onClick={openAuthModal}>

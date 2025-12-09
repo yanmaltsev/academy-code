@@ -33,7 +33,7 @@ const JoinCommunityPage = () => {
 
   const handleOpenBot = () => {
     // ссылка на Telegram бота
-    window.open('https://t.me/your_bot_name', '_blank');
+    window.open('https://t.me/avtokratiya_club_bot', '_blank');
   };
 
   return (

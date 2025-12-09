@@ -20,7 +20,6 @@ const Footer = () => {
           <div className="footer-right">
             <Link to="/terms" className="footer-link">Пользовательское соглашение</Link>
             <Link to="/privacy" className="footer-link">Политика конфиденциальности</Link>
-            <a href="#contacts" className="footer-link">Контакты</a>
           </div>
         </div>
       </div>

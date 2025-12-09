@@ -36,5 +36,5 @@ echo -e "${GREEN}7. Проверка статуса приложения...${NC}
 pm2 status avtokratiya-api
 
 echo -e "${YELLOW}=== Деплой завершен ===${NC}"
-echo -e "Приложение доступно по адресу: http://avto-kratiya.ru"
+echo -e "Приложение доступно по адресу: https://avto-kratiya.ru"
 echo -e "Логи: pm2 logs avtokratiya-api"
