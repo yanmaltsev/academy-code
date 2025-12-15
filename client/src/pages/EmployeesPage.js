@@ -63,7 +63,7 @@ const EmployeesPage = () => {
   const loadEmployees = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/employees', {
+      const response = await fetch('/api/employees', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -97,7 +97,7 @@ const EmployeesPage = () => {
       
       // Загружаем прогресс для каждого сотрудника
       for (const employee of employeesList) {
-        const response = await fetch(`http://localhost:5000/api/employees/${employee.id}/progress`, {
+        const response = await fetch(`/api/employees/${employee.id}/progress`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,

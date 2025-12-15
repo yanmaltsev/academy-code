@@ -27,7 +27,7 @@ const TestPage = () => {
         try {
             const token = localStorage.getItem('token');
             // Загружаем данные теста и предыдущие результаты
-            const response = await fetch(`http://localhost:5000/api/tests/${id}`, {
+            const response = await fetch(`/api/tests/${id}`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -98,7 +98,7 @@ const TestPage = () => {
         setSubmitting(true);
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`http://localhost:5000/api/tests/${lessonId}/submit`, {
+            const response = await fetch(`/api/tests/${lessonId}/submit`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,

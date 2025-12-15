@@ -25,7 +25,7 @@ const EmployeeProgressPage = () => {
   const loadEmployeeData = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/employees/${id}`, {
+      const response = await fetch(`/api/employees/${id}`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -63,7 +63,7 @@ const EmployeeProgressPage = () => {
   const loadEmployeeCourses = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/employees/${id}/courses-with-progress`, {
+      const response = await fetch(`/api/employees/${id}/courses-with-progress`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -86,7 +86,7 @@ const EmployeeProgressPage = () => {
   const loadEmployeeActivity = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/employees/${id}/activity`, {
+      const response = await fetch(`/api/employees/${id}/activity`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -120,7 +120,7 @@ const EmployeeProgressPage = () => {
     setResetLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/employees/${employeeId}/reset-progress`, {
+      const response = await fetch(`/api/employees/${employeeId}/reset-progress`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

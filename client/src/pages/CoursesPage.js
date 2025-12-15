@@ -33,7 +33,7 @@ const CoursesPage = () => {
   const loadCourses = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/courses/position/${id}`, {
+      const response = await fetch(`/api/courses/position/${id}`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -62,7 +62,7 @@ const CoursesPage = () => {
   const loadUserProgress = async (courses) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/user/progress`, {
+      const response = await fetch(`/api/user/progress`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
