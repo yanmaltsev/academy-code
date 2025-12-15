@@ -33,6 +33,7 @@ const CoursePage = () => {
             if (courseData.success) {
                 setCourse(courseData.course);
                 setTypeId(courseData.course.id_type);
+                document.title = `${courseData.course.name} | Академия Автократии`;
                 // Загружаем прогресс пользователя по урокам
                 const progressResponse = await fetch(`http://localhost:5000/api/user/progress`, {
                     method: 'GET',
@@ -59,18 +60,22 @@ const CoursePage = () => {
                 setLessons(lessons);
             } else {
                 console.error('Ошибка загрузки курса:', courseData.message);
+                document.title = `Академия Автократии`;
             }
         } catch (error) {
             console.error('Ошибка загрузки курса:', error);
+            document.title = `Академия Автократии`;
         } finally {
             setLoading(false);
         }
     };
 
+    // Возвращаемся к курсам
     const handleBack = () => {
         navigate(`/courses/${typeId}`);
     };
 
+    // Страница с отчетами
     const handleReport = (courseId, e) => {
     if (e) {
         e.stopPropagation();
@@ -78,6 +83,7 @@ const CoursePage = () => {
     navigate(`/course/${courseId}/report`);
     };
 
+    // Открываем урок
     const handleLessonAction = (lesson) => {
         if (lesson.type === 3) {
             navigate(`/test/${lesson.id}`);
@@ -86,6 +92,7 @@ const CoursePage = () => {
         }
     };
 
+    // Иконка урока
     const getLessonIcon = (type) => {
         switch (type) {
             case 1: // Видео
@@ -117,6 +124,7 @@ const CoursePage = () => {
         }
     };
 
+    // Открыть тест или урок
     const getActionButton = (lesson) => {
         if (lesson.type === 3) {
             return (
@@ -259,8 +267,6 @@ const CoursePage = () => {
         <Layout>
             <div className="page">
                 <div className="container">
-
-                    {/* Шапка страницы */}
                     <div className="header-page">
                         <div className="header-left">
                             <button className="button button-white" onClick={handleBack}>
@@ -280,10 +286,9 @@ const CoursePage = () => {
                         </div>
                     </div>
 
-                    {/* Блок содержания */}
                     <div className="content-card">
                         <div className="content-section">
-                            <h2 className="content-title">Содержание</h2>
+                            <h2 className="h1">Содержание</h2>
                             <div className="course-stats">
                                 <span className="lessons-count">Всего уроков {lessons.length}</span>
                                 <span className="stats-separator"> · </span>
@@ -295,7 +300,6 @@ const CoursePage = () => {
                             </div>
                         </div>
 
-                        {/* Список уроков */}
                         <div className="lessons-list">
                             {lessons.map((lesson, index) => (
                             <div key={lesson.id} className="card" onClick={() => handleLessonAction(lesson)} style={{justifyContent: 'space-between', flexDirection: 'row'}}>

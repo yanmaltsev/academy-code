@@ -72,16 +72,16 @@ const authUser = async (req, res) => {
             isSubscriptionActive = false;
         }
 
-            // Если подписка не активна, возвращаем ошибку
+        // Если подписка не активна, возвращаем ошибку
         if (!isSubscriptionActive) {
             return res.status(403).json({
                 success: false,
                 message: 'subscription_expired',
                 user: {
-                id: user.id,
-                login: user.login,
-                type: user.type_name,
-                id_type: user.id_type
+                    id: user.id,
+                    login: user.login,
+                    type: user.type_name,
+                    id_type: user.id_type
                 }
             });
         }
@@ -95,7 +95,7 @@ const authUser = async (req, res) => {
                 id_type: user.id_type
             },
             process.env.JWT_SECRET,
-            { expiresIn: '7d' }
+            { expiresIn: '24h' }
         );
 
         res.json({

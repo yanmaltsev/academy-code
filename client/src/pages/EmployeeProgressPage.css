@@ -1,24 +1,22 @@
 @import '../styles/variables.css';
 
 .tabs-section{
-    width: 300px;
+  width: 300px;
 }
 
 .tabs-section > .type-toggle{
-    margin: 0px;
-    margin-bottom: 20px;
+  margin: 0px;
+  margin-bottom: 20px;
 }
 
-/* Сетка курсов */
 .courses-grid-employee {
   display: grid;
   grid-template-columns: repeat(1, 1fr);
   gap: 24px;
-  margin-bottom: 40px;
 }
 
 .course-progress-section{
-    margin-top: 20px;
+  margin-top: 20px;
 }
 
 .course-stats {
@@ -26,10 +24,9 @@
   align-items: center;
   gap: 8px;
   color: var(--text-gray);
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
-/* Активность */
 .activity-list {
   display: flex;
   flex-direction: column;
@@ -45,10 +42,13 @@
   margin-bottom: 4px;
 }
 
-.activity-section{
-    margin-bottom: 40px;
+.activity-section > .card,
+.courses-grid-employee > .card {
+  transition: border-color 0.0s ease;
 }
 
-.activity-section > .card {
-    transition: border-color 0.0s ease;
+@media (max-width: 768px) {
+  .tabs-section{
+    width: 100%;
+  }
 }

@@ -20,6 +20,65 @@ body {
   padding: 0 var(--spacing-md);
 }
 
+
+/* Страница */
+.page {
+  padding-top: calc(var(--header-height) + var(--spacing-xl));
+  padding-bottom: calc(var(--footer-height) + var(--spacing-xl));
+  min-height: 100vh;
+  background: var(--bg-white);
+}
+
+
+/* Шапка страницы */
+.header-page {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+
+/* Заголовки */
+.h1 {
+  font-size: 36px;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-dark);
+  margin: 0;
+}
+
+.h3 {
+  font-size: 24px;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-dark);
+  margin: 0 0 12px 0;
+  line-height: 1.3;
+}
+
+.h2 {
+  font-size: 24px;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-dark);
+  margin: 0 0 12px 0;
+  line-height: 1.3;
+}
+
+
+/* Кнопки */
 .button{
   padding: 10px 20px;
   border-radius: 6px;
@@ -30,24 +89,25 @@ body {
   gap: 8px;
   transition: var(--transition);
 }
-
+/* Зелёная */
 .button-primary{
   background: var(--primary-color);
   color: white;
   border: none;
 }
-
+/* Белая */
 .button-white{
   background: var(--bg-white);
   color: var(--text-dark);
   border: 2px solid var(--border-color);
 }
-
 .button:hover {
   opacity: 0.9;
   transform: translateY(-1px);
 }
 
+
+/* Модальное окно */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -79,8 +139,8 @@ body {
 }
 
 .modal-title {
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 26px;
+  font-weight: var(--font-weight-bold);
   color: var(--text-dark);
   margin: 0;
 }
@@ -107,16 +167,18 @@ body {
   color: var(--text-dark);
 }
 
+
+/* Поля ввода */
 .form-group {
   margin-bottom: 20px;
 }
 
 .input-label {
   display: block;
-  font-size: 0.8rem;
+  font-size: 12px;
   color: var(--text-gray);
   margin-bottom: 4px;
-  font-weight: 500;
+  font-weight: var(--font-weight-normal);
 }
 
 .form-input, .form-select {
@@ -124,7 +186,7 @@ body {
   padding: 12px 16px;
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  font-size: 1rem;
+  font-size: 16px;
   background: white;
   transition: var(--transition);
 }
@@ -139,21 +201,8 @@ body {
   color: #ccc;
 }
 
-.h1 {
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: var(--text-dark);
-  margin: 0;
-}
 
-.h3 {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--text-dark);
-  margin: 0 0 12px 0;
-  line-height: 1.3;
-}
-
+/* Карточка */
 .card {
   background: white;
   border: 1px solid var(--border-color);
@@ -172,49 +221,23 @@ body {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
 }
 
+
+/* Бейдж */
 .badge {
   background: #e8ecf0;
   color: var(--text-dark);
   padding: 4px 12px;
   border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: var(--font-weight-normal);
 }
 
-/* Шапка страницы */
-.header-page {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-md);
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.page {
-  padding-top: calc(var(--header-height) + var(--spacing-xl));
-  padding-bottom: var(--spacing-xl);
-  min-height: 100vh;
-  background: var(--bg-white);
-}
 
 .open-button {
   background: none;
   color: var(--text-dark);
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: var(--font-weight-normal);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -230,10 +253,12 @@ body {
   padding: 60px 0;
 }
 
+
+/* Линия прогресса */
 .progress-label {
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
   color: var(--text-gray);
-  font-size: 1rem;
+  font-size: 16px;
 }
 
 .progress-bar-container {
@@ -247,7 +272,7 @@ body {
 
 .progress-bar-fill {
   height: 100%;
-  background: #333;
+  background: var(--text-dark);
   border-radius: 10px;
   transition: width 0.3s ease-in-out;
   position: relative;
@@ -255,28 +280,30 @@ body {
 
 .progress-stats {
   color: var(--text-gray);
-  font-size: 0.9rem;
+  font-size: 16px;
   text-align: center;
 }
 
+
 .lessons-count {
   color: var(--text-gray);
-  font-size: 1.1rem;
+  font-size: 16px;
   margin: 0;
 }
 
 .stats-separator {
   color: var(--text-gray);
-  font-size: 1.1rem;
+  font-size: 16px;
 }
 
 .total-scores {
   color: var(--text-gray);
-  font-size: 1.1rem;
+  font-size: 16px;
   margin: 0;
   font-weight: 500;
 }
 
+/* Переключатель */
 .type-toggle {
   display: flex;
   background: #f8f9fa;
@@ -292,8 +319,8 @@ body {
   background: transparent;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: var(--font-weight-normal);
   color: var(--text-gray);
   transition: var(--transition);
 }
@@ -304,11 +331,179 @@ body {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+
+/* Уведомление об ошибке */
+.error-message {
+  background: #fee;
+  border-left: 6px solid #c33;
+  color: #c33;
+  padding: 12px 16px 12px 48px;
+  border-radius: 8px;
+  margin: 0px;
+  font-size: 14px;
+  text-align: left;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.error-message::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border: 2px solid #c33;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-message::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23c33' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6L6 18M6 6l12 12'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+
+/* Уведомление об успехе */
+.success-message {
+  background: #f0f9f0;
+  border-left: 6px solid #508b50;
+  color: #508b50;
+  padding: 12px 16px 12px 48px;
+  border-radius: 8px;
+  margin: 0px;
+  font-size: 14px;
+  text-align: left;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.success-message::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border: 2px solid #508b50;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-message::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%232d5a2d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+
+/* Поле поиска, иконка поиска */
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper .form-input {
+  padding-right: 45px;
+  width: 100%;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  transition: color 0.2s ease;
+}
+
+.password-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+
+/* Адаптивность */
 @media (max-width: 768px) {
   .button{
     padding: 10px 10px;
     border-radius: 6px;
     font-size: var(--font-size-sm);
     gap: 4px;
+  }
+
+  .h1 {
+    font-size: 24px;
+    line-height: 26px;
+  }
+
+  .h3{
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .h2, .modal-title {
+    line-height: 26px;
+  }
+
+  .header-page {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
+  .header-left {
+    order: 1;
+  }
+  
+  .header-right {
+    order: 2;
+  }
+
+  .badge {
+    background: #e8ecf0;
+    color: var(--text-dark);
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: var(--font-weight-normal);
+  }
+
+  .open-button, .open-button > svg {
+    font-size: 12px;
   }
 }

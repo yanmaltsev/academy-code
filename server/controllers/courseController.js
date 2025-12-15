@@ -1,5 +1,6 @@
 const pool = require('../config/database');
 
+// Получение курсов по должностям пользователей
 const getCoursesByTypes = async (req, res) => {
   try {
     const query = `
@@ -10,7 +11,6 @@ const getCoursesByTypes = async (req, res) => {
         COUNT(c.id) as courses_count
       FROM types_users tu
       LEFT JOIN courses c ON tu.id = c.id_type
-      WHERE tu.id != 1
       GROUP BY tu.id, tu.ru_name, tu.description_courses
       ORDER BY tu.id
     `;

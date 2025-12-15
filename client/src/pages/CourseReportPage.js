@@ -4,21 +4,15 @@ import Layout from '../components/common/Layout/Layout';
 import './CourseReportPage.css';
 
 const CourseReportPage = () => {
+  document.title = `Отчет по курсу | Академия Автократии`;
   const navigate = useNavigate();
   const { courseId } = useParams();
   const [course, setCourse] = useState(null);
   const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(true);
   const [courseProgress, setCourseProgress] = useState(null);
-  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const userData = localStorage.getItem('user');
-    if (userData) {
-      const parsedUser = JSON.parse(userData);
-      setUser(parsedUser);
-    }
-    
     if (courseId) {
       loadCourseData(courseId);
       loadCourseActivity(courseId);
@@ -29,7 +23,7 @@ const CourseReportPage = () => {
   const loadCourseData = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/courses/${id}/with-progress`, {
+      const response = await fetch(`http://localhost:5000/api/courses/${id}/with-progress`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -53,7 +47,7 @@ const CourseReportPage = () => {
   const loadCourseActivity = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/courses/${id}/activity`, {
+      const response = await fetch(`http://localhost:5000/api/courses/${id}/activity`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -76,7 +70,7 @@ const CourseReportPage = () => {
   const loadCourseProgress = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/courses/${id}/progress-stats`, {
+      const response = await fetch(`http://localhost:5000/api/courses/${id}/progress-stats`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -94,8 +88,9 @@ const CourseReportPage = () => {
     }
   };
 
+  // Возврат на предыдущую страницу
   const handleBack = () => {
-    navigate(-1); // Возврат на предыдущую страницу
+    navigate(-1);
   };
 
   // Функция для форматирования даты
@@ -186,7 +181,7 @@ const CourseReportPage = () => {
       <Layout>
         <div className="page">
           <div className="container">
-            <div className="error">Курс не найден</div>
+            <div className="not-found">Курс не найден</div>
           </div>
         </div>
       </Layout>
@@ -198,7 +193,6 @@ const CourseReportPage = () => {
       <div className="page">
         <div className="container">
           
-          {/* Шапка страницы */}
           <div className="header-page">
             <div className="header-left">
               <button className="button button-white" onClick={handleBack}>
@@ -212,7 +206,7 @@ const CourseReportPage = () => {
           <div className="course-stats-section">
             <div className="card">
               <div className="stats-header">
-                <h3 className="h3">Прогресс по курсу</h3>
+                <h2 className="h2">Прогресс по курсу</h2>
               </div>
               
               <div className="stats-progress">
@@ -253,7 +247,6 @@ const CourseReportPage = () => {
             </div>
           </div>
 
-          {/* Активность по курсу */}
           <div className="course-activity-section card">
             <h2 className="h2" style={{marginBottom: '20px'}}>Активность</h2>
             
@@ -271,7 +264,7 @@ const CourseReportPage = () => {
                   </div>
                 ))
               ) : (
-                <div className="no-activity">
+                <div className="not-found">
                   Активность по курсу не найдена
                 </div>
               )}

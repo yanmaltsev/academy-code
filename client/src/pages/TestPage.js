@@ -15,7 +15,7 @@ const TestPage = () => {
     const [submitting, setSubmitting] = useState(false);
     const [courseId, setCourseId] = useState(null);
     const [previousAttempt, setPreviousAttempt] = useState(null);
-    const [showTest, setShowTest] = useState(false); // Новое состояние для управления показом теста
+    const [showTest, setShowTest] = useState(false);
 
     useEffect(() => {
         if (lessonId) {
@@ -27,7 +27,7 @@ const TestPage = () => {
         try {
             const token = localStorage.getItem('token');
             // Загружаем данные теста и предыдущие результаты
-            const response = await fetch(`/api/tests/${id}`, {
+            const response = await fetch(`http://localhost:5000/api/tests/${id}`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -40,6 +40,7 @@ const TestPage = () => {
                 setQuestions(data.questions);
                 setAnswers(data.answers);
                 setCourseId(data.test.id_course);
+                document.title = `${data.test.name} | Академия Автократии`;
                 
                 // Если есть предыдущая попытка, показываем результаты
                 if (data.previousAttempt && !showTest) {
@@ -59,9 +60,11 @@ const TestPage = () => {
                 }
             } else {
                 console.error('Ошибка загрузки теста:', data.message);
+                document.title = `Академия Автократии`;
             }
         } catch (error) {
             console.error('Ошибка загрузки теста:', error);
+            document.title = `Академия Автократии`;
         } finally {
             setLoading(false);
         }
@@ -95,7 +98,7 @@ const TestPage = () => {
         setSubmitting(true);
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/tests/${lessonId}/submit`, {
+            const response = await fetch(`http://localhost:5000/api/tests/${lessonId}/submit`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -134,10 +137,6 @@ const TestPage = () => {
             initialAnswers[question.id] = '';
         });
         setUserAnswers(initialAnswers);
-    };
-
-    const handleViewResults = () => {
-        setShowTest(false); // Показываем результаты вместо теста
     };
 
     // Группируем ответы по вопросам

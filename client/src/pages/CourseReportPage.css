@@ -1,16 +1,7 @@
 @import '../styles/variables.css';
 
-/* Статистика курса */
 .course-stats-section {
   margin-bottom: 40px;
-}
-
-.stats-card {
-  background: white;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .stats-details {
@@ -32,16 +23,15 @@
 
 .stat-label {
   font-size: 14px;
-  color: #666;
+  color: var(--text-gray);
 }
 
 .stat-value {
   font-size: 16px;
-  font-weight: 600;
-  color: #333;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-dark);
 }
 
-/* Активность */
 .activity-list {
   display: flex;
   flex-direction: column;
@@ -55,8 +45,4 @@
 .activity-title {
   color: var(--text-dark);
   margin-bottom: 4px;
-}
-
-.course-activity-section{
-    margin-bottom: 40px;
 }

@@ -9,16 +9,16 @@
   --bg-black: #000000;
   
   /* Отступы */
-  --spacing-sm: 1rem;
-  --spacing-md: 1.5rem;
-  --spacing-lg: 2rem;
-  --spacing-xl: 3rem;
+  --spacing-sm: 10px;
+  --spacing-md: 20px;
+  --spacing-lg: 30px;
+  --spacing-xl: 40px;
   
   /* Шрифты */
   --font-family: 'Arial', 'Helvetica', sans-serif;
-  --font-size-base: 1rem;
-  --font-size-sm: 0.875rem;
-  --font-size-lg: 1.125rem;
+  --font-size-base: 16px;
+  --font-size-sm: 14px;
+  --font-size-lg: 20px;
 
   --font-weight-normal: 500;
   --font-weight-bold: 700;

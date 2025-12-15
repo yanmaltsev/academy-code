@@ -4,23 +4,17 @@ import Layout from '../components/common/Layout/Layout';
 import './EmployeeProgressPage.css';
 
 const EmployeeProgressPage = () => {
+  document.title = `Прогресс сотрудника | Академия Автократии`;
   const navigate = useNavigate();
   const { employeeId } = useParams();
   const [employee, setEmployee] = useState(null);
   const [courses, setCourses] = useState([]);
   const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('courses'); // 'courses' или 'activity'
-  const [user, setUser] = useState(null);
+  const [activeTab, setActiveTab] = useState('courses');
   const [resetLoading, setResetLoading] = useState(false);
 
   useEffect(() => {
-    const userData = localStorage.getItem('user');
-    if (userData) {
-      const parsedUser = JSON.parse(userData);
-      setUser(parsedUser);
-    }
-    
     if (employeeId) {
       loadEmployeeData(employeeId);
       loadEmployeeCourses(employeeId);
@@ -31,7 +25,7 @@ const EmployeeProgressPage = () => {
   const loadEmployeeData = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/employees/${id}`, {
+      const response = await fetch(`http://localhost:5000/api/employees/${id}`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -69,7 +63,7 @@ const EmployeeProgressPage = () => {
   const loadEmployeeCourses = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/employees/${id}/courses-with-progress`, {
+      const response = await fetch(`http://localhost:5000/api/employees/${id}/courses-with-progress`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -92,7 +86,7 @@ const EmployeeProgressPage = () => {
   const loadEmployeeActivity = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/employees/${id}/activity`, {
+      const response = await fetch(`http://localhost:5000/api/employees/${id}/activity`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -112,10 +106,12 @@ const EmployeeProgressPage = () => {
     }
   };
 
+  // Возвращаемся на страницу с сотрудниками
   const handleBack = () => {
     navigate('/employees');
   };
 
+  // Сбросить прогресс
   const handleResetProgress = async () => {
     if (!window.confirm('Вы уверены, что хотите сбросить прогресс сотрудника? Это действие нельзя отменить.')) {
       return;
@@ -124,7 +120,7 @@ const EmployeeProgressPage = () => {
     setResetLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/employees/${employeeId}/reset-progress`, {
+      const response = await fetch(`http://localhost:5000/api/employees/${employeeId}/reset-progress`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -205,7 +201,7 @@ const EmployeeProgressPage = () => {
 const formatActivityDescription = (item) => {
   if (item.type === 'test_completed') {
     // Для теста
-    const totalQuestions = item.total_questions || 10; // Можно получить из базы
+    const totalQuestions = item.total_questions;
     const score = item.score || 0;
     return `Сдан тест «${item.lesson_name}» (${score}/${totalQuestions})`;
   } else if (item.lesson_type === 1) {
@@ -237,7 +233,7 @@ const formatActivityDescription = (item) => {
       <Layout>
         <div className="page">
           <div className="container">
-            <div className="error">Сотрудник не найден</div>
+            <div className="not-found">Сотрудник не найден</div>
           </div>
         </div>
       </Layout>
@@ -299,7 +295,7 @@ const formatActivityDescription = (item) => {
                     courses.map((course) => (
                       <div key={course.id} className="card course-card">
                         <div className="course-header">
-                          <h3 className="h3" style={{marginBottom: '8px'}}>{course.name}</h3>
+                          <h2 className="h2" style={{marginBottom: '8px'}}>{course.name}</h2>
                           <div className="course-stats">
                             <span className="lessons-count">
                               Уроков {course.completed_lessons || 0}/{course.total_lessons || 0} 
@@ -311,7 +307,6 @@ const formatActivityDescription = (item) => {
                           </div>
                         </div>
                         
-                        {/* Прогресс-бар курса */}
                         <div className="course-progress-section">
                           <div className="progress-header">
                             <span className="progress-label">Прогресс: {course.percentage || 0}%</span>
@@ -321,8 +316,10 @@ const formatActivityDescription = (item) => {
                       </div>
                     ))
                   ) : (
-                    <div className="no-courses">
-                      Сотруднику еще не назначены курсы
+                    <div className="card">
+                      <div className="not-found">
+                        Сотруднику еще не назначены курсы
+                      </div>
                     </div>
                   )}
                 </div>

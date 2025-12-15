@@ -28,7 +28,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/profile', {
+      const response = await fetch('http://localhost:5000/api/user/profile', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -76,7 +76,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/profile', {
+      const response = await fetch('http://localhost:5000/api/user/profile', {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -94,10 +94,9 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
       if (data.success) {
         setMessage('Профиль успешно обновлен');
         
-        // Закрываем модальное окно и обновляем страницу через 1 секунду
         setTimeout(() => {
           onClose();
-          window.location.reload(); // Обновляем страницу
+          window.location.reload();
         }, 1000);
       } else {
         setMessage(data.message || 'Ошибка обновления профиля');
@@ -110,6 +109,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     }
   };
 
+  // Выйти
   const handleLogout = () => {
     navigate('/');
     if (onLogout) {
@@ -135,11 +135,10 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
         <div className="profile-info">
           {loading ? (
-            <div className="loading-message">Загрузка...</div>
+            <div className="loading">Загрузка...</div>
           ) : (
             <>
               <div className="profile-fields-grid">
-                {/* Левая колонка - редактируемые поля */}
                 <div className="profile-column">
                   <div className="profile-field">
                     <label className="input-label">Имя</label>
@@ -181,7 +180,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                   </div>
                 </div>
 
-                {/* Правая колонка - поля только для чтения */}
                 <div className="profile-column">
                   <div className="profile-field">
                     <label className="input-label">Логин</label>
@@ -205,9 +203,8 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                 </div>
               </div>
 
-              {/* Сообщение */}
               {message && (
-                <div className={`profile-message ${message.includes('успешно') ? 'success' : 'error'}`}>
+                <div style={{marginTop: "20px"}} className={`profile-message ${message.includes('успешно') ? 'success-message' : 'error-message'}`}>
                   {message}
                 </div>
               )}
@@ -219,16 +216,16 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                 </div>
                 <div className="profile-actions">
                     <button 
-                    className="button button-white"
-                    onClick={handleLogout}
+                      className="button button-white"
+                      onClick={handleLogout}
                     >
                     Выйти
                     </button>
                     {isLPR && (
                       <button 
-                      className="button button-primary"
-                      onClick={handleSave}
-                      disabled={saving}
+                        className="button button-primary"
+                        onClick={handleSave}
+                        disabled={saving}
                       >
                       {saving ? 'Сохранение...' : 'Сохранить'}
                       </button>
@@ -238,7 +235,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
             </>
           )}
         </div>
-
       </div>
     </div>
   );

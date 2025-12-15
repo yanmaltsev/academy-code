@@ -1,6 +1,5 @@
 @import '../styles/variables.css';
 
-/* Сетка курсов */
 .courses-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -21,8 +20,14 @@
 }
 
 .courses-actions {
-    display: flex;
-    margin-top: 20px;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  margin-top: 20px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .courses-grid{
+    grid-template-columns: repeat(1, 1fr);
+  }
 }

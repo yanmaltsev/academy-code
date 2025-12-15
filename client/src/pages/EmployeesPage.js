@@ -2,18 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../components/common/Layout/Layout';
 import AddEmployeeModal from '../components/AddEmployeeModal/AddEmployeeModal';
-import AssignCourseModal from '../components/AssignCourseModal/AssignCourseModal';
 import './EmployeesPage.css';
 
 const EmployeesPage = () => {
+  document.title = `Сотрудники | Академия Автократии`;
   const navigate = useNavigate();
   const [employees, setEmployees] = useState([]);
   const [filteredEmployees, setFilteredEmployees] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [assignModalOpen, setAssignModalOpen] = useState(false);
-  const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [employeeProgress, setEmployeeProgress] = useState({});
 
   useEffect(() => {
@@ -61,10 +59,11 @@ const EmployeesPage = () => {
     }
   }, [searchQuery, employees]);
 
+  // Загружаем сотрудников
   const loadEmployees = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees', {
+      const response = await fetch('http://localhost:5000/api/employees', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -90,6 +89,7 @@ const EmployeesPage = () => {
     }
   };
 
+  // Загружаем прогресс сотрудников
   const loadAllEmployeeProgress = async (employeesList) => {
     try {
       const token = localStorage.getItem('token');
@@ -97,7 +97,7 @@ const EmployeesPage = () => {
       
       // Загружаем прогресс для каждого сотрудника
       for (const employee of employeesList) {
-        const response = await fetch(`/api/employees/${employee.id}/progress`, {
+        const response = await fetch(`http://localhost:5000/api/employees/${employee.id}/progress`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -117,33 +117,34 @@ const EmployeesPage = () => {
     }
   };
 
+  // Переходим на страницу с прогрессом сотрудника
   const handleEmployeeClick = (employee) => {
     navigate(`/employee/${employee.id}/progress`);
-    };
+  };
 
+  // Переходим назад - на главную страницу
   const handleBack = () => {
     navigate(`/`);
   };
 
+  // Открываем модальное окно для добавления сотрудника
   const handleAddEmployee = () => {
     setIsAddModalOpen(true);
   };
 
+  // Закрытие модального окна
   const handleCloseAddModal = () => {
     setIsAddModalOpen(false);
   };
 
+  // Загружаем сотрудников заново после добавления
   const handleEmployeeAdded = () => {
     loadEmployees();
   };
 
+  // Выполняем поиск при изменении поля поиска
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);
-  };
-
-  const handleCloseAssignModal = () => {
-    setAssignModalOpen(false);
-    setSelectedEmployee(null);
   };
 
   // Функция для расчета общего прогресса сотрудника
@@ -160,7 +161,7 @@ const EmployeesPage = () => {
   };
 
   // Компонент прогресс-бара
-  const ProgressBar = ({ progress, height = 8 }) => {
+  const ProgressBar = ({ progress, height = 10 }) => {
     return (
       <div className="progress-bar-container" style={{ height: `${height}px` }}>
         <div 
@@ -171,6 +172,7 @@ const EmployeesPage = () => {
     );
   };
 
+  // Приводим имя к виду "Имя Ф."
   const formatEmployeeName = (employee) => {
     const name = employee.name || '';
     const surname = employee.surname || '';
@@ -191,7 +193,6 @@ const EmployeesPage = () => {
       <div className="page">
         <div className="container">
           
-          {/* Шапка страницы */}
           <div className="header-page">
             <div className="header-left">
               <button className="button button-white" onClick={handleBack}>
@@ -221,20 +222,19 @@ const EmployeesPage = () => {
             </div>
           </div>
 
-          {/* Сетка сотрудников */}
           {loading ? (
-            <div className="loading-employees">Загрузка сотрудников...</div>
+            <div className="loading">Загрузка сотрудников...</div>
           ) : (
             <div className="employees-grid">
               {filteredEmployees.map((employee) => {
                 const progress = calculateEmployeeProgress(employee.id);
                 
                 return (
-                 <div key={employee.id} className="card employee-card" onClick={() => handleEmployeeClick(employee)}>
+                 <div key={employee.id} className="card" onClick={() => handleEmployeeClick(employee)}>
                     <div className="employee-card-header">
-                      <h3 className="h3">
+                      <h2 className="h2">
                         {formatEmployeeName(employee)}
-                      </h3>
+                      </h2>
                       {employee.position && (
                         <div className="badge">
                           {employee.position}
@@ -258,18 +258,12 @@ const EmployeesPage = () => {
                         progress.totalScoresPossible != null && 
                         progress.totalScore != null && (
                         <div>
-                            <span>Баллы: </span>
-                            <span className="total-score">
+                          <span>Баллы: </span>
+                          <span className="total-score">
                             {progress.totalScore}/{progress.totalScoresPossible}
-                            </span>
+                          </span>
                         </div>
                         )}
-                        {/* <button 
-                          className="button button-secondary assign-button"
-                          onClick={(e) => handleAssignCourse(employee, e)}
-                        >
-                          Назначить курс
-                        </button> */}
                       </div>
                     </div>
                   </div>
@@ -277,13 +271,13 @@ const EmployeesPage = () => {
               })}
               
               {filteredEmployees.length === 0 && searchQuery && (
-                <div className="no-results">
+                <div className="not-found">
                   Сотрудники по запросу "{searchQuery}" не найдены
                 </div>
               )}
               
               {filteredEmployees.length === 0 && !searchQuery && (
-                <div className="no-employees">
+                <div className="not-found">
                   Нет сотрудников в вашей компании
                 </div>
               )}
@@ -297,14 +291,6 @@ const EmployeesPage = () => {
         onClose={handleCloseAddModal}
         onEmployeeAdded={handleEmployeeAdded}
       />
-      
-      {selectedEmployee && (
-        <AssignCourseModal
-          isOpen={assignModalOpen}
-          onClose={handleCloseAssignModal}
-          employee={selectedEmployee}
-        />
-      )}
     </Layout>
   );
 };

@@ -3,9 +3,10 @@ import Layout from '../components/common/Layout/Layout';
 import './PrivacyPolicyPage.css';
 
 const PrivacyPolicyPage = () => {
+    document.title = `Согласие на обработку персональных данных | Академия Автократии`;
     return (
         <Layout>
-            <div className="privacy-page">
+            <div className="page">
                 <div className="container">
                     <div className="privacy-content">
             

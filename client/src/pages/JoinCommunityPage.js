@@ -5,6 +5,7 @@ import AuthModal from '../components/AuthModal/AuthModal';
 import './JoinCommunityPage.css';
 
 const JoinCommunityPage = () => {
+  document.title = `Академия Автократии`;
   const navigate = useNavigate();
   const [isAuthModalOpen, setIsAuthModalOpen] = React.useState(false);
   const [isSubscriptionActive, setIsSubscriptionActive] = React.useState(true);
@@ -54,7 +55,7 @@ const JoinCommunityPage = () => {
             </h1>
 
             <p className="join-community-description">
-              Доступ к "Академии Автократии" получают только участники сообщества. Оформите или продлите подписку через бота.
+              Доступ к «Академии Автократии» получают только участники сообщества. Оформите или продлите подписку через бота.
             </p>
 
             <div className="join-community-buttons">

@@ -13,30 +13,7 @@
   border: none;
   border-radius: 8px;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
   transition: var(--transition);
-}
-
-.login-submit-button:hover {
-  background: #028a5a;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(3, 152, 102, 0.3);
-}
-
-.login-submit-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none !important;
-}
-
-.error-message {
-    background: #fee;
-    border: 1px solid #fcc;
-    color: #c33;
-    padding: 12px 16px;
-    border-radius: 8px;
-    margin: 0 24px 10px;
-    font-size: 0.9rem;
-    text-align: center;
 }

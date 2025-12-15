@@ -131,6 +131,23 @@ const addEmployee = async (req, res) => {
 
     const { id_company, date_subscription } = currentUserResult.rows[0];
 
+    // Проверяем количество сотрудников в компании
+    const countEmployeesQuery = `
+      SELECT COUNT(*) as employee_count 
+      FROM users 
+      WHERE id_company = $1 
+      AND id != $2
+    `;
+    const countResult = await pool.query(countEmployeesQuery, [id_company, req.user.id]);
+    const employeeCount = parseInt(countResult.rows[0].employee_count);
+
+    if (employeeCount >= 10) {
+      return res.status(400).json({
+        success: false,
+        message: 'Превышено максимальное количество сотрудников'
+      });
+    }
+
     // Хешируем пароль
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -221,19 +238,19 @@ const getEmployeeCoursesWithProgress = async (req, res) => {
         COALESCE(SUM(l.scores), 0) as total_scores,
         COALESCE(SUM(ul.score), 0) as earned_scores,
         CASE 
-    WHEN COALESCE(SUM(l.scores), 0) > 0 
-    THEN ROUND((COALESCE(SUM(ul.score), 0) * 100.0 / SUM(l.scores)))
-    ELSE 0 
-  END as percentage,
+          WHEN COALESCE(SUM(l.scores), 0) > 0 
+          THEN ROUND((COALESCE(SUM(ul.score), 0) * 100.0 / SUM(l.scores)))
+          ELSE 0 
+        END as percentage,
         MIN(ul.datetime) as start_date,
         MAX(ul.datetime) as last_activity
-      FROM users_courses uc
-      LEFT JOIN courses c ON uc.id_course = c.id
-      LEFT JOIN lessons l ON c.id = l.id_course
-      LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $1
-      WHERE uc.id_user = $1
-      GROUP BY c.id, c.name
-      ORDER BY c.name
+        FROM users_courses uc
+        LEFT JOIN courses c ON uc.id_course = c.id
+        LEFT JOIN lessons l ON c.id = l.id_course
+        LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $1
+        WHERE uc.id_user = $1
+        GROUP BY c.id, c.name
+        ORDER BY c.name
     `;
 
     const result = await pool.query(query, [employeeId]);

@@ -15,7 +15,7 @@ const LessonPage = () => {
         const loadLesson = async (id) => {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch(`/api/lessons/${id}`, {
+                const response = await fetch(`http://localhost:5000/api/lessons/${id}`, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -25,6 +25,7 @@ const LessonPage = () => {
                 const data = await response.json();
                 if (data.success) {
                     setLesson(data.lesson);  
+                    document.title = `${data.lesson.name} | Академия Автократии`;
                     
                     // Сбрасываем флаг при загрузке нового урока
                     progressRecordedRef.current = false;
@@ -42,9 +43,11 @@ const LessonPage = () => {
                     }
                 } else {
                     console.error('Ошибка загрузки урока:', data.message);
+                    document.title = `Академия Автократии`;
                 }
             } catch (error) {
                 console.error('Ошибка загрузки урока:', error);
+                document.title = `Академия Автократии`;
             } finally {
                 setLoading(false);
             }
@@ -70,7 +73,7 @@ const LessonPage = () => {
         
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/lessons/${id}/progress`, {
+            const response = await fetch(`http://localhost:5000/api/lessons/${id}/progress`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -96,41 +99,23 @@ const LessonPage = () => {
         navigate(-1);
     };
 
-    // Функция для преобразования ссылки Rutube
-    const getRutubeEmbedUrl = (url) => {
-        if (!url) return '';
-        try {
-            // Если это уже embed ссылка, возвращаем как есть
-            if (url.includes('/play/embed/')) {
-                return url;
-            }
-            // Преобразуем обычную ссылку в embed
-            if (url.includes('rutube.ru')) {
-                // Заменяем /video/private/ на /play/embed/
-                let embedUrl = url.replace('/video/private/', '/play/embed/');
-                return embedUrl;
-            }
-        } catch (error) {
-            console.error('Ошибка преобразования ссылки Rutube:', error);
-            return url;
-        }
-    };
-
     const renderLessonContent = () => {
         if (!lesson) return null;
         switch (lesson.type) {
             case 1: // Видео
-                const videoUrl = getRutubeEmbedUrl(lesson.link) + '&skinColor=039866';
+                const videoUrl = lesson.link;
                 return (
                     <div className="lesson-container">
-                        <iframe
-                        src={videoUrl}
-                        style={{ border: 'none' }}
-                        allow="clipboard-write; autoplay"
-                        allowFullScreen
-                        title={lesson.name}
-                        className="lesson-video"
-                        ></iframe>
+                        <div style={{position:"relative"}}>
+                            <iframe
+                            src={`https://player.vimeo.com/video/${videoUrl}?badge=0&autopause=0&player_id=0&app_id=58479`}
+                            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                            referrerPolicy="strict-origin-when-cross-origin"
+                            title="Как жить с НДС в 2026 году?"
+                            allowFullScreen
+                            className="lesson-video"
+                            ></iframe>
+                        </div>
                     </div>
                 );
             case 2: // Файл (Google Docs)
@@ -221,7 +206,6 @@ const LessonPage = () => {
         <Layout>
             <div className="page">
                 <div className="container">
-                    {/* Шапка страницы */}
                     <div className="header-page">
                         <div className="header-left">
                             <button className="button button-white" onClick={handleBack}>Назад</button>
@@ -229,7 +213,6 @@ const LessonPage = () => {
                         </div>
                     </div>
 
-                    {/* Контент урока */}
                     <div className="lesson-content">
                         {renderLessonContent()}
                     </div>

@@ -1,29 +1,28 @@
 @import '../styles/variables.css';
 
-/* Контент урока */
-.lesson-content {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 40px;
-}
-
-/* Контейнер для урока */
 .lesson-container {
     width: 100%;
-    display: flex;
     justify-content: center;
     background: #000;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    
 }
 
 .lesson-video {
     border-radius: 12px;
-    height: 550px;
-    width: 80%;
+    min-height: 500px;
+    width: 100%;
+    display: block;
 }
 
 .lesson-document {
     border-radius: 12px;
+}
+
+@media (max-width: 768px) {
+    .lesson-video {
+        min-height: 300px;
+    }
 }

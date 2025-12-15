@@ -30,7 +30,7 @@ const AssignCourseModal = ({
       
       // Для одного курса передаем course_id, для нескольких - нет
       const courseIdParam = isMultipleCourses ? '' : `&course_id=${courseIds[0]}`;
-      const url = `/api/employees?position_id=${positionId}${courseIdParam}`;
+      const url = `http://localhost:5000/api/employees?position_id=${positionId}${courseIdParam}`;
 
       const response = await fetch(url, {
         method: 'GET',
@@ -54,13 +54,6 @@ const AssignCourseModal = ({
           const assignedEmployeeIds = data.employees
             .filter(emp => emp.is_assigned)
             .map(emp => emp.id);
-          
-          console.log('Назначенные сотрудники:', assignedEmployeeIds); // Для отладки
-          console.log('Все сотрудники:', data.employees.map(emp => ({ 
-            id: emp.id, 
-            name: emp.name, 
-            is_assigned: emp.is_assigned 
-          }))); // Для отладки
           
           setSelectedEmployees(assignedEmployeeIds);
           setInitialSelected(assignedEmployeeIds);
@@ -96,10 +89,8 @@ const AssignCourseModal = ({
 
   const hasChanges = () => {
     if (isMultipleCourses) {
-      // Для режима "Назначить все" изменения есть если выбраны сотрудники
       return selectedEmployees.length > 0;
     } else {
-      // Для одного курса - стандартная логика сравнения
       if (selectedEmployees.length !== initialSelected.length) return true;
       
       const sortedSelected = [...selectedEmployees].sort();
@@ -118,8 +109,6 @@ const AssignCourseModal = ({
       const toAdd = selectedEmployees.filter(id => !initialSelected.includes(id));
       const toRemove = initialSelected.filter(id => !selectedEmployees.includes(id));
       
-      console.log('toAdd:', toAdd, 'toRemove:', toRemove); // Для отладки
-      
       return { toAdd, toRemove };
     }
   };
@@ -137,7 +126,7 @@ const AssignCourseModal = ({
       const { toAdd, toRemove } = getEmployeesToUpdate();
       const token = localStorage.getItem('token');
       
-      const response = await fetch('/api/courses/assign', {
+      const response = await fetch('http://localhost:5000/api/courses/assign', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -239,7 +228,7 @@ const AssignCourseModal = ({
               </div>
 
               {message && (
-                <div className={`modal-message ${message.includes('успешно') || message.includes('назначен') || message.includes('снят') ? 'success' : 'error'}`}>
+                <div className={`modal-message ${message.includes('успешно') || message.includes('назначен') || message.includes('снят') ? 'success-message' : 'error-message'}`}>
                   {message}
                 </div>
               )}

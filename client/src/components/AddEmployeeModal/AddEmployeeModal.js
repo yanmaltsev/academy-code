@@ -12,6 +12,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   const [positions, setPositions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   // Загружаем должности при открытии модального окна
   useEffect(() => {
@@ -26,13 +27,14 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
         id_type: ''
       });
       setMessage('');
+      setShowPassword(false);
     }
   }, [isOpen]);
 
   const loadPositions = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees/positions', {
+      const response = await fetch('http://localhost:5000/api/employees/positions', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -61,6 +63,10 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
     }));
   };
 
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -75,7 +81,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees', {
+      const response = await fetch('http://localhost:5000/api/employees', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -115,7 +121,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
         
         {/* Заголовок модального окна */}
         <div className="modal-header">
-          <h2 className="modal-title">Добавление сотрудника</h2>
+          <h2 className="modal-title add-employee-title">Добавление сотрудника</h2>
           <button className="close-button" onClick={onClose}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -153,32 +159,52 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
                 />
               </div>
             </div>
+            
             <div className="form-row">
-                <div className="form-group">
-                    <label className="input-label">Логин</label>
-                    <input
-                        type="text"
-                        name="login"
-                        value={formData.login}
-                        onChange={handleInputChange}
-                        className="form-input"
-                        placeholder="Введите логин"
-                        required
-                    />
-                    </div>
+              <div className="form-group">
+                <label className="input-label">Логин</label>
+                <input
+                  type="text"
+                  name="login"
+                  value={formData.login}
+                  onChange={handleInputChange}
+                  className="form-input"
+                  placeholder="Введите логин"
+                  required
+                />
+              </div>
 
-                    <div className="form-group">
-                    <label className="input-label">Пароль</label>
-                    <input
-                        type="password"
-                        name="password"
-                        value={formData.password}
-                        onChange={handleInputChange}
-                        className="form-input"
-                        placeholder="Введите пароль"
-                        required
-                    />
+              <div className="form-group">
+                <label className="input-label">Пароль</label>
+                <div className="password-input-wrapper">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={formData.password}
+                    onChange={handleInputChange}
+                    className="form-input"
+                    placeholder="Введите пароль"
+                    required
+                  />
+                  <button 
+                    type="button"
+                    className="password-toggle"
+                    onClick={togglePasswordVisibility}
+                  >
+                    {showPassword ? (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M1 1l22 22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    ) : (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    )}
+                  </button>
                 </div>
+              </div>
             </div>
 
             <div className="form-group">
@@ -202,13 +228,16 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
 
           {/* Сообщение */}
           {message && (
-            <div className={`add-employee-message ${message.includes('успешно') ? 'success' : 'error'}`}>
+            <div className={`${message.includes('успешно') ? 'success-message' : 'error-message'}`}>
               {message}
             </div>
           )}
 
           {/* Кнопка добавления */}
           <div className="add-employee-actions">
+            <div className="add-employee-text">
+              Максимум 10 сотрудников
+            </div>
             <button 
               type="submit" 
               className="button button-primary"

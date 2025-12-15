@@ -3,9 +3,10 @@ import Layout from '../components/common/Layout/Layout';
 import './TermsPage.css';
 
 const TermsPage = () => {
+    document.title = `Пользовательское соглашение | Академия Автократии`;
     return (
         <Layout>
-            <div className="terms-page">
+            <div className="page">
                 <div className="container">
                     <div className="terms-content">
             

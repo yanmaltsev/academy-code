@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import './AuthModal.css';
 
-const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => { // Добавляем onLoginSuccess в параметры
+const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => {
     const [userType, setUserType] = useState('lpr');
     const [formData, setFormData] = useState({
         login: '',
         password: ''
     });
+    const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
@@ -18,13 +19,17 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => { // Добавляе
         }));
     };
 
+    const togglePasswordVisibility = () => {
+        setShowPassword(!showPassword);
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
         setError('');
 
         try {
-            const response = await fetch('/api/auth/login', {
+            const response = await fetch('http://localhost:5000/api/auth/login', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -68,6 +73,7 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => { // Добавляе
 
     const handleClose = () => {
         setFormData({ login: '', password: '' });
+        setShowPassword(false);
         setError('');
         onClose();
     };
@@ -90,16 +96,16 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => { // Добавляе
             {/* Тумблер Я – ЛПР / Я – сотрудник */}
             <div className="type-toggle">
                 <button 
-                type="button"
-                className={`toggle-option ${userType === 'lpr' ? 'active' : ''}`}
-                onClick={() => setUserType('lpr')}
+                    type="button"
+                    className={`toggle-option ${userType === 'lpr' ? 'active' : ''}`}
+                    onClick={() => setUserType('lpr')}
                 >
                 Я – ЛПР
                 </button>
                 <button 
-                type="button"
-                className={`toggle-option ${userType === 'employee' ? 'active' : ''}`}
-                onClick={() => setUserType('employee')}
+                    type="button"
+                    className={`toggle-option ${userType === 'employee' ? 'active' : ''}`}
+                    onClick={() => setUserType('employee')}
                 >
                 Я – сотрудник
                 </button>
@@ -111,28 +117,47 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => { // Добавляе
                 {userType === 'lpr' && (
                 <div className="auth-form">
                     <div className="form-group">
-                    <label className="input-label">Telegram</label>
-                    <input 
-                        type="text" 
-                        name="login"
-                        placeholder="@username"
-                        className="form-input"
-                        value={formData.login}
-                        onChange={handleInputChange}
-                        required
-                    />
+                        <label className="input-label">Telegram</label>
+                        <input 
+                            type="text" 
+                            name="login"
+                            placeholder="@username"
+                            className="form-input"
+                            value={formData.login}
+                            onChange={handleInputChange}
+                            required
+                        />
                     </div>
                     <div className="form-group">
-                    <label className="input-label">Пароль</label>
-                    <input 
-                        type="password" 
-                        name="password"
-                        placeholder="Введите пароль"
-                        className="form-input"
-                        value={formData.password}
-                        onChange={handleInputChange}
-                        required
-                    />
+                        <label className="input-label">Пароль</label>
+                        <div className="password-input-wrapper">
+                            <input 
+                                type={showPassword ? "text" : "password"}
+                                name="password"
+                                placeholder="Введите пароль"
+                                className="form-input"
+                                value={formData.password}
+                                onChange={handleInputChange}
+                                required
+                            />
+                            <button 
+                                type="button"
+                                className="password-toggle"
+                                onClick={togglePasswordVisibility}
+                            >
+                                {showPassword ? (
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                        <path d="M1 1l22 22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                ) : (
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                        <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                )}
+                            </button>
+                        </div>
                     </div>
                 </div>
                 )}
@@ -141,44 +166,63 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => { // Добавляе
                 {userType === 'employee' && (
                 <div className="auth-form">
                     <div className="form-group">
-                    <label className="input-label">Логин</label>
-                    <input 
-                        type="text" 
-                        name="login"
-                        placeholder="Введите логин"
-                        className="form-input"
-                        value={formData.login}
-                        onChange={handleInputChange}
-                        required
-                    />
+                        <label className="input-label">Логин</label>
+                        <input 
+                            type="text" 
+                            name="login"
+                            placeholder="Введите логин"
+                            className="form-input"
+                            value={formData.login}
+                            onChange={handleInputChange}
+                            required
+                        />
                     </div>
                     <div className="form-group">
-                    <label className="input-label">Пароль</label>
-                    <input 
-                        type="password" 
-                        name="password"
-                        placeholder="Введите пароль"
-                        className="form-input"
-                        value={formData.password}
-                        onChange={handleInputChange}
-                        required
-                    />
+                        <label className="input-label">Пароль</label>
+                        <div className="password-input-wrapper">
+                            <input 
+                                type={showPassword ? "text" : "password"}
+                                name="password"
+                                placeholder="Введите пароль"
+                                className="form-input"
+                                value={formData.password}
+                                onChange={handleInputChange}
+                                required
+                            />
+                            <button 
+                                type="button"
+                                className="password-toggle"
+                                onClick={togglePasswordVisibility}
+                            >
+                                {showPassword ? (
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                        <path d="M1 1l22 22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                ) : (
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                        <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                )}
+                            </button>
+                        </div>
                     </div>
                 </div>
                 )}
 
                 {/* Сообщение об ошибке */}
                 {error && (
-                <div className="error-message">
+                <div className="error-message" style={{margin: '0px 24px 10px'}}>
                     {error}
                 </div>
                 )}
 
                 {/* Кнопка Войти */}
                 <button 
-                type="submit" 
-                className="login-submit-button"
-                disabled={loading}
+                    type="submit" 
+                    className="login-submit-button"
+                    disabled={loading}
                 >
                 {loading ? 'Вход...' : 'Войти'}
                 </button>

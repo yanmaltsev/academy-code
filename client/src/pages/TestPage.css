@@ -8,13 +8,11 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     max-width: 900px;
     margin: auto;
-    margin-bottom: 40px;
 }
 
 .test-header{
     max-width: 900px;
     margin: auto;
-    line-height: 2.8rem;
 }
 
 .question-card {
@@ -70,7 +68,6 @@
     vertical-align: middle;
 }
 
-/* Цвет выделения */
 .answer-radio:checked {
     background-color: var(--primary-color);
     border: var(--primary-color);
@@ -103,4 +100,10 @@
 
 .score-footer{
     color: var(--text-gray);
+}
+
+@media (max-width: 768px) {
+    .test-content, .question-card {
+        padding: 18px;
+    }
 }

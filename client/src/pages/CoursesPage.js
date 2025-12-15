@@ -5,6 +5,7 @@ import AssignCourseModal from '../components/AssignCourseModal/AssignCourseModal
 import './CoursesPage.css';
 
 const CoursesPage = () => {
+  document.title = `Курсы | Академия Автократии`;
   const navigate = useNavigate();
   const { positionId } = useParams();
   const [courses, setCourses] = useState([]);
@@ -13,7 +14,6 @@ const CoursesPage = () => {
   const [userProgress, setUserProgress] = useState({});
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState(null);
-  const [assignAllMode, setAssignAllMode] = useState(false);
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -23,17 +23,17 @@ const CoursesPage = () => {
   }, [positionId]);
 
   useEffect(() => {
-      const userData = localStorage.getItem('user');
-      if (userData) {
-        const parsedUser = JSON.parse(userData);
-        setUser(parsedUser);
-      }
-    }, []);
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      const parsedUser = JSON.parse(userData);
+      setUser(parsedUser);
+    }
+  }, []);
 
   const loadCourses = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/courses/position/${id}`, {
+      const response = await fetch(`http://localhost:5000/api/courses/position/${id}`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -62,7 +62,7 @@ const CoursesPage = () => {
   const loadUserProgress = async (courses) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/user/progress`, {
+      const response = await fetch(`http://localhost:5000/api/user/progress`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -101,50 +101,72 @@ const CoursesPage = () => {
     }
   };
 
+  // Возвращаемся на главную страницу
   const handleBack = () => {
     navigate(`/`);
   };
 
+  // Переходим на страницу курса
   const handleCourseClick = (courseId) => {
     navigate(`/course/${courseId}`);
   };
 
+  // Назначить курс
   const handleAssignCourse = (course, e) => {
     e.stopPropagation();
-    setSelectedCourse([course]); // Теперь передаем массив с одним курсом
-    setAssignAllMode(false);
+    setSelectedCourse([course]);
     setAssignModalOpen(true);
   };
 
+  // Назначить все курсы
   const handleAssignAll = () => {
-    setSelectedCourse(courses); // Передаем все курсы
-    setAssignAllMode(true);
+    setSelectedCourse(courses);
     setAssignModalOpen(true);
   };
 
+  // Закрыть модальное окно
   const handleCloseAssignModal = () => {
     setAssignModalOpen(false);
     setSelectedCourse(null);
-    setAssignAllMode(false);
   };
 
   const ProgressBar = ({ progress, height = 10 }) => {
-        return (
-            <div className="progress-bar-container" style={{ height: `${height}px` }}>
-                <div 
-                    className="progress-bar-fill"
-                    style={{ width: `${progress}%` }}
-                ></div>
-            </div>
-        );
-    };
+    return (
+      <div className="progress-bar-container" style={{ height: `${height}px` }}>
+        <div 
+          className="progress-bar-fill"
+          style={{ width: `${progress}%` }}
+        ></div>
+      </div>
+    );
+  };
+
+  // Функция для правильного склонения слова "урок"
+  const getLessonText = (count) => {
+    if (count % 10 === 1 && count % 100 !== 11) {
+      return 'урок';
+    } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
+      return 'урока';
+    } else {
+      return 'уроков';
+    }
+  };
+
+  // Функция для правильного склонения слова "балл"
+  const getScoreText = (count) => {
+    if (count % 10 === 1 && count % 100 !== 11) {
+      return 'балл';
+    } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
+      return 'балла';
+    } else {
+      return 'баллов';
+    }
+  };
 
   return (
     <Layout>
       <div className="page">
         <div className="container">
-          
-          {/* Шапка страницы */}
           <div className="header-page">
             <div className="header-left">
             {user?.type === 'lpr' && (
@@ -161,72 +183,69 @@ const CoursesPage = () => {
             </div>
           </div>
 
-          {/* Сетка курсов */}
           {loading ? (
-            <div className="loading-courses">Загрузка курсов...</div>
+            <div className="loading">Загрузка курсов...</div>
           ) : (
             <div>
-                <div className="courses-grid">
-                {courses.map((course) => {
-                    const progress = userProgress[course.id] || {
-                    earnedScores: 0,
-                    totalScores: course.total_scores || 0,
-                    percentage: 0,
-                    completedLessons: 0,
-                    totalLessons: course.lessons_count || 0
-                    };
+              <div className="courses-grid">
+              {courses.map((course) => {
+                const progress = userProgress[course.id] || {
+                  earnedScores: 0,
+                  totalScores: course.total_scores || 0,
+                  percentage: 0,
+                  completedLessons: 0,
+                  totalLessons: course.lessons_count || 0
+                };
 
-                    return (
-                    <div 
-                        key={course.id} 
-                        className="card course-card"
-                        onClick={() => handleCourseClick(course.id)}
-                    >
-                        <div className="course-header">
-                        <h3 className="h3" style={{marginBottom:'0px'}}>{course.name}</h3>
-                        <div className="courses-stats">
-                            <span className="lessons-count">{course.lessons_count} {getLessonText(course.lessons_count)}</span>
-                            <span className="stats-separator"> · </span>
+                return (
+                  <div 
+                    key={course.id} 
+                    className="card course-card"
+                    onClick={() => handleCourseClick(course.id)}
+                  >
+                    <div className="course-header">
+                      <h2 className="h2" style={{marginBottom:'0px'}}>{course.name}</h2>
+                      <div className="courses-stats">
+                        <span className="lessons-count">{course.lessons_count} {getLessonText(course.lessons_count)}</span>
+                        <span className="stats-separator"> · </span>
 
-                            <span className="total-scores">{progress.earnedScores}/{progress.totalScores} {getScoreText(progress.totalScores)}</span>
-                        </div>
-                        </div>
-                        
-                        {/* Прогресс-бар */}
-                        <div className="course-progress-section">
-                        <div className="progress-header">
-                                <p className="progress-label">Прогресс: {progress.percentage}%</p>
-                            </div>
-                        <ProgressBar progress={progress.percentage} />
-                        </div>
-
-                        {/* Кнопки действий */}
-                        <div className="courses-actions">
-                        <button className="open-button">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polygon points="8,5 8,19 17,12" fill="none" stroke-linejoin="round"/>
-                                </svg>
-                            Открыть
-                            </button>
-                        {user?.type === 'lpr' &&
-                        (<button 
-                            className="button button-white"
-                            onClick={(e) => handleAssignCourse(course, e)}
-                        >
-                            Назначить
-                        </button>)}
-                        </div>
+                        <span className="total-scores">{progress.earnedScores}/{progress.totalScores} {getScoreText(progress.totalScores)}</span>
+                      </div>
                     </div>
-                    );
-                })}
-                
+                      
+                    <div className="course-progress-section">
+                      <div className="progress-header">
+                        <p className="progress-label">Прогресс: {progress.percentage}%</p>
+                      </div>
+                      <ProgressBar progress={progress.percentage} />
+                    </div>
+
+                    <div className="courses-actions">
+                      <button className="open-button">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polygon points="8,5 8,19 17,12" fill="none" stroke-linejoin="round"/>
+                        </svg>
+                        Открыть
+                      </button>
+                      {user?.type === 'lpr' &&
+                      (<button 
+                          className="button button-white"
+                          onClick={(e) => handleAssignCourse(course, e)}
+                      >
+                        Назначить
+                      </button>)}
+                    </div>
+                  </div>
+                );
+              })}
+              </div>
+              
+              {/* Сообщение если нет курсов */}
+              {courses.length === 0 && !loading && (
+                <div className="not-found">
+                  Нет курсов для этой должности
                 </div>
-                {/* Сообщение если нет курсов */}
-                {courses.length === 0 && !loading && (
-                    <div className="not-found">
-                    Нет курсов для этой должности
-                    </div>
-                )}
+              )}
             </div>
           )}
         </div>
@@ -237,34 +256,12 @@ const CoursesPage = () => {
         <AssignCourseModal
           isOpen={assignModalOpen}
           onClose={handleCloseAssignModal}
-          courses={selectedCourse} // Теперь передаем массив курсов
+          courses={selectedCourse}
           positionId={positionId}
         />
       )}
     </Layout>
   );
-};
-
-// Функция для правильного склонения слова "урок"
-const getLessonText = (count) => {
-  if (count % 10 === 1 && count % 100 !== 11) {
-    return 'урок';
-  } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
-    return 'урока';
-  } else {
-    return 'уроков';
-  }
-};
-
-// Функция для правильного склонения слова "балл"
-const getScoreText = (count) => {
-  if (count % 10 === 1 && count % 100 !== 11) {
-    return 'балл';
-  } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
-    return 'балла';
-  } else {
-    return 'баллов';
-  }
 };
 
 export default CoursesPage;

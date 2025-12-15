@@ -26,7 +26,7 @@ app.use(cors({
 }));
 app.use(express.json());
 
-// Тестовый эндпоинт (ДО статики!)
+// Тестовый эндпоинт
 app.get('/api/health', (req, res) => {
     res.json({
         status: 'OK',
@@ -36,7 +36,7 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-// API Routes - ВАЖНО: перед статикой!
+// API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/courses', courseRoutes);

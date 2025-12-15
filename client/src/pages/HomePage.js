@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import './HomePage.css';
 
 const HomePage = () => {
+  document.title = `Академия Автократии`;
   const [user, setUser] = useState(null);
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -26,10 +27,11 @@ const HomePage = () => {
     }
   }, []);
 
+  // Загрузка курсов
   const loadCourses = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/courses/types', {
+      const response = await fetch('http://localhost:5000/api/courses/types', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -51,17 +53,20 @@ const HomePage = () => {
     }
   };
 
+  // Переход на страницу подписки на тг
   const handleGetAccess = () => {
     navigate('/join');
   };
 
+  // Переход на страницу с сотрудниками
   const handleEmployees = () => {
     navigate('/employees');
   };
 
+  // Переход на страницу с курсами
   const handleCourseTypeClick = (positionId) => {
     navigate(`/courses/${positionId}`);
-    };
+  };
 
   if (!user) {
     return (
@@ -74,7 +79,7 @@ const HomePage = () => {
                 </h1>
                 
                 <p className="subtitle">
-                    Курсы, тесты и практика для мастеров-приемщиков, менеджеров по запчастям и руководителей. Доступ по подписке "Автократии"
+                    Курсы, тесты и практика для мастеров-приемщиков, менеджеров по запчастям и руководителей. Доступ по подписке «Автократии»
                 </p>
                 
                 <button className="button button-white" onClick={handleGetAccess}>
@@ -89,7 +94,7 @@ const HomePage = () => {
                     <div className="feature-item">
                         <div className="check-circle">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
                         </div>
                         <span className="feature-text">Контроль прогресса команды</span>
@@ -98,7 +103,7 @@ const HomePage = () => {
                     <div className="feature-item">
                         <div className="check-circle">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
                         </div>
                         <span className="feature-text">Баллы и сертификаты</span>
@@ -107,7 +112,7 @@ const HomePage = () => {
                     <div className="feature-item">
                         <div className="check-circle">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
                         </div>
                         <span className="feature-text">Видео + файлы + тесты</span>
@@ -126,10 +131,9 @@ const HomePage = () => {
                         <span className="preview-title">Превью курса</span>
                     </div>
                     <div className="video-container">
-                      <div style={{ padding: '56.25% 0 0 0', position: 'relative' }}>
+                      <div>
                         <iframe
                           src="https://player.vimeo.com/video/1144794902?badge=0&autopause=0&player_id=0&app_id=58479"
-                          frameBorder="0"
                           allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
                           referrerPolicy="strict-origin-when-cross-origin"
                           style={{
@@ -145,13 +149,6 @@ const HomePage = () => {
                           className="video"
                         ></iframe>
                       </div>
-                        {/* <iframe 
-                        src="https://rutube.ru/play/embed/870682bcf6b36de2d38a9eda52ab8f93/?p=Fsvw15shV8ooGDTYsBZOxw&skinColor=039866"
-                        title='Вводный урок'
-                        style={{ border: '1px solid white' }}
-                        allow="clipboard-write; autoplay" allowFullScreen
-                        className='video'>
-                        </iframe> */}
                     </div>
                 </div>
             </div>
@@ -169,13 +166,13 @@ const HomePage = () => {
           <div className="lpr-header">
             <h1 className="h1">Обучение по должностям</h1>
             <button className="button button-white" onClick={handleEmployees}>
-              <svg className="employees-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg className="button-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-              <span className="employees-text">Сотрудники</span>
+              <span className="button-text">Сотрудники</span>
             </button>
           </div>
 
@@ -183,10 +180,10 @@ const HomePage = () => {
           {loading ? (
             <div className="loading">Загрузка курсов...</div>
           ) : (
-            <div className="courses-grid">
+            <div className="courses-types-grid">
               {courses.map((courseType) => (
                 <div key={courseType.id} className="card" onClick={() => handleCourseTypeClick(courseType.id)}>
-                  <h3 className="h3">{courseType.ru_name}</h3>
+                  <h2 className="h2">{courseType.ru_name}</h2>
                   <p className="course-type-description">
                     {courseType.description_courses || 'Описание отсутствует'}
                   </p>

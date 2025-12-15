@@ -1,35 +1,17 @@
 @import '../styles/variables.css';
 
-.report-icon {
-  color: var(--text-dark);
-}
-
-.materials-icon {
-  color: white;
-}
-
-/* Блок содержания */
 .content-card{
-  background: white;
+  background: var(--bg-white);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 24px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  margin-bottom: 40px;
 }
 
 .content-section {
   margin-bottom: var(--spacing-lg);
 }
 
-.content-title {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--text-dark);
-  margin: 0 0 8px 0;
-}
-
-/* Список уроков */
 .lessons-list {
   display: flex;
   flex-direction: column;
@@ -56,34 +38,17 @@
   flex: 1;
 }
 
-.lesson-name {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: var(--text-dark);
-  margin: 0 0 4px 0;
-  line-height: 1.3;
-}
-
 .lesson-type {
   color: var(--text-gray);
-  font-size: 0.9rem;
+  font-size: 14px;
   margin: 0;
   line-height: 1.4;
+  font-weight: var(--font-weight-bold);
 }
 
 .lesson-right {
   display: flex;
   align-items: center;
-}
-
-/* Сообщения */
-.loading-course,
-.error-course,
-.no-lessons {
-  text-align: center;
-  color: var(--text-gray);
-  font-size: 1.1rem;
-  padding: 60px 0;
 }
 
 .lesson-details {
@@ -93,20 +58,14 @@
   gap: 4px;
 }
 
-.lesson-type {
-  color: var(--text-gray);
-  font-size: 0.9rem;
-  line-height: 1.4;
-}
-
 .lesson-separator {
   color: var(--text-gray);
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
 .lesson-additional {
   color: var(--text-gray);
-  font-size: 0.9rem;
+  font-size: 14px;
   line-height: 1.4;
 }
 
@@ -116,4 +75,28 @@
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 8px;
+}
+
+@media (max-width: 768px) {
+  .lessons-list > .card {
+    padding: 10px;
+  }
+
+  .lesson-left{
+    gap: 8px;
+  }
+
+  .lesson-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .lesson-right > .button-primary{
+    font-size: 0px;
+  }
+
+  .lesson-right > .button-primary::after {
+    content: "Пройти";
+    font-size: 12px;
+  }
 }
