@@ -32,7 +32,7 @@ const CoursePage = () => {
             const courseData = await courseResponse.json();
             if (courseData.success) {
                 setCourse(courseData.course);
-                setTypeId(courseData.course.id_type);
+                setTypeId(courseData.course.id_position);
                 document.title = `${courseData.course.name} | Академия Автократии`;
                 // Загружаем прогресс пользователя по урокам
                 const progressResponse = await fetch(`/api/user/progress`, {
@@ -77,10 +77,10 @@ const CoursePage = () => {
 
     // Страница с отчетами
     const handleReport = (courseId, e) => {
-    if (e) {
-        e.stopPropagation();
-    }
-    navigate(`/course/${courseId}/report`);
+        if (e) {
+            e.stopPropagation();
+        }
+        navigate(`/course/${courseId}/report`);
     };
 
     // Открываем урок
@@ -142,9 +142,9 @@ const CoursePage = () => {
         } else {
             return (
                 <button className="open-button">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polygon points="8,5 8,19 17,12" fill="none" stroke-linejoin="round"/>
-                    </svg>
+                <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polygon points="4,5 4,19 15,12" fill="none" stroke-linejoin="round"/>
+                </svg>
                 Открыть
                 </button>
             );
@@ -267,7 +267,7 @@ const CoursePage = () => {
         <Layout>
             <div className="page">
                 <div className="container">
-                    <div className="header-page">
+                    <div className="header-page header-course">
                         <div className="header-left">
                             <button className="button button-white" onClick={handleBack}>
                                 Назад
@@ -275,11 +275,11 @@ const CoursePage = () => {
                             <h1 className="h1">{course.name}</h1>
                         </div>
                         <div className="header-right">
-                            <button className="button button-primary" onClick={(e) => handleReport(course.id, e)}>
+                            <button class="button button-primary" onClick={() => handleReport(courseId)}>
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <line x1="8" y1="20" x2="24" y2="20" stroke="currentColor" stroke-width="1.5"></line>
-                                    <line x1="8" y1="20" x2="8" y2="4" stroke="currentColor" stroke-width="1.5"></line>
-                                    <path d="M8 16 L12 12 L16 18 L20 10 L24 14" stroke="currentColor" stroke-width="1.5" fill="none"></path>
+                                    <line x1="4" y1="20" x2="20" y2="20" stroke="currentColor" stroke-width="1.5"></line>
+                                    <line x1="4" y1="20" x2="4" y2="4" stroke="currentColor" stroke-width="1.5"></line>
+                                    <path d="M4 16 L8 12 L12 18 L16 10 L20 14" stroke="currentColor" stroke-width="1.5" fill="none"></path>
                                 </svg>
                                 Отчет по курсу
                             </button>
@@ -298,17 +298,20 @@ const CoursePage = () => {
 
                                 <span className="total-scores">Процент прохождения {Math.round(calculateEarnedScores()*100/calculateTotalScores())}%</span>
                             </div>
+                            <div className='course-description'>
+                                <span>{course.description || "Описание отсутствует"}</span>
+                            </div>
                         </div>
 
                         <div className="lessons-list">
                             {lessons.map((lesson, index) => (
-                            <div key={lesson.id} className="card" onClick={() => handleLessonAction(lesson)} style={{justifyContent: 'space-between', flexDirection: 'row'}}>
+                            <div key={lesson.id} className="card" onClick={() => handleLessonAction(lesson)} style={{justifyContent: 'space-between', flexDirection: 'row', padding: '15px'}}>
                                 <div className="lesson-left">
                                     <div className="lesson-icon">
                                         {getLessonIcon(lesson.type)}
                                     </div>
                                     <div className="lesson-info">
-                                        <h3 className="h3">
+                                        <h3 className="h3" style={{marginBottom:'4px'}}>
                                             {index + 1}. {lesson.name}
                                         </h3>
                                         <div className="lesson-details">

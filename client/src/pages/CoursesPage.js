@@ -169,14 +169,13 @@ const CoursesPage = () => {
         <div className="container">
           <div className="header-page">
             <div className="header-left">
-            {user?.type === 'lpr' && (
               <button className="button button-white" onClick={handleBack}>
                 Назад
-              </button>)}
+              </button>
               <h1 className="h1">{positionName}</h1>
             </div>
             <div className="header-left">
-            {user?.type === 'lpr' && courses.length != 0 && (
+            {user?.positions?.some(position => position?.name === 'lpr') && (
               <button className="button button-primary" onClick={handleAssignAll}>
                 Назначить все
               </button>)}
@@ -211,6 +210,9 @@ const CoursesPage = () => {
 
                         <span className="total-scores">{progress.earnedScores}/{progress.totalScores} {getScoreText(progress.totalScores)}</span>
                       </div>
+                      <div className='course-description'>
+                        <span>{course.description || "Описание отсутствует"}</span>
+                      </div>
                     </div>
                       
                     <div className="course-progress-section">
@@ -222,16 +224,16 @@ const CoursesPage = () => {
 
                     <div className="courses-actions">
                       <button className="open-button">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <polygon points="8,5 8,19 17,12" fill="none" stroke-linejoin="round"/>
+                        <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                          <polygon points="4,5 4,19 15,12" fill="none" stroke-linejoin="round"/>
                         </svg>
                         Открыть
                       </button>
-                      {user?.type === 'lpr' &&
-                      (<button 
+                      {user?.positions?.some(position => position?.name === 'lpr') && (
+                        <button 
                           className="button button-white"
                           onClick={(e) => handleAssignCourse(course, e)}
-                      >
+                        >
                         Назначить
                       </button>)}
                     </div>

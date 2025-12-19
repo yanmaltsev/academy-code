@@ -17,7 +17,7 @@ const PORT = process.env.PORT || 5000;
 // Middleware
 app.use(cors({
     origin: [
-        'https://avto-kratiya.ru',
+        'https://academy-avtokratiya.ru',
         'http://localhost:3000'
     ],
     credentials: true,

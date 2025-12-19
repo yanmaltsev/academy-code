@@ -1,10 +1,10 @@
 const express = require('express');
-const { getCoursesByTypes, getCoursesByPosition, getCourseWithLessons, assignCourseToUsers, getCourseWithProgress, getCourseActivity, getCourseProgressStats } = require('../controllers/courseController');
+const { getCourses, getCoursesByPosition, getCourseWithLessons, assignCourseToUsers, getCourseWithProgress, getCourseActivity, getCourseProgressStats } = require('../controllers/courseController');
 const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.get('/types', authenticateToken, getCoursesByTypes);
+router.get('/', authenticateToken, getCourses);
 router.get('/position/:positionId', authenticateToken, getCoursesByPosition);
 router.get('/:courseId/lessons', authenticateToken, getCourseWithLessons);
 router.post('/assign', authenticateToken, assignCourseToUsers);

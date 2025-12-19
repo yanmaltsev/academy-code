@@ -1,25 +1,64 @@
 const pool = require('../config/database');
 
 // Получение курсов по должностям пользователей
-const getCoursesByTypes = async (req, res) => {
+const getCourses = async (req, res) => {
+  const userId = req.user.id;
   try {
-    const query = `
-      SELECT 
-        tu.id,
-        tu.ru_name,
-        tu.description_courses,
-        COUNT(c.id) as courses_count
-      FROM types_users tu
-      LEFT JOIN courses c ON tu.id = c.id_type
-      GROUP BY tu.id, tu.ru_name, tu.description_courses
-      ORDER BY tu.id
+    // Сначала проверяем, является ли пользователь LPR
+    const checkLPRQuery = `
+      SELECT EXISTS(
+        SELECT 1 FROM users_positions up
+        JOIN positions p ON up.id_position = p.id
+        WHERE up.id_user = $1 AND p.id = 1
+      ) as is_lpr
     `;
 
-    const result = await pool.query(query);
+    const lprCheckResult = await pool.query(checkLPRQuery, [userId]);
+    const isLPR = lprCheckResult.rows[0]?.is_lpr || false;
+
+    let query;
+    let queryParams = [];
+
+    if (isLPR) {
+      // Для LPR показываем все курсы по всем должностям (кроме LPR)
+      query = `
+        SELECT 
+          p.id,
+          p.ru_name,
+          p.description_courses,
+          COUNT(DISTINCT c.id) as courses_count
+        FROM positions p
+        LEFT JOIN courses c ON p.id = c.id_position
+        WHERE p.id != 1
+        GROUP BY p.id, p.ru_name, p.description_courses
+        ORDER BY p.id
+      `;
+    } else {
+      // Для обычных сотрудников показываем только курсы по их должностям
+      query = `
+        SELECT 
+          p.id,
+          p.ru_name,
+          p.description_courses,
+          COUNT(DISTINCT CASE WHEN uc.id_user IS NOT NULL THEN c.id END) as courses_count
+        FROM positions p
+        LEFT JOIN courses c ON p.id = c.id_position
+        LEFT JOIN users_courses uc ON c.id = uc.id_course AND uc.id_user = $1
+        WHERE p.id != 1 AND p.id IN (
+          SELECT id_position FROM users_positions WHERE id_user = $1
+        )
+        GROUP BY p.id, p.ru_name, p.description_courses
+        ORDER BY p.id
+      `;
+      queryParams = [userId];
+    }
+
+    const result = await pool.query(query, queryParams);
 
     res.json({
       success: true,
-      courses: result.rows
+      courses: result.rows,
+      isLPR: isLPR
     });
 
   } catch (error) {
@@ -31,14 +70,25 @@ const getCoursesByTypes = async (req, res) => {
   }
 };
 
+
 const getCoursesByPosition = async (req, res) => {
   const { positionId } = req.params;
   const userId = req.user.id;
-  const userType = req.user.type;
 
   try {
+    const checkLPRQuery = `
+      SELECT EXISTS(
+        SELECT 1 FROM users_positions up
+        JOIN positions p ON up.id_position = p.id
+        WHERE up.id_user = $1 AND p.name = 'lpr'
+      ) as is_lpr
+    `;
+    
+    const lprResult = await pool.query(checkLPRQuery, [userId]);
+    const isLPR = lprResult.rows[0]?.is_lpr || false;
+
     // Сначала получаем название должности
-    const positionQuery = 'SELECT ru_name FROM types_users WHERE id = $1';
+    const positionQuery = 'SELECT ru_name FROM positions WHERE id = $1';
     const positionResult = await pool.query(positionQuery, [positionId]);
 
     if (positionResult.rows.length === 0) {
@@ -53,11 +103,12 @@ const getCoursesByPosition = async (req, res) => {
     let coursesQuery;
     let queryParams = [];
 
-    if (userType === 'lpr') {
+    if (isLPR) {
       coursesQuery = `
         SELECT 
           c.id,
           c.name,
+          c.description,
           COUNT(l.id) as lessons_count,
           COALESCE(SUM(l.scores), 0) as total_scores,
           ARRAY_AGG(
@@ -70,7 +121,7 @@ const getCoursesByPosition = async (req, res) => {
           true as has_access
         FROM courses c
         LEFT JOIN lessons l ON c.id = l.id_course
-        WHERE c.id_type = $1
+        WHERE c.id_position = $1
         GROUP BY c.id, c.name
         ORDER BY c.id
       `;
@@ -81,6 +132,7 @@ const getCoursesByPosition = async (req, res) => {
         SELECT 
           c.id,
           c.name,
+          c.description,
           COUNT(l.id) as lessons_count,
           COALESCE(SUM(l.scores), 0) as total_scores,
           ARRAY_AGG(
@@ -94,7 +146,7 @@ const getCoursesByPosition = async (req, res) => {
         FROM courses c
         LEFT JOIN lessons l ON c.id = l.id_course
         INNER JOIN users_courses uc ON c.id = uc.id_course
-        WHERE c.id_type = $1 AND uc.id_user = $2
+        WHERE c.id_position = $1 AND uc.id_user = $2
         GROUP BY c.id, c.name
         ORDER BY c.id
       `;
@@ -106,8 +158,7 @@ const getCoursesByPosition = async (req, res) => {
     res.json({
       success: true,
       positionName: positionName,
-      courses: coursesResult.rows,
-      userType: userType
+      courses: coursesResult.rows
     });
 
   } catch (error) {
@@ -124,7 +175,7 @@ const getCourseWithLessons = async (req, res) => {
 
   try {
     // Получаем данные курса
-    const courseQuery = 'SELECT id, name, id_type FROM courses WHERE id = $1';
+    const courseQuery = 'SELECT id, name, id_position, description FROM courses WHERE id = $1';
     const courseResult = await pool.query(courseQuery, [courseId]);
 
     if (courseResult.rows.length === 0) {
@@ -431,7 +482,7 @@ const getCourseProgressStats = async (req, res) => {
 };
 
 module.exports = {
-  getCoursesByTypes,
+  getCourses,
   getCoursesByPosition,
   getCourseWithLessons,
   assignCourseToUsers,

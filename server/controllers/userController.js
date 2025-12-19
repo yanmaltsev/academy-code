@@ -4,6 +4,7 @@ const getUserProfile = async (req, res) => {
   const userId = req.user.id;
 
   try {
+    // Основная информация о пользователе и его должностях
     const query = `
       SELECT 
         u.id,
@@ -11,14 +12,21 @@ const getUserProfile = async (req, res) => {
         u.name,
         u.surname,
         u.id_company,
-        u.id_type,
         u.date_subscription,
         c.name as company_name,
-        tu.ru_name as position_name
+        ARRAY_AGG(
+          JSON_BUILD_OBJECT(
+            'id', p.id,
+            'name', p.name,
+            'ru_name', p.ru_name
+          )
+        ) as positions
       FROM users u
       LEFT JOIN company c ON u.id_company = c.id
-      LEFT JOIN types_users tu ON u.id_type = tu.id
+      LEFT JOIN users_positions up ON u.id = up.id_user
+      LEFT JOIN positions p ON up.id_position = p.id
       WHERE u.id = $1
+      GROUP BY u.id, u.login, u.name, u.surname, u.id_company, u.date_subscription, c.name
     `;
 
     const result = await pool.query(query, [userId]);
@@ -36,9 +44,12 @@ const getUserProfile = async (req, res) => {
     let subscriptionText = 'Не активна';
     if (user.date_subscription) {
       const subscriptionDate = new Date(user.date_subscription);
-      subscriptionDate.setMonth(subscriptionDate.getMonth() + 1); // Добавляем месяц
+      subscriptionDate.setMonth(subscriptionDate.getMonth() + 1);
       subscriptionText = subscriptionDate.toLocaleDateString('ru-RU');
     }
+
+    // Фильтруем null значения из массива должностей
+    const userPositions = user.positions ? user.positions.filter(p => p.id !== null) : [];
 
     res.json({
       success: true,
@@ -51,8 +62,7 @@ const getUserProfile = async (req, res) => {
           id: user.id_company,
           name: user.company_name
         },
-        position: user.position_name,
-        type: user.id_type,
+        positions: userPositions,
         date_subscription: user.date_subscription,
         subscription_until: subscriptionText
       }

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../components/common/Layout/Layout';
 import AddEmployeeModal from '../components/AddEmployeeModal/AddEmployeeModal';
+import EditEmployeeModal from '../components/EditEmployeeModal/EditEmployeeModal';
 import './EmployeesPage.css';
 
 const EmployeesPage = () => {
@@ -13,6 +14,8 @@ const EmployeesPage = () => {
   const [loading, setLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [employeeProgress, setEmployeeProgress] = useState({});
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
 
   useEffect(() => {
     loadEmployees();
@@ -147,12 +150,25 @@ const EmployeesPage = () => {
     setSearchQuery(e.target.value);
   };
 
+  const handleEditEmployee = (employee) => {
+    setSelectedEmployee(employee);
+    setIsEditModalOpen(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setIsEditModalOpen(false);
+    setSelectedEmployee(null);
+  };
+
+  const handleEmployeeUpdated = () => {
+    loadEmployees(); // Перезагружаем список сотрудников
+  };
+
   // Функция для расчета общего прогресса сотрудника
   const calculateEmployeeProgress = (employeeId) => {
     const progress = employeeProgress[employeeId];
     if (!progress) return { totalScore: 0, totalScoresPossible: 0, percentage: 0 };
     
-    console.log(progress[0]);
     const totalScore = progress[0].grand_total_earned_scores;
     const totalScoresPossible = progress[0].grand_total_scores;
     const percentage = totalScoresPossible > 0 ? Math.round((totalScore / totalScoresPossible) * 100) : 0;
@@ -186,6 +202,29 @@ const EmployeesPage = () => {
     } else {
       return 'Не указано';
     }
+  };
+
+  // Форматируем должности для отображения
+  const formatEmployeePositions = (employee) => {
+    // Если есть массив positions
+    if (employee.positions && Array.isArray(employee.positions) && employee.positions.length > 0) {
+      // Извлекаем только ru_name из каждой должности
+      const positionNames = employee.positions
+        .filter(p => p && p.ru_name)
+        .map(p => p.ru_name);
+      
+      if (positionNames.length > 0) {
+        return positionNames.join(' / ');
+      }
+    }
+    
+    // Если есть старая строка position (для обратной совместимости)
+    if (employee.position) {
+      return employee.position;
+    }
+    
+    // Если нет должностей
+    return 'Должность не указана';
   };
 
   return (
@@ -228,18 +267,27 @@ const EmployeesPage = () => {
             <div className="employees-grid">
               {filteredEmployees.map((employee) => {
                 const progress = calculateEmployeeProgress(employee.id);
+                const positionsText = formatEmployeePositions(employee);
                 
                 return (
-                 <div key={employee.id} className="card" onClick={() => handleEmployeeClick(employee)}>
+                  <div key={employee.id} className="card" onClick={(e) => {
+                    if (e.target.closest('.edit-button')) {
+                      e.stopPropagation();
+                      return;
+                    }
+                    handleEmployeeClick(employee);
+                  }}>
                     <div className="employee-card-header">
                       <h2 className="h2">
                         {formatEmployeeName(employee)}
                       </h2>
-                      {employee.position && (
-                        <div className="badge">
-                          {employee.position}
-                        </div>
-                      )}
+                      <div className="employee-card-header-right">
+                        {positionsText && positionsText !== 'Должность не указана' && (
+                          <div className="badge positions-badge" title={positionsText}>
+                            {positionsText}
+                          </div>
+                        )}
+                      </div>
                     </div>
                     
                     <p className="employee-login">
@@ -254,33 +302,39 @@ const EmployeesPage = () => {
                       <ProgressBar progress={progress.percentage} />
                       
                       <div className="progress-footer">
-                        {progress && 
+                        {(progress && 
                         progress.totalScoresPossible != null && 
-                        progress.totalScore != null && (
-                        <div>
-                          <span>Баллы: </span>
-                          <span className="total-score">
-                            {progress.totalScore}/{progress.totalScoresPossible}
-                          </span>
-                        </div>
-                        )}
+                        progress.totalScore != null) ? (
+                          <div>
+                            <span>Баллы: </span>
+                            <span className="total-score">
+                              {progress.totalScore}/{progress.totalScoresPossible}
+                            </span>
+                          </div>
+                        )
+                        : (<div></div>)}
+                        <button 
+                          className="edit-button button button-white"
+                          onClick={() => handleEditEmployee(employee)}
+                        >
+                          Изменить
+                        </button>
                       </div>
                     </div>
                   </div>
                 );
               })}
-              
-              {filteredEmployees.length === 0 && searchQuery && (
-                <div className="not-found">
-                  Сотрудники по запросу "{searchQuery}" не найдены
-                </div>
-              )}
-              
-              {filteredEmployees.length === 0 && !searchQuery && (
-                <div className="not-found">
-                  Нет сотрудников в вашей компании
-                </div>
-              )}
+            </div>
+          )}
+          {filteredEmployees.length === 0 && searchQuery && (
+            <div className="not-found">
+              Сотрудники по запросу "{searchQuery}" не найдены
+            </div>
+          )}
+            
+          {filteredEmployees.length === 0 && !searchQuery && (
+            <div className="not-found">
+              Нет сотрудников в вашей компании
             </div>
           )}
         </div>
@@ -290,6 +344,13 @@ const EmployeesPage = () => {
         isOpen={isAddModalOpen}
         onClose={handleCloseAddModal}
         onEmployeeAdded={handleEmployeeAdded}
+      />
+
+      <EditEmployeeModal 
+        isOpen={isEditModalOpen}
+        onClose={handleCloseEditModal}
+        employee={selectedEmployee}
+        onEmployeeUpdated={handleEmployeeUpdated}
       />
     </Layout>
   );

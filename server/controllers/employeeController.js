@@ -26,13 +26,20 @@ const getEmployees = async (req, res) => {
         u.login,
         u.name,
         u.surname,
-        u.id_type,
-        tu.ru_name as position,
+        ARRAY_AGG(
+          JSON_BUILD_OBJECT(
+            'id', p.id,
+            'name', p.name,
+            'ru_name', p.ru_name
+          )
+        ) as positions,
         CASE WHEN uc.id IS NOT NULL THEN true ELSE false END as is_assigned
       FROM users u
-      LEFT JOIN types_users tu ON u.id_type = tu.id
+      LEFT JOIN users_positions up ON u.id = up.id_user
+      LEFT JOIN positions p ON up.id_position = p.id
       LEFT JOIN users_courses uc ON u.id = uc.id_user AND uc.id_course = $3
       WHERE u.id_company = $1 AND u.id != $2
+      GROUP BY u.id, u.login, u.name, u.surname, uc.id
     `;
 
     const queryParams = [companyId, userId];
@@ -47,7 +54,10 @@ const getEmployees = async (req, res) => {
 
     // Добавляем фильтр по должности если указан
     if (position_id) {
-      employeesQuery += ' AND u.id_type = $4';
+      employeesQuery += ` HAVING EXISTS(
+        SELECT 1 FROM users_positions up2 
+        WHERE up2.id_user = u.id AND up2.id_position = $4
+      )`;
       queryParams.push(position_id);
     }
 
@@ -55,9 +65,15 @@ const getEmployees = async (req, res) => {
 
     const employeesResult = await pool.query(employeesQuery, queryParams);
 
+    // Очищаем null значения из массивов positions
+    const employees = employeesResult.rows.map(employee => ({
+      ...employee,
+      positions: employee.positions.filter(p => p.id !== null),
+    }));
+
     res.json({
       success: true,
-      employees: employeesResult.rows
+      employees: employees
     });
 
   } catch (error) {
@@ -69,12 +85,13 @@ const getEmployees = async (req, res) => {
   }
 };
 
+// Получаем должности
 const getPositions = async (req, res) => {
   try {
     // Получаем все должности кроме LPR
     const query = `
       SELECT id, ru_name 
-      FROM types_users 
+      FROM positions 
       WHERE name != 'lpr'
       ORDER BY id
     `;
@@ -96,11 +113,11 @@ const getPositions = async (req, res) => {
 };
 
 const addEmployee = async (req, res) => {
-  const { name, surname, login, password, id_type } = req.body;
+  const { name, surname, login, password, positions } = req.body;
 
   try {
     // Проверяем обязательные поля
-    if (!name || !surname || !login || !password || !id_type) {
+    if (!name || !surname || !login || !password || !positions || !Array.isArray(positions) || positions.length === 0) {
       return res.status(400).json({
         success: false,
         message: 'Все поля обязательны для заполнения'
@@ -148,33 +165,78 @@ const addEmployee = async (req, res) => {
       });
     }
 
+    // Начинаем транзакцию
+    await pool.query('BEGIN');
+
     // Хешируем пароль
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Добавляем сотрудника
     const insertQuery = `
-      INSERT INTO users (login, password, id_type, name, surname, id_company, date_subscription)
-      VALUES ($1, $2, $3, $4, $5, $6, $7)
-      RETURNING id, login, name, surname, id_type
+      INSERT INTO users (login, password, name, surname, id_company, date_subscription)
+      VALUES ($1, $2, $3, $4, $5, $6)
+      RETURNING id, login, name, surname
     `;
 
     const insertResult = await pool.query(insertQuery, [
       login,
       hashedPassword,
-      id_type,
       name,
       surname,
       id_company,
       date_subscription
     ]);
 
+    const newUserId = insertResult.rows[0].id;
+
+    // Добавляем связи с должностями
+    for (const positionId of positions) {
+      await pool.query(
+        'INSERT INTO users_positions (id_user, id_position) VALUES ($1, $2)',
+        [newUserId, positionId]
+      );
+    }
+
+    // Завершаем транзакцию
+    await pool.query('COMMIT');
+
+    // Получаем полные данные сотрудника с должностями
+    const employeeQuery = `
+      SELECT 
+        u.id,
+        u.login,
+        u.name,
+        u.surname,
+        ARRAY_AGG(
+          JSON_BUILD_OBJECT(
+            'id', p.id,
+            'ru_name', p.ru_name
+          )
+        ) as positions
+      FROM users u
+      LEFT JOIN users_positions up ON u.id = up.id_user
+      LEFT JOIN positions p ON up.id_position = p.id
+      WHERE u.id = $1
+      GROUP BY u.id, u.login, u.name, u.surname
+    `;
+
+    const employeeResult = await pool.query(employeeQuery, [newUserId]);
+    
+    // Фильтруем null из массива должностей
+    const employeeWithPositions = {
+      ...employeeResult.rows[0],
+      positions: employeeResult.rows[0].positions.filter(p => p.id !== null)
+    };
+
     res.json({
       success: true,
       message: 'Сотрудник успешно добавлен',
-      employee: insertResult.rows[0]
+      employee: employeeWithPositions
     });
 
   } catch (error) {
+    // Откатываем транзакцию в случае ошибки
+    await pool.query('ROLLBACK');
     console.error('Ошибка добавления сотрудника:', error);
     res.status(500).json({
       success: false,
@@ -190,23 +252,23 @@ const getEmployeeProgress = async (req, res) => {
     // Получаем все уроки, пройденные сотрудником
     const query = `
       SELECT 
-  SUM(total_scores) as grand_total_scores,
-  SUM(earned_scores) as grand_total_earned_scores
-FROM (
-  SELECT 
-    c.id as course_id,
-    c.name as course_name,
-    COALESCE(SUM(l.scores), 0) as total_scores,
-    COALESCE(SUM(CASE WHEN ul.score IS NOT NULL THEN ul.score ELSE 0 END), 0) as earned_scores
-  FROM courses c
-  LEFT JOIN lessons l ON c.id = l.id_course
-  LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $1
-  WHERE EXISTS(
-    SELECT 1 FROM users_courses uc 
-    WHERE uc.id_user = $1 AND uc.id_course = c.id
-  )
-  GROUP BY c.id, c.name
-) as course_summaries;
+        SUM(total_scores) as grand_total_scores,
+        SUM(earned_scores) as grand_total_earned_scores
+      FROM (
+        SELECT 
+          c.id as course_id,
+          c.name as course_name,
+          COALESCE(SUM(l.scores), 0) as total_scores,
+          COALESCE(SUM(CASE WHEN ul.score IS NOT NULL THEN ul.score ELSE 0 END), 0) as earned_scores
+          FROM courses c
+          LEFT JOIN lessons l ON c.id = l.id_course
+          LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $1
+          WHERE EXISTS(
+            SELECT 1 FROM users_courses uc 
+            WHERE uc.id_user = $1 AND uc.id_course = c.id
+          )
+      GROUP BY c.id, c.name
+    ) as course_summaries;
     `;
     
     const result = await pool.query(query, [employeeId]);
@@ -323,14 +385,57 @@ const resetEmployeeProgress = async (req, res) => {
   const userId = req.user.id;
 
   try {
-    // Проверяем права (только LPR может сбрасывать прогресс)
-    const userQuery = 'SELECT id_type FROM users WHERE id = $1';
-    const userResult = await pool.query(userQuery, [userId]);
+    // Проверяем, является ли пользователь LPR
+    const checkLPRQuery = `
+      SELECT EXISTS(
+        SELECT 1 FROM users_positions up
+        JOIN positions p ON up.id_position = p.id
+        WHERE up.id_user = $1 AND p.name = 'lpr'
+      ) as is_lpr
+    `;
+    
+    const lprResult = await pool.query(checkLPRQuery, [userId]);
 
-    if (userResult.rows.length === 0 || userResult.rows[0].id_type !== 1) {
+    if (!lprResult.rows[0].is_lpr) {
       return res.status(403).json({
         success: false,
         message: 'Доступ запрещен. Только LPR может сбрасывать прогресс'
+      });
+    }
+
+    // Проверяем, что сотрудник существует и принадлежит той же компании
+    const companyQuery = 'SELECT id_company FROM users WHERE id = $1';
+    const companyResult = await pool.query(companyQuery, [userId]);
+
+    if (companyResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Пользователь не найден'
+      });
+    }
+
+    const companyId = companyResult.rows[0].id_company;
+
+    // Проверяем, что сотрудник в той же компании и не является LPR
+    const employeeQuery = `
+      SELECT u.id 
+      FROM users u
+      WHERE u.id = $1 
+        AND u.id_company = $2
+        AND u.id != $3
+        AND NOT EXISTS (
+          SELECT 1 FROM users_positions up
+          JOIN positions p ON up.id_position = p.id
+          WHERE up.id_user = u.id AND p.name = 'lpr'
+        )
+    `;
+
+    const employeeResult = await pool.query(employeeQuery, [employeeId, companyId, userId]);
+
+    if (employeeResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Сотрудник не найден или доступ запрещен'
       });
     }
 
@@ -388,11 +493,18 @@ const getEmployee = async (req, res) => {
         u.login,
         u.name,
         u.surname,
-        u.id_type,
-        tu.ru_name as position
+        ARRAY_AGG(
+          JSON_BUILD_OBJECT(
+            'id', p.id,
+            'name', p.name,
+            'ru_name', p.ru_name
+          )
+        ) as positions
       FROM users u
-      LEFT JOIN types_users tu ON u.id_type = tu.id
+      LEFT JOIN users_positions up ON u.id = up.id_user
+      LEFT JOIN positions p ON up.id_position = p.id
       WHERE u.id = $1 AND u.id_company = $2
+      GROUP BY u.id, u.login, u.name, u.surname
     `;
 
     const result = await pool.query(employeeQuery, [employeeId, companyId]);
@@ -404,9 +516,20 @@ const getEmployee = async (req, res) => {
       });
     }
 
+    const employee = result.rows[0];
+    
+    // Фильтруем null значения из массива должностей
+    const filteredPositions = employee.positions ? employee.positions.filter(p => p.id !== null) : [];
+
     res.json({
       success: true,
-      employee: result.rows[0]
+      employee: {
+        id: employee.id,
+        login: employee.login,
+        name: employee.name,
+        surname: employee.surname,
+        positions: filteredPositions
+      }
     });
 
   } catch (error) {
@@ -414,6 +537,173 @@ const getEmployee = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Ошибка сервера при получении данных сотрудника'
+    });
+  }
+};
+
+const updateEmployee = async (req, res) => {
+  const { employeeId } = req.params;
+  const { name, surname, login, positions, password } = req.body; // positions - массив ID должностей
+  const userId = req.user.id;
+
+  try {
+    // Проверяем права доступа
+    const checkAccessQuery = `
+      SELECT u1.id_company 
+      FROM users u1
+      WHERE u1.id = $1
+    `;
+    const checkAccessResult = await pool.query(checkAccessQuery, [userId]);
+
+    if (checkAccessResult.rows.length === 0) {
+      return res.status(403).json({
+        success: false,
+        message: 'Доступ запрещен'
+      });
+    }
+
+    const companyId = checkAccessResult.rows[0].id_company;
+
+    // Проверяем, что сотрудник существует и принадлежит той же компании
+    const employeeQuery = `
+      SELECT id FROM users 
+      WHERE id = $1 AND id_company = $2 AND id != $3
+    `;
+    const employeeResult = await pool.query(employeeQuery, [employeeId, companyId, userId]);
+
+    if (employeeResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Сотрудник не найден или доступ запрещен'
+      });
+    }
+
+    // Проверяем обязательные поля
+    if (!name || !surname || !login || !positions || !Array.isArray(positions) || positions.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Все обязательные поля должны быть заполнены'
+      });
+    }
+
+    // Проверяем уникальность логина (если он меняется)
+    if (login) {
+      const checkLoginQuery = `
+        SELECT id FROM users 
+        WHERE login = $1 AND id != $2
+      `;
+      const loginResult = await pool.query(checkLoginQuery, [login, employeeId]);
+
+      if (loginResult.rows.length > 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Логин уже занят'
+        });
+      }
+    }
+
+    // Начинаем транзакцию
+    await pool.query('BEGIN');
+
+    // Подготавливаем данные для обновления пользователя
+    let updateFields = [];
+    let updateValues = [];
+    let paramCount = 1;
+
+    if (name) {
+      updateFields.push(`name = $${paramCount}`);
+      updateValues.push(name);
+      paramCount++;
+    }
+
+    if (surname) {
+      updateFields.push(`surname = $${paramCount}`);
+      updateValues.push(surname);
+      paramCount++;
+    }
+
+    if (login) {
+      updateFields.push(`login = $${paramCount}`);
+      updateValues.push(login);
+      paramCount++;
+    }
+
+    if (password) {
+      const hashedPassword = await bcrypt.hash(password, 10);
+      updateFields.push(`password = $${paramCount}`);
+      updateValues.push(hashedPassword);
+      paramCount++;
+    }
+
+    // Добавляем ID сотрудника в параметры
+    updateValues.push(employeeId);
+
+    // Выполняем обновление данных пользователя
+    const updateUserQuery = `
+      UPDATE users 
+      SET ${updateFields.join(', ')}
+      WHERE id = $${paramCount}
+      RETURNING id, login, name, surname
+    `;
+
+    const updateResult = await pool.query(updateUserQuery, updateValues);
+
+    // Обновляем связи с должностями
+    // 1. Удаляем старые связи
+    await pool.query('DELETE FROM users_positions WHERE id_user = $1', [employeeId]);
+    
+    // 2. Добавляем новые связи
+    for (const positionId of positions) {
+      await pool.query(
+        'INSERT INTO users_positions (id_user, id_position) VALUES ($1, $2)',
+        [employeeId, positionId]
+      );
+    }
+
+    // Завершаем транзакцию
+    await pool.query('COMMIT');
+
+    // Получаем обновленные данные сотрудника с должностями
+    const employeeWithPositionsQuery = `
+      SELECT 
+        u.id,
+        u.login,
+        u.name,
+        u.surname,
+        ARRAY_AGG(
+          JSON_BUILD_OBJECT(
+            'id', p.id,
+            'ru_name', p.ru_name
+          )
+        ) as positions
+      FROM users u
+      LEFT JOIN users_positions up ON u.id = up.id_user
+      LEFT JOIN positions p ON up.id_position = p.id
+      WHERE u.id = $1
+      GROUP BY u.id, u.login, u.name, u.surname
+    `;
+
+    const employeeResultFull = await pool.query(employeeWithPositionsQuery, [employeeId]);
+    
+    // Фильтруем null из массива должностей
+    const employeeWithPositions = {
+      ...employeeResultFull.rows[0],
+      positions: employeeResultFull.rows[0].positions.filter(p => p.id !== null)
+    };
+
+    res.json({
+      success: true,
+      message: 'Данные сотрудника успешно обновлены',
+      employee: employeeWithPositions
+    });
+
+  } catch (error) {
+    // Откатываем транзакцию в случае ошибки
+    await pool.query('ROLLBACK');
+    console.error('Ошибка обновления сотрудника:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при обновлении сотрудника'
     });
   }
 };
@@ -426,5 +716,6 @@ module.exports = {
   getEmployeeCoursesWithProgress,
   getEmployeeActivity,
   resetEmployeeProgress,
-  getEmployee
+  getEmployee,
+  updateEmployee
 };

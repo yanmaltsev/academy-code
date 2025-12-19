@@ -9,14 +9,15 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     surname: '',
     company_name: '',
     login: '',
-    position: '',
+    positions: [], // Массив должностей
     subscription_until: ''
   });
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
 
-  const isLPR = user?.type === 'lpr';
+  // Проверяем является ли пользователь LPR
+  const isLPR = user?.positions?.some(position => position?.name === 'lpr');
 
   useEffect(() => {
     if (isOpen && user) {
@@ -44,7 +45,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
           surname: data.user.surname || '',
           company_name: data.user.company?.name || '',
           login: data.user.login || '',
-          position: data.user.position || '',
+          positions: data.user.positions || [], // Сохраняем массив
           subscription_until: data.user.subscription_until || 'Не активна'
         });
       } else {
@@ -121,8 +122,8 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-overlay" onMouseDown={onClose}>
+      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
         
         <div className="modal-header">
           <h2 className="modal-title">Профиль</h2>
@@ -193,12 +194,36 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
                   <div className="profile-field">
                     <label className="input-label">Должность</label>
-                    <input
-                      type="text"
-                      value={profileData.position}
-                      className="form-input"
-                      readOnly
-                    />
+                    
+                    {/* Если одна должность - показываем в инпуте */}
+                    {profileData.positions && profileData.positions.length === 1 ? (
+                      <input
+                        type="text"
+                        value={profileData.positions[0].ru_name || ''}
+                        className="form-input"
+                        readOnly
+                      />
+                    ) : (
+                      /* Если несколько должностей или нет */
+                      <div className="positions-container">
+                        {profileData.positions && profileData.positions.length > 1 ? (
+                          <div className="positions-list">
+                            {profileData.positions.map((position, index) => (
+                              <div key={index} className="position-item">
+                                {position.ru_name}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <input
+                            type="text"
+                            value="Должность не указана"
+                            className="form-input"
+                            readOnly
+                          />
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

@@ -23,8 +23,8 @@ body {
 
 /* Страница */
 .page {
-  padding-top: calc(var(--header-height) + var(--spacing-xl));
-  padding-bottom: calc(var(--footer-height) + var(--spacing-xl));
+  padding-top: calc(var(--header-height) + var(--spacing-md));
+  padding-bottom: calc(var(--footer-height) + var(--spacing-md));
   min-height: 100vh;
   background: var(--bg-white);
 }
@@ -226,10 +226,11 @@ body {
 .badge {
   background: #e8ecf0;
   color: var(--text-dark);
-  padding: 4px 12px;
+  padding: 8px 12px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: var(--font-weight-normal);
+  line-height: 12px;
 }
 
 
@@ -244,6 +245,12 @@ body {
   gap: 6px;
   transition: var(--transition);
   border: none;
+  padding: 10px 20px;
+}
+
+.open-button:hover{
+  background-color: #e8ecf0;
+  border-radius: 6px;
 }
 
 .loading, .not-found, .unknown-type {
@@ -456,6 +463,10 @@ body {
   height: 20px;
 }
 
+.checkbox-input {
+  margin-right: 12px;
+  accent-color: var(--primary-color);
+}
 
 /* Адаптивность */
 @media (max-width: 768px) {
@@ -463,6 +474,11 @@ body {
     padding: 10px 10px;
     border-radius: 6px;
     font-size: var(--font-size-sm);
+    gap: 4px;
+  }
+
+  .open-button{
+    padding: 10px 10px;
     gap: 4px;
   }
 
@@ -497,10 +513,11 @@ body {
   .badge {
     background: #e8ecf0;
     color: var(--text-dark);
-    padding: 4px 8px;
+    padding: 6px 8px;
     border-radius: 20px;
     font-size: 9px;
     font-weight: var(--font-weight-normal);
+    line-height: 9px;
   }
 
   .open-button, .open-button > svg {

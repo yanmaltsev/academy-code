@@ -26,6 +26,11 @@
   align-items: center;
 }
 
+.course-description{
+  color: var(--text-gray);
+  font-size: 16px;
+}
+
 @media (max-width: 768px) {
   .courses-grid{
     grid-template-columns: repeat(1, 1fr);

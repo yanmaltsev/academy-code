@@ -15,7 +15,7 @@ const TermsPage = () => {
                         </h1>
             
                         <div className="terms-text">
-                            <p>(краткая редакция для сайта https://avto-kratiya.ru)</p>
+                            <p>(краткая редакция для сайта https://academy-avtokratiya.ru)</p>
                             <p>
                                 <b>Последнее обновление:</b> 11.11.2025 
                                 <br></br>

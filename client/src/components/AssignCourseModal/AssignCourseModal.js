@@ -165,8 +165,8 @@ const AssignCourseModal = ({
   const hasUnsavedChanges = hasChanges();
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content assign-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-overlay" onMouseDown={onClose}>
+      <div className="modal-content assign-modal" onMouseDown={(e) => e.stopPropagation()}>
         
         <div className="modal-header">
           <h2 className="modal-title">

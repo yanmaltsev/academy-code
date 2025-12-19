@@ -14,14 +14,7 @@ const HomePage = () => {
     if (userData) {
       const parsedUser = JSON.parse(userData);
       setUser(parsedUser);
-      
-      // Если пользователь LPR, загружаем курсы
-      if (parsedUser.type === 'lpr') {
-        loadCourses();
-      } else {
-        navigate(`/courses/${parsedUser.id_type}`);
-        return;
-      }
+      loadCourses();
     } else {
       setLoading(false);
     }
@@ -31,7 +24,7 @@ const HomePage = () => {
   const loadCourses = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/courses/types', {
+      const response = await fetch('/api/courses', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -75,11 +68,11 @@ const HomePage = () => {
           <div className="home-content">
             <div className="home-left">
                 <h1 className="main-title">
-                    Платформа обучения для автобизнеса
+                  Платформа обучения для автобизнеса
                 </h1>
                 
                 <p className="subtitle">
-                    Курсы, тесты и практика для мастеров-приемщиков, менеджеров по запчастям и руководителей. Доступ по подписке «Автократии»
+                  Курсы, тесты и полезные материалы для всех сотрудников автосервисов и магазинов запчастей. Доступ по подписке в клуб «Автократия»
                 </p>
                 
                 <button className="button button-white" onClick={handleGetAccess}>
@@ -158,46 +151,48 @@ const HomePage = () => {
     );
   }
 
-  if (user.type === 'lpr'){
-    return (
-      <div className="home-page-lpr">
-        <div className="container">
-          {/* Шапка страницы ЛПР */}
-          <div className="lpr-header">
-            <h1 className="h1">Обучение по должностям</h1>
-            <button className="button button-white" onClick={handleEmployees}>
-              <svg className="button-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              <span className="button-text">Сотрудники</span>
-            </button>
-          </div>
 
-          {/* Блоки с курсами */}
-          {loading ? (
-            <div className="loading">Загрузка курсов...</div>
-          ) : (
-            <div className="courses-types-grid">
-              {courses.map((courseType) => (
-                <div key={courseType.id} className="card" onClick={() => handleCourseTypeClick(courseType.id)}>
-                  <h2 className="h2">{courseType.ru_name}</h2>
-                  <p className="course-type-description">
-                    {courseType.description_courses || 'Описание отсутствует'}
-                  </p>
-                  <div className="course-count">
-                    Курсов: {courseType.courses_count}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+  return (
+    <div className="page">
+      <div className="container">
+        <div className="header-page">
+          <div className='header-left'><h1 className="h1">Обучение по должностям</h1></div>
+          <div className='header-right'>
+            {user?.positions?.some(position => position?.name === 'lpr') && (
+              <button className="button button-white" onClick={handleEmployees}>
+                <svg className="button-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+                <span className="button-text">Сотрудники</span>
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Блоки с курсами */}
+        {loading ? (
+          <div className="loading">Загрузка курсов...</div>
+        ) : (
+          <div className="courses-types-grid">
+            {courses.map((courseType) => (
+              <div key={courseType.id} className="card" onClick={() => handleCourseTypeClick(courseType.id)}>
+                <h2 className="h2">{courseType.ru_name}</h2>
+                <p className="course-type-description">
+                  {courseType.description_courses || 'Описание отсутствует'}
+                </p>
+                <div className="course-count">
+                  Курсов: {courseType.courses_count}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-    );
-  }
+    </div>
+  );
 };
 
 export default HomePage;

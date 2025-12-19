@@ -17,19 +17,31 @@ const authUser = async (req, res) => {
         let queryParams;
 
         if (userType === 'lpr') {
+            // Для LPR проверяем наличие соответствующей должности в users_positions
             query = `
-                SELECT u.*, tu.name as type_name, u.id_type
-                FROM users u 
-                JOIN types_users tu ON u.id_type = tu.id 
-                WHERE u.login = $1 AND tu.name = 'lpr'
+                SELECT 
+                    u.*,
+                    p.name as position_name,
+                    p.id as position_id
+                FROM users u
+                LEFT JOIN users_positions up ON u.id = up.id_user
+                LEFT JOIN positions p ON up.id_position = p.id
+                WHERE u.login = $1 AND p.name = 'lpr'
+                LIMIT 1
             `;
             queryParams = [login];
         } else if (userType === 'employee') {
+            // Для сотрудника - любые должности кроме lpr
             query = `
-                SELECT u.*, tu.name as type_name, u.id_type
-                FROM users u 
-                JOIN types_users tu ON u.id_type = tu.id 
-                WHERE u.login = $1 AND (tu.name = 'master' OR tu.name = 'manager')
+                SELECT 
+                    u.*,
+                    p.name as position_name,
+                    p.id as position_id
+                FROM users u
+                LEFT JOIN users_positions up ON u.id = up.id_user
+                LEFT JOIN positions p ON up.id_position = p.id
+                WHERE u.login = $1 AND p.name != 'lpr'
+                LIMIT 1
             `;
             queryParams = [login];
         } else {
@@ -49,6 +61,8 @@ const authUser = async (req, res) => {
         }
 
         const user = result.rows[0];
+        
+        // Проверяем пароль
         const isPasswordValid = await bcrypt.compare(password, user.password);
 
         if (!isPasswordValid) {
@@ -58,21 +72,35 @@ const authUser = async (req, res) => {
             });
         }
 
+        // Получаем все должности пользователя
+        const positionsQuery = `
+            SELECT 
+                p.id,
+                p.name,
+                p.ru_name
+            FROM users_positions up
+            JOIN positions p ON up.id_position = p.id
+            WHERE up.id_user = $1
+            ORDER BY p.id
+        `;
+        
+        const positionsResult = await pool.query(positionsQuery, [user.id]);
+        const userPositions = positionsResult.rows;
+
         // Проверяем активность подписки
         let isSubscriptionActive = true;
         if (user.date_subscription) {
             const subscriptionDate = new Date(user.date_subscription);
             const expirationDate = new Date(subscriptionDate);
-            expirationDate.setMonth(expirationDate.getMonth() + 1); // Добавляем месяц
+            expirationDate.setMonth(expirationDate.getMonth() + 1);
             const currentDate = new Date();
             
             isSubscriptionActive = currentDate <= expirationDate;
-            }
-        else {
+        } else {
             isSubscriptionActive = false;
         }
 
-        // Если подписка не активна, возвращаем ошибку
+        // Если подписка не активна
         if (!isSubscriptionActive) {
             return res.status(403).json({
                 success: false,
@@ -80,8 +108,7 @@ const authUser = async (req, res) => {
                 user: {
                     id: user.id,
                     login: user.login,
-                    type: user.type_name,
-                    id_type: user.id_type
+                    positions: userPositions
                 }
             });
         }
@@ -90,9 +117,8 @@ const authUser = async (req, res) => {
         const token = jwt.sign(
             { 
                 id: user.id, 
-                login: user.login, 
-                type: user.type_name,
-                id_type: user.id_type
+                login: user.login,
+                positions: userPositions.map(p => p.id),
             },
             process.env.JWT_SECRET,
             { expiresIn: '24h' }
@@ -105,8 +131,11 @@ const authUser = async (req, res) => {
             user: {
                 id: user.id,
                 login: user.login,
-                type: user.type_name,
-                id_type: user.id_type
+                name: user.name,
+                surname: user.surname,
+                positions: userPositions,
+                company_id: user.id_company,
+                date_subscription: user.date_subscription
             }
         });
 

@@ -79,8 +79,8 @@ const Header = () => {
     if (!userProfile) return null;
 
     const name = userProfile.name || '';
-    const position = userProfile.position || '';
-
+    const positions = userProfile.positions || [];
+  
     let result = '';
 
     // Добавляем имя и фамилию, если есть
@@ -88,15 +88,23 @@ const Header = () => {
       result += `${name}`.trim();
     }
 
-    // Добавляем должность, если есть
-    if (position) {
-      if (result) {
-        result += `, ${position}`;
-      } else {
-        result += position;
+    // Добавляем должности через запятую
+    if (positions.length > 0) {
+      // Извлекаем только названия должностей (ru_name)
+      const positionNames = positions
+        .map(p => p.ru_name)
+        .filter(name => name && name.trim() !== '');
+      
+      if (positionNames.length > 0) {
+        const positionsText = positionNames.join(' / ');
+        
+        if (result) {
+          result += `, ${positionsText}`;
+        } else {
+          result += positionsText;
+        }
       }
     }
-
     return result || null;
   };
 
@@ -123,7 +131,7 @@ const Header = () => {
                     {userInfoText}
                   </div>
                 )}
-                {user.type === 'lpr' && (
+                {user?.positions?.some(position => position?.name === 'lpr') && (
                   <div className="badge">
                     ЛПР
                   </div>

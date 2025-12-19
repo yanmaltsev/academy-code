@@ -7,7 +7,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
     surname: '',
     login: '',
     password: '',
-    id_type: ''
+    selectedPositions: []
   });
   const [positions, setPositions] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -24,7 +24,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
         surname: '',
         login: '',
         password: '',
-        id_type: ''
+        selectedPositions: []
       });
       setMessage('');
       setShowPassword(false);
@@ -45,7 +45,9 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
       const data = await response.json();
       
       if (data.success) {
-        setPositions(data.positions);
+        // Фильтруем должности, исключая LPR (id=1)
+        const filteredPositions = data.positions.filter(position => position.id !== 1);
+        setPositions(filteredPositions);
       } else {
         setMessage('Ошибка загрузки должностей');
       }
@@ -63,6 +65,19 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
     }));
   };
 
+  const handlePositionChange = (positionId) => {
+    setFormData(prev => {
+      const newSelectedPositions = prev.selectedPositions.includes(positionId)
+        ? prev.selectedPositions.filter(id => id !== positionId)
+        : [...prev.selectedPositions, positionId];
+      
+      return {
+        ...prev,
+        selectedPositions: newSelectedPositions
+      };
+    });
+  };
+
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
@@ -73,7 +88,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
     setMessage('');
 
     // Валидация
-    if (!formData.name || !formData.surname || !formData.login || !formData.password || !formData.id_type) {
+    if (!formData.name || !formData.surname || !formData.login || !formData.password) {
       setMessage('Все поля обязательны для заполнения');
       setLoading(false);
       return;
@@ -87,7 +102,13 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({
+          name: formData.name,
+          surname: formData.surname,
+          login: formData.login,
+          password: formData.password,
+          positions: formData.selectedPositions
+        })
       });
 
       const data = await response.json();
@@ -95,7 +116,6 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
       if (data.success) {
         setMessage('Сотрудник успешно добавлен');
         
-        // Закрываем модальное окно через секунду и обновляем список
         setTimeout(() => {
           onClose();
           if (onEmployeeAdded) {
@@ -116,8 +136,8 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-overlay" onMouseDown={onClose}>
+      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()} style={{maxWidth: '500px'}}>
         
         {/* Заголовок модального окна */}
         <div className="modal-header">
@@ -208,27 +228,36 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
             </div>
 
             <div className="form-group">
-              <label className="input-label">Должность</label>
-              <select
-                name="id_type"
-                value={formData.id_type}
-                onChange={handleInputChange}
-                className="form-select"
-                required
-              >
-                <option value="">Выберите должность</option>
-                {positions.map((position) => (
-                  <option key={position.id} value={position.id}>
-                    {position.ru_name}
-                  </option>
-                ))}
-              </select>
+              <label className="input-label">Должности</label>
+              <div className="positions-checkbox-group">
+                {positions.length === 0 ? (
+                  <div className="no-positions">Должности не найдены</div>
+                ) : (
+                  positions.map((position) => (
+                    <div key={position.id} className="checkbox-item">
+                      <input
+                        type="checkbox"
+                        id={`position-${position.id}`}
+                        checked={formData.selectedPositions.includes(position.id)}
+                        onChange={() => handlePositionChange(position.id)}
+                        className="checkbox-input"
+                      />
+                      <label 
+                        htmlFor={`position-${position.id}`}
+                        className="checkbox-label"
+                      >
+                        {position.ru_name}
+                      </label>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           </div>
 
           {/* Сообщение */}
           {message && (
-            <div className={`${message.includes('успешно') ? 'success-message' : 'error-message'}`}>
+            <div className={`add-employee-message ${message.includes('успешно') ? 'success-message' : 'error-message'}`}>
               {message}
             </div>
           )}
@@ -241,7 +270,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
             <button 
               type="submit" 
               className="button button-primary"
-              disabled={loading}
+              disabled={loading || formData.selectedPositions.length === 0}
             >
               {loading ? 'Добавление...' : 'Добавить'}
             </button>

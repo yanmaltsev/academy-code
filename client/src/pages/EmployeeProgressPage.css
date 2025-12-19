@@ -42,6 +42,12 @@
   margin-bottom: 4px;
 }
 
+.activity-section > .card:hover,
+.courses-grid-employee > .card:hover {
+  transform: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08)
+}
+
 .activity-section > .card,
 .courses-grid-employee > .card {
   transition: border-color 0.0s ease;
