@@ -149,11 +149,11 @@ const authUser = async (req, res) => {
 };
 
 const registerUser = async (req, res) => {
-    const { login, password, date_subscription } = req.body;
+    const { login, password, date_subscription, date_unsubscription } = req.body;
 
     try {
         // Валидация входных данных
-        if (!login || !password || !date_subscription) {
+        if (!login || !password || !date_subscription || !date_unsubscription) {
             return res.status(400).json({
                 success: false,
                 message: 'Все поля обязательны для заполнения'
@@ -161,11 +161,12 @@ const registerUser = async (req, res) => {
         }
 
         // Проверка формата даты
-        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-        if (!dateRegex.test(date_subscription)) {
+        const dateTimeRegex = /^\d{4}-\d{2}-\d{2}([T\s]\d{2}:\d{2}:\d{2})?$/;
+        
+        if (!dateTimeRegex.test(date_subscription) || !dateTimeRegex.test(date_unsubscription)) {
             return res.status(400).json({
                 success: false,
-                message: 'Неверный формат даты. Используйте формат YYYY-MM-DD'
+                message: 'Неверный формат даты. Используйте формат YYYY-MM-DD или YYYY-MM-DD HH:MM:SS'
             });
         }
 
@@ -204,10 +205,11 @@ const registerUser = async (req, res) => {
             INSERT INTO users (
                 login, 
                 password, 
-                date_subscription, 
+                date_subscription,
+                date_unsubscription,
                 id_company
             ) 
-            VALUES ($1, $2, $3, $4) 
+            VALUES ($1, $2, $3, $4, $5) 
             RETURNING *
         `;
 
@@ -215,6 +217,7 @@ const registerUser = async (req, res) => {
             login,
             hashedPassword,
             date_subscription,
+            date_unsubscription,
             companyId
         ]);
 
@@ -236,6 +239,7 @@ const registerUser = async (req, res) => {
                 id: newUser.id,
                 login: newUser.login,
                 date_subscription: newUser.date_subscription,
+                date_unsubscription: newUser.date_unsubscription,
                 company_id: newUser.id_company
             }
         });

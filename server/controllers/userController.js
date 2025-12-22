@@ -157,11 +157,11 @@ const getUserProgress = async (req, res) => {
 };
 
 const updateSubscriptionDate = async (req, res) => {
-  const { login, date_subscription } = req.body;
+  const { login, date_subscription, date_unsubscription } = req.body;
 
   try {
     // Валидация входных данных
-    if (!login || !date_subscription) {
+    if (!login || !date_subscription || !date_unsubscription) {
       return res.status(400).json({
         success: false,
         message: 'Логин и дата подписки обязательны'
@@ -169,11 +169,12 @@ const updateSubscriptionDate = async (req, res) => {
     }
 
     // Проверка формата даты
-    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-    if (!dateRegex.test(date_subscription)) {
+    const dateTimeRegex = /^\d{4}-\d{2}-\d{2}([T\s]\d{2}:\d{2}:\d{2})?$/;
+    
+    if (!dateTimeRegex.test(date_subscription) || !dateTimeRegex.test(date_unsubscription)) {
       return res.status(400).json({
         success: false,
-        message: 'Неверный формат даты. Используйте формат YYYY-MM-DD'
+        message: 'Неверный формат даты. Используйте формат YYYY-MM-DD или YYYY-MM-DD HH:MM:SS'
       });
     }
 
@@ -195,12 +196,12 @@ const updateSubscriptionDate = async (req, res) => {
     // Обновляем дату подписки
     const updateQuery = `
       UPDATE users 
-      SET date_subscription = $1
-      WHERE id = $2
-      RETURNING id, login, date_subscription, id_company
+      SET date_subscription = $1, date_unsubscription = $2
+      WHERE id = $3
+      RETURNING id, login, date_subscription, date_unsubscription, id_company
     `;
 
-    const result = await pool.query(updateQuery, [date_subscription, userId]);
+    const result = await pool.query(updateQuery, [date_subscription, date_unsubscription, userId]);
     const updatedUser = result.rows[0];
 
     res.json({
@@ -210,7 +211,8 @@ const updateSubscriptionDate = async (req, res) => {
         id: updatedUser.id,
         login: updatedUser.login,
         company_id: updatedUser.id_company,
-        date_subscription: updatedUser.date_subscription
+        date_subscription: updatedUser.date_subscription,
+        date_unsubscription: updatedUser.date_unsubscription
       }
     });
 
