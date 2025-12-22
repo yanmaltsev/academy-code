@@ -148,6 +148,111 @@ const authUser = async (req, res) => {
     }
 };
 
+const registerUser = async (req, res) => {
+    const { login, password, date_subscription } = req.body;
+
+    try {
+        // Валидация входных данных
+        if (!login || !password || !date_subscription) {
+            return res.status(400).json({
+                success: false,
+                message: 'Все поля обязательны для заполнения'
+            });
+        }
+
+        // Проверка формата даты
+        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+        if (!dateRegex.test(date_subscription)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Неверный формат даты. Используйте формат YYYY-MM-DD'
+            });
+        }
+
+        // Проверка существования пользователя с таким логином
+        const existingUser = await pool.query(
+            'SELECT * FROM users WHERE login = $1',
+            [login]
+        );
+
+        if (existingUser.rows.length > 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Пользователь с таким логином уже существует'
+            });
+        }
+
+        // Начинаем транзакцию
+        await pool.query('BEGIN');
+
+        // 1. Создаем компанию
+        const companyQuery = `
+            INSERT INTO company (name) 
+            VALUES ('Название компании') 
+            RETURNING id
+        `;
+        
+        const companyResult = await pool.query(companyQuery);
+        const companyId = companyResult.rows[0].id;
+
+        // 2. Хешируем пароль
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        // 3. Создаем пользователя
+        const userQuery = `
+            INSERT INTO users (
+                login, 
+                password, 
+                date_subscription, 
+                id_company
+            ) 
+            VALUES ($1, $2, $3, $4) 
+            RETURNING *
+        `;
+
+        const userResult = await pool.query(userQuery, [
+            login,
+            hashedPassword,
+            date_subscription,
+            companyId
+        ]);
+
+        const newUser = userResult.rows[0];
+        
+        await pool.query(
+            'INSERT INTO users_positions (id_user, id_position) VALUES ($1, $2)',
+            [newUser.id, 1]
+        );
+
+        // Завершаем транзакцию
+        await pool.query('COMMIT');
+
+        // Возвращаем успешный ответ
+        res.status(201).json({
+            success: true,
+            message: 'Пользователь успешно зарегистрирован',
+            user: {
+                id: newUser.id,
+                login: newUser.login,
+                date_subscription: newUser.date_subscription,
+                company_id: newUser.id_company
+            }
+        });
+
+    } catch (error) {
+        // Откатываем транзакцию в случае ошибки
+        await pool.query('ROLLBACK');
+        
+        console.error('Ошибка регистрации:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка сервера при регистрации пользователя'
+        });
+    }
+};
+
 module.exports = {
-    authUser
+    authUser,
+    registerUser
 };
