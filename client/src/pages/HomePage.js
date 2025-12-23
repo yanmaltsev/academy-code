@@ -126,7 +126,7 @@ const HomePage = () => {
                     <div className="video-container">
                       <div>
                         <iframe
-                          src="https://player.vimeo.com/video/1144794902?badge=0&autopause=0&player_id=0&app_id=58479"
+                          src="https://player.vimeo.com/video/1144901535?badge=0&autopause=0&player_id=0&app_id=58479"
                           allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
                           referrerPolicy="strict-origin-when-cross-origin"
                           style={{

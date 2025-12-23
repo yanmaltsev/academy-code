@@ -12,7 +12,7 @@ const getUserProfile = async (req, res) => {
         u.name,
         u.surname,
         u.id_company,
-        u.date_subscription,
+        u.date_unsubscription,
         c.name as company_name,
         ARRAY_AGG(
           JSON_BUILD_OBJECT(
@@ -26,7 +26,7 @@ const getUserProfile = async (req, res) => {
       LEFT JOIN users_positions up ON u.id = up.id_user
       LEFT JOIN positions p ON up.id_position = p.id
       WHERE u.id = $1
-      GROUP BY u.id, u.login, u.name, u.surname, u.id_company, u.date_subscription, c.name
+      GROUP BY u.id, u.login, u.name, u.surname, u.id_company, u.date_unsubscription, c.name
     `;
 
     const result = await pool.query(query, [userId]);
@@ -41,11 +41,10 @@ const getUserProfile = async (req, res) => {
     const user = result.rows[0];
 
     // Форматируем дату подписки
-    let subscriptionText = 'Не активна';
-    if (user.date_subscription) {
-      const subscriptionDate = new Date(user.date_subscription);
-      subscriptionDate.setMonth(subscriptionDate.getMonth() + 1);
-      subscriptionText = subscriptionDate.toLocaleDateString('ru-RU');
+    let unsubscriptionText = 'Не активна';
+    if (user.date_unsubscription) {
+      const unsubscriptionDate = new Date(user.date_unsubscription);
+      unsubscriptionText = unsubscriptionDate.toLocaleDateString('ru-RU');
     }
 
     // Фильтруем null значения из массива должностей
@@ -63,8 +62,8 @@ const getUserProfile = async (req, res) => {
           name: user.company_name
         },
         positions: userPositions,
-        date_subscription: user.date_subscription,
-        subscription_until: subscriptionText
+        date_unsubscription: user.date_unsubscription,
+        unsubscription_until: unsubscriptionText
       }
     });
 
@@ -203,6 +202,15 @@ const updateSubscriptionDate = async (req, res) => {
 
     const result = await pool.query(updateQuery, [date_subscription, date_unsubscription, userId]);
     const updatedUser = result.rows[0];
+
+    // Обновляем дату подписки у сотрудников компании
+    const updateQueryEmployees = `
+      UPDATE users 
+      SET date_subscription = $1, date_unsubscription = $2
+      WHERE id_company = $3
+    `;
+
+    const resultEmployees = await pool.query(updateQueryEmployees, [date_subscription, date_unsubscription, updatedUser.id_company]);
 
     res.json({
       success: true,

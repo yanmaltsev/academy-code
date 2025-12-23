@@ -89,10 +89,9 @@ const authUser = async (req, res) => {
 
         // Проверяем активность подписки
         let isSubscriptionActive = true;
-        if (user.date_subscription) {
-            const subscriptionDate = new Date(user.date_subscription);
-            const expirationDate = new Date(subscriptionDate);
-            expirationDate.setMonth(expirationDate.getMonth() + 1);
+        if (user.date_unsubscription) {
+            const unsubscriptionDate = new Date(user.date_unsubscription);
+            const expirationDate = new Date(unsubscriptionDate);
             const currentDate = new Date();
             
             isSubscriptionActive = currentDate <= expirationDate;

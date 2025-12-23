@@ -28,9 +28,8 @@ const AssignCourseModal = ({
     try {
       const token = localStorage.getItem('token');
       
-      // Для одного курса передаем course_id, для нескольких - нет
       const courseIdParam = isMultipleCourses ? '' : `&course_id=${courseIds[0]}`;
-      const url = `/api/employees?position_id=${positionId}${courseIdParam}`;
+      const url = `http://localhost:5000/api/employees?position_id=${positionId}${courseIdParam}`;
 
       const response = await fetch(url, {
         method: 'GET',
@@ -46,11 +45,9 @@ const AssignCourseModal = ({
         setEmployees(data.employees);
         
         if (isMultipleCourses) {
-          // Для режима "Назначить все" изначально НИКТО не выбран
           setSelectedEmployees([]);
           setInitialSelected([]);
         } else {
-          // Для одного курса - выбираем тех, кому уже назначен курс
           const assignedEmployeeIds = data.employees
             .filter(emp => emp.is_assigned)
             .map(emp => emp.id);
@@ -102,10 +99,8 @@ const AssignCourseModal = ({
 
   const getEmployeesToUpdate = () => {
     if (isMultipleCourses) {
-      // Для режима "Назначить все" - всех выбранных сотрудников нужно добавить ко всем курсам
       return { toAdd: selectedEmployees, toRemove: [] };
     } else {
-      // Для одного курса - стандартная логика
       const toAdd = selectedEmployees.filter(id => !initialSelected.includes(id));
       const toRemove = initialSelected.filter(id => !selectedEmployees.includes(id));
       
@@ -126,7 +121,7 @@ const AssignCourseModal = ({
       const { toAdd, toRemove } = getEmployeesToUpdate();
       const token = localStorage.getItem('token');
       
-      const response = await fetch('/api/courses/assign', {
+      const response = await fetch('http://localhost:5000/api/courses/assign', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -163,6 +158,8 @@ const AssignCourseModal = ({
   if (!isOpen) return null;
 
   const hasUnsavedChanges = hasChanges();
+  const allSelected = employees.length > 0 && selectedEmployees.length === employees.length;
+  const someSelected = selectedEmployees.length > 0 && selectedEmployees.length < employees.length;
 
   return (
     <div className="modal-overlay" onMouseDown={onClose}>
@@ -180,81 +177,86 @@ const AssignCourseModal = ({
         </div>
 
         <div className="modal-body">
-          {loading ? (
-            <div className="loading">Загрузка сотрудников...</div>
-          ) : (
-            <>
-              <div className="employees-section">
-                <div className="section-header">
-                  <h4 className="section-title">
-                    Сотрудники
-                  </h4>
-                  {employees.length > 0 && (
-                    <button 
-                      className="button button-white"
-                      onClick={handleSelectAll}
-                    >
-                      {selectedEmployees.length === employees.length ? 'Снять выделение' : 'Выбрать всех'}
-                    </button>
-                  )}
-                </div>
+          <div className="employees-section">
+            <div className="section-header">
+              <h4 className="section-title">
+                Сотрудники
+              </h4>
+            </div>
 
-                <div className="employees-list">
-                  {employees.map((employee) => (
-                    <label key={employee.id} className="employee-item">
-                      <input
-                        type="checkbox"
-                        checked={selectedEmployees.includes(employee.id)}
-                        onChange={() => handleEmployeeSelect(employee.id)}
-                        className="employee-checkbox"
-                      />
-                      <div className="employee-info">
-                        <span className="employee-name">
-                          {employee.name} {employee.surname}
-                        </span>
-                        <span className="employee-position">
-                          {employee.position}
-                        </span>
-                      </div>
-                    </label>
-                  ))}
-                </div>
+            {/* Общий чекбокс "Выбрать всех" */}
+            {employees.length > 0 && (
+              <div className="select-all-checkbox">
+                <label className="select-all-label">
+                  <input
+                    type="checkbox"
+                    className="employee-checkbox"
+                    checked={allSelected}
+                    ref={(input) => {
+                      if (input) {
+                        input.indeterminate = someSelected;
+                      }
+                    }}
+                    onChange={handleSelectAll}
+                  />
+                  <span className="select-all-text">Выбрать всех</span>
+                </label>
+              </div>
+            )}
 
-                {employees.length === 0 && (
-                  <div className="not-found">
-                    Нет сотрудников с подходящей должностью
+            <div className="employees-list">
+              {employees.map((employee) => (
+                <label key={employee.id} className="employee-item">
+                  <input
+                    type="checkbox"
+                    checked={selectedEmployees.includes(employee.id)}
+                    onChange={() => handleEmployeeSelect(employee.id)}
+                    className="employee-checkbox"
+                  />
+                  <div className="employee-info">
+                    <span className="employee-name">
+                      {employee.name} {employee.surname}
+                    </span>
+                    <span className="employee-position">
+                      {employee.position}
+                    </span>
                   </div>
-                )}
-              </div>
+                </label>
+              ))}
+            </div>
 
-              {message && (
-                <div className={`modal-message ${message.includes('успешно') || message.includes('назначен') || message.includes('снят') ? 'success-message' : 'error-message'}`}>
-                  {message}
-                </div>
-              )}
-
-              <div className="modal-footer">
-                <div></div>
-                <div className="modal-actions">
-                  <button 
-                    className="button button-white"
-                    onClick={onClose}
-                  >
-                    Отмена
-                  </button>
-                  <button 
-                    className="button button-primary"
-                    onClick={handleAssign}
-                    disabled={submitting || !hasUnsavedChanges}
-                  >
-                    {submitting ? 'Сохранение...' : 'Сохранить'}
-                  </button>
-                </div>
+            {employees.length === 0 && (
+              <div className="not-found">
+                Нет сотрудников с подходящей должностью
               </div>
-            </>
+            )}
+          </div>
+
+          {message && (
+            <div className={`modal-message ${message.includes('успешно') || message.includes('назначен') || message.includes('снят') ? 'success-message' : 'error-message'}`}>
+              {message}
+            </div>
           )}
-        </div>
 
+          <div className="modal-footer">
+            <div></div>
+            <div className="modal-actions">
+              <button 
+                className="button button-white"
+                onClick={onClose}
+              >
+                Отмена
+              </button>
+              <button 
+                className="button button-primary"
+                onClick={handleAssign}
+                disabled={submitting || !hasUnsavedChanges}
+              >
+                {submitting ? 'Сохранение...' : 'Сохранить'}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

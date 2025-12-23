@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import Layout from '../components/common/Layout/Layout';
 import './CoursePage.css';
 
 const CoursePage = () => {
@@ -8,6 +7,7 @@ const CoursePage = () => {
     const { courseId } = useParams();
     const [course, setCourse] = useState(null);
     const [lessons, setLessons] = useState([]);
+    const [materials, setMaterials] = useState([]);
     const [loading, setLoading] = useState(true);
     const [typeId, setTypeId] = useState(null);
 
@@ -57,7 +57,9 @@ const CoursePage = () => {
                         };
                     });
                 }
+                let materials = courseData.materials;
                 setLessons(lessons);
+                setMaterials(materials);
             } else {
                 console.error('Ошибка загрузки курса:', courseData.message);
                 document.title = `Академия Автократии`;
@@ -90,6 +92,11 @@ const CoursePage = () => {
         } else {
             navigate(`/lesson/${lesson.id}`);
         }
+    };
+
+    // Открываем дополнительные материалы
+    const handleAdditionalMaterials = (courseId) => {
+        navigate(`/additional-materials/${courseId}`);
     };
 
     // Иконка урока
@@ -241,111 +248,131 @@ const CoursePage = () => {
 
     if (loading) {
         return (
-            <Layout>
-                <div className="page">
-                    <div className="container">
-                        <div className="loading">Загрузка курса...</div>
-                    </div>
+            <div className="page">
+                <div className="container">
+                    <div className="loading">Загрузка курса...</div>
                 </div>
-            </Layout>
+            </div>
         );
     }
 
     if (!course) {
         return (
-            <Layout>
-                <div className="page">
-                    <div className="container">
-                        <div className="not-found">Курс не найден</div>
-                    </div>
+            <div className="page">
+                <div className="container">
+                    <div className="not-found">Курс не найден</div>
                 </div>
-            </Layout>
+            </div>
         );
     }
 
     return (
-        <Layout>
-            <div className="page">
-                <div className="container">
-                    <div className="header-page header-course">
-                        <div className="header-left">
-                            <button className="button button-white" onClick={handleBack}>
-                                Назад
-                            </button>
-                            <h1 className="h1">{course.name}</h1>
+        <div className="page">
+            <div className="container">
+                <div className="header-page header-course">
+                    <div className="header-left">
+                        <button className="button button-white" onClick={handleBack}>
+                            Назад
+                        </button>
+                        <h1 className="h1">{course.name}</h1>
+                    </div>
+                    <div className="header-right">
+                        <button class="button button-primary" onClick={() => handleReport(courseId)}>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <line x1="4" y1="20" x2="20" y2="20" stroke="currentColor" stroke-width="1.5"></line>
+                                <line x1="4" y1="20" x2="4" y2="4" stroke="currentColor" stroke-width="1.5"></line>
+                                <path d="M4 16 L8 12 L12 18 L16 10 L20 14" stroke="currentColor" stroke-width="1.5" fill="none"></path>
+                            </svg>
+                            Отчет по курсу
+                        </button>
+                    </div>
+                </div>
+
+                <div className="content-card">
+                    <div className="content-section">
+                        <h2 className="h2">Содержание</h2>
+                        <div className="course-stats">
+                            <span className="lessons-count">Всего уроков {lessons.length}</span>
+                            <span className="stats-separator"> · </span>
+
+                            <span className="total-scores">Баллы {calculateEarnedScores()}/{calculateTotalScores()}</span>
+                            <span className="stats-separator"> · </span>
+
+                            <span className="total-scores">Процент прохождения {Math.round(calculateEarnedScores()*100/calculateTotalScores())}%</span>
                         </div>
-                        <div className="header-right">
-                            <button class="button button-primary" onClick={() => handleReport(courseId)}>
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <line x1="4" y1="20" x2="20" y2="20" stroke="currentColor" stroke-width="1.5"></line>
-                                    <line x1="4" y1="20" x2="4" y2="4" stroke="currentColor" stroke-width="1.5"></line>
-                                    <path d="M4 16 L8 12 L12 18 L16 10 L20 14" stroke="currentColor" stroke-width="1.5" fill="none"></path>
-                                </svg>
-                                Отчет по курсу
-                            </button>
+                        <div className='course-description'>
+                            <span>{course.description || "Описание отсутствует"}</span>
                         </div>
                     </div>
 
-                    <div className="content-card">
-                        <div className="content-section">
-                            <h2 className="h1">Содержание</h2>
-                            <div className="course-stats">
-                                <span className="lessons-count">Всего уроков {lessons.length}</span>
-                                <span className="stats-separator"> · </span>
-
-                                <span className="total-scores">Баллы {calculateEarnedScores()}/{calculateTotalScores()}</span>
-                                <span className="stats-separator"> · </span>
-
-                                <span className="total-scores">Процент прохождения {Math.round(calculateEarnedScores()*100/calculateTotalScores())}%</span>
+                    <div className="lessons-list">
+                        {lessons.map((lesson, index) => (
+                        <div key={lesson.id} className="card" onClick={() => handleLessonAction(lesson)} style={{justifyContent: 'space-between', flexDirection: 'row', padding: '15px'}}>
+                            <div className="lesson-left">
+                                <div className="lesson-icon">
+                                    {getLessonIcon(lesson.type)}
+                                </div>
+                                <div className="lesson-info">
+                                    <h3 className="h3" style={{marginBottom:'4px'}}>
+                                        {index + 1}. {lesson.name}
+                                    </h3>
+                                    <div className="lesson-details">
+                                        <span className="lesson-type">
+                                            {lesson.type_name}
+                                        </span>
+                                        {getLessonAdditionalInfo(lesson) && (
+                                            <>
+                                                <span className="lesson-separator"> · </span>
+                                                <span className="lesson-additional">
+                                                    {getLessonAdditionalInfo(lesson)}
+                                                </span>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
                             </div>
-                            <div className='course-description'>
-                                <span>{course.description || "Описание отсутствует"}</span>
+                            <div className="lesson-right">
+                                {getActionButton(lesson)}
                             </div>
                         </div>
+                        ))}
 
-                        <div className="lessons-list">
-                            {lessons.map((lesson, index) => (
-                            <div key={lesson.id} className="card" onClick={() => handleLessonAction(lesson)} style={{justifyContent: 'space-between', flexDirection: 'row', padding: '15px'}}>
+                        {materials.length !== 0 &&
+                            (<div className='card' onClick={() => handleAdditionalMaterials(courseId)} style={{justifyContent: 'space-between', flexDirection: 'row', padding: '15px'}}>
                                 <div className="lesson-left">
                                     <div className="lesson-icon">
-                                        {getLessonIcon(lesson.type)}
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="currentColor" strokeWidth="2"/>
+                                            <polyline points="13 2 13 9 20 9" stroke="currentColor" strokeWidth="2"/>
+                                        </svg>
                                     </div>
                                     <div className="lesson-info">
-                                        <h3 className="h3" style={{marginBottom:'4px'}}>
-                                            {index + 1}. {lesson.name}
+                                        <h3 className="h3" style={{marginBottom:'0px'}}>
+                                            Дополнительные материалы
                                         </h3>
-                                        <div className="lesson-details">
-                                            <span className="lesson-type">
-                                                {lesson.type_name}
-                                            </span>
-                                            {getLessonAdditionalInfo(lesson) && (
-                                                <>
-                                                    <span className="lesson-separator"> · </span>
-                                                    <span className="lesson-additional">
-                                                        {getLessonAdditionalInfo(lesson)}
-                                                    </span>
-                                                </>
-                                            )}
-                                        </div>
                                     </div>
                                 </div>
                                 <div className="lesson-right">
-                                    {getActionButton(lesson)}
+                                    <button className="open-button">
+                                        <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <polygon points="4,5 4,19 15,12" fill="none" stroke-linejoin="round"/>
+                                        </svg>
+                                        Открыть
+                                    </button>
                                 </div>
                             </div>
-                            ))}
-                    
-                            {/* Сообщение если нет уроков */}
-                            {lessons.length === 0 && (
-                                <div className="no-lessons">
-                                    В этом курсе пока нет уроков
-                                </div>
-                            )}
-                        </div>
+                        )}
+                
+                        {/* Сообщение если нет уроков */}
+                        {lessons.length === 0 && (
+                            <div className="no-lessons">
+                                В этом курсе пока нет уроков
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
-        </Layout>
+        </div>
     );
 };
 

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import Layout from '../components/common/Layout/Layout';
 import './EmployeeProgressPage.css';
 
 const EmployeeProgressPage = () => {
@@ -218,142 +217,136 @@ const formatActivityDescription = (item) => {
 
   if (loading) {
     return (
-      <Layout>
-        <div className="page">
-          <div className="container">
-            <div className="loading">Загрузка данных сотрудника...</div>
-          </div>
+      <div className="page">
+        <div className="container">
+          <div className="loading">Загрузка данных сотрудника...</div>
         </div>
-      </Layout>
+      </div>
     );
   }
 
   if (!employee) {
     return (
-      <Layout>
-        <div className="page">
-          <div className="container">
-            <div className="not-found">Сотрудник не найден</div>
-          </div>
+      <div className="page">
+        <div className="container">
+          <div className="not-found">Сотрудник не найден</div>
         </div>
-      </Layout>
+      </div>
     );
   }
 
   const employeeName = formatEmployeeName(employee);
 
   return (
-    <Layout>
-      <div className="page">
-        <div className="container">
+    <div className="page">
+      <div className="container">
+        
+        {/* Шапка страницы */}
+        <div className="header-page">
+          <div className="header-left">
+            <button className="button button-white" onClick={handleBack}>
+              Назад
+            </button>
+            <h1 className="h1">{employeeName} - карта прогресса</h1>
+          </div>
           
-          {/* Шапка страницы */}
-          <div className="header-page">
-            <div className="header-left">
-              <button className="button button-white" onClick={handleBack}>
-                Назад
-              </button>
-              <h1 className="h1">{employeeName} - карта прогресса</h1>
-            </div>
-            
-            <div className="header-right">
-              <button 
-                className="button button-white"
-                onClick={handleResetProgress}
-                disabled={resetLoading}
-              >
-                {resetLoading ? 'Сброс...' : 'Сбросить прогресс'}
-              </button>
-            </div>
-          </div>
-
-          {/* Переключатель вкладок */}
-          <div className="tabs-section">
-            <div className="type-toggle">
-              <button 
-                className={`toggle-option ${activeTab === 'courses' ? 'active' : ''}`}
-                onClick={() => setActiveTab('courses')}
-              >
-                Курсы
-              </button>
-              <button 
-                className={`toggle-option ${activeTab === 'activity' ? 'active' : ''}`}
-                onClick={() => setActiveTab('activity')}
-              >
-                Активность
-              </button>
-            </div>
-          </div>
-
-          {/* Контент вкладок */}
-          <div className="tab-content">
-            {activeTab === 'courses' ? (
-              <div className="courses-content">
-                {/* Карточки курсов */}
-                <div className="courses-grid-employee">
-                  {courses.length > 0 ? (
-                    courses.map((course) => (
-                      <div key={course.id} className="card course-card">
-                        <div className="course-header">
-                          <h2 className="h2" style={{marginBottom: '8px'}}>{course.name}</h2>
-                          <div className="course-stats">
-                            <span className="lessons-count">
-                              Уроков {course.completed_lessons || 0}/{course.total_lessons || 0} 
-                            </span>
-                            <span className="stats-separator"> · </span>
-                            <span className="total-scores">
-                              Баллов {course.earned_scores || 0}/{course.total_scores}
-                            </span>
-                          </div>
-                        </div>
-                        
-                        <div className="course-progress-section">
-                          <div className="progress-header">
-                            <span className="progress-label">Прогресс: {course.percentage || 0}%</span>
-                          </div>
-                          <ProgressBar progress={course.percentage || 0} />
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="card">
-                      <div className="not-found">
-                        Сотруднику еще не назначены курсы
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : (
-            <div class='activity-section'>
-              <div className="card">
-                {/* Активность сотрудника */}
-                <div className="activity-list">
-                  {activity.length > 0 ? (
-                    activity.map((item, index) => (
-                      <div key={index} className="activity-item">
-                        <div className="activity-info">
-                            <div className="activity-header">
-                            <div className="activity-title">
-                                {formatDate(item.datetime)} - {formatActivityDescription(item)}
-                            </div>
-                            </div>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="not-found">
-                      Активность не найдена
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-            )}
+          <div className="header-right">
+            <button 
+              className="button button-white"
+              onClick={handleResetProgress}
+              disabled={resetLoading}
+            >
+              {resetLoading ? 'Сброс...' : 'Сбросить прогресс'}
+            </button>
           </div>
         </div>
+
+        {/* Переключатель вкладок */}
+        <div className="tabs-section">
+          <div className="type-toggle">
+            <button 
+              className={`toggle-option ${activeTab === 'courses' ? 'active' : ''}`}
+              onClick={() => setActiveTab('courses')}
+            >
+              Курсы
+            </button>
+            <button 
+              className={`toggle-option ${activeTab === 'activity' ? 'active' : ''}`}
+              onClick={() => setActiveTab('activity')}
+            >
+              Активность
+            </button>
+          </div>
+        </div>
+
+        {/* Контент вкладок */}
+        <div className="tab-content">
+          {activeTab === 'courses' ? (
+            <div className="courses-content">
+              {/* Карточки курсов */}
+              <div className="courses-grid-employee">
+                {courses.length > 0 ? (
+                  courses.map((course) => (
+                    <div key={course.id} className="card course-card">
+                      <div className="course-header">
+                        <h2 className="h2" style={{marginBottom: '8px'}}>{course.name}</h2>
+                        <div className="course-stats">
+                          <span className="lessons-count">
+                            Уроков {course.completed_lessons || 0}/{course.total_lessons || 0} 
+                          </span>
+                          <span className="stats-separator"> · </span>
+                          <span className="total-scores">
+                            Баллов {course.earned_scores || 0}/{course.total_scores}
+                          </span>
+                        </div>
+                      </div>
+                      
+                      <div className="course-progress-section">
+                        <div className="progress-header">
+                          <span className="progress-label">Прогресс: {course.percentage || 0}%</span>
+                        </div>
+                        <ProgressBar progress={course.percentage || 0} />
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="card">
+                    <div className="not-found">
+                      Сотруднику еще не назначены курсы
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+          <div class='activity-section'>
+            <div className="card">
+              {/* Активность сотрудника */}
+              <div className="activity-list">
+                {activity.length > 0 ? (
+                  activity.map((item, index) => (
+                    <div key={index} className="activity-item">
+                      <div className="activity-info">
+                          <div className="activity-header">
+                          <div className="activity-title">
+                              {formatDate(item.datetime)} - {formatActivityDescription(item)}
+                          </div>
+                          </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="not-found">
+                    Активность не найдена
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+          )}
+        </div>
       </div>
-    </Layout>
+    </div>
   );
 };
 

@@ -70,7 +70,6 @@ const getCourses = async (req, res) => {
   }
 };
 
-
 const getCoursesByPosition = async (req, res) => {
   const { positionId } = req.params;
   const userId = req.user.id;
@@ -172,10 +171,11 @@ const getCoursesByPosition = async (req, res) => {
 
 const getCourseWithLessons = async (req, res) => {
   const { courseId } = req.params;
-
   try {
     // Получаем данные курса
-    const courseQuery = 'SELECT id, name, id_position, description FROM courses WHERE id = $1';
+    const courseQuery = `SELECT id, name, id_position, description
+                          FROM courses
+                          WHERE id = $1`;
     const courseResult = await pool.query(courseQuery, [courseId]);
 
     if (courseResult.rows.length === 0) {
@@ -186,6 +186,11 @@ const getCourseWithLessons = async (req, res) => {
     }
 
     const course = courseResult.rows[0];
+
+    const materialsQuery = `SELECT id
+                          FROM additional_materials
+                          WHERE id_course = $1`;
+    const materialsResult = await pool.query(materialsQuery, [courseId]);
 
     // Получаем уроки курса с типами
     const lessonsQuery = `
@@ -204,7 +209,7 @@ const getCourseWithLessons = async (req, res) => {
       LEFT JOIN questions q ON l.id = q.id_test AND l.type = 3
       WHERE l.id_course = $1
       GROUP BY l.id, l.name, l.type, l.link, l.id_course, l.duration, l.scores, tl.ru_name
-      ORDER BY l.id
+      ORDER BY l.number
     `;
 
     const lessonsResult = await pool.query(lessonsQuery, [courseId]);
@@ -212,6 +217,7 @@ const getCourseWithLessons = async (req, res) => {
     res.json({
       success: true,
       course: course,
+      materials: materialsResult.rows,
       lessons: lessonsResult.rows
     });
 
@@ -224,9 +230,41 @@ const getCourseWithLessons = async (req, res) => {
   }
 };
 
+const getAdditionalMaterials = async (req, res) => {
+  const { courseId } = req.params;
+  try {
+    // Получаем дополнительные материалы
+    const materialsQuery = `SELECT am.id, am.name, am.link, c.name as course_name
+                          FROM additional_materials am
+                          LEFT JOIN courses c ON c.id = am.id_course
+                          WHERE id_course = $1`;
+    const materialsResult = await pool.query(materialsQuery, [courseId]);
+
+    if (materialsResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Материалы не найдены'
+      });
+    }
+
+    res.json({
+      success: true,
+      materials: materialsResult.rows,
+      courseName: materialsResult.rows[0].course_name
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения материалов:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении материалов'
+    });
+  }
+};
+
 const assignCourseToUsers = async (req, res) => {
   const { 
-    course_ids, // Теперь массив ID курсов
+    course_ids,
     user_ids_to_add = [], 
     user_ids_to_remove = [],
     is_multiple = false 
@@ -481,6 +519,45 @@ const getCourseProgressStats = async (req, res) => {
   }
 };
 
+const getFile = async (req, res) => {
+    const { fileId } = req.params;
+
+    try {
+        const query = `
+        SELECT 
+            am.id,
+            am.name,
+            am.link,
+            am.id_course
+        FROM additional_materials am
+        WHERE am.id = $1
+        `;
+
+        const result = await pool.query(query, [fileId]);
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Файл не найден'
+            });
+        }
+
+        const file = result.rows[0];
+
+        res.json({
+            success: true,
+            file: file
+        });
+
+    } catch (error) {
+        console.error('Ошибка получения файла:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка сервера при получении файла'
+        });
+    }
+};
+
 module.exports = {
   getCourses,
   getCoursesByPosition,
@@ -488,5 +565,7 @@ module.exports = {
   assignCourseToUsers,
   getCourseProgressStats,
   getCourseWithProgress,
-  getCourseActivity
+  getCourseActivity,
+  getAdditionalMaterials,
+  getFile
 };

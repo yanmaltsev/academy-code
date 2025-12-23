@@ -10,7 +10,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     company_name: '',
     login: '',
     positions: [], // Массив должностей
-    subscription_until: ''
+    unsubscription_until: ''
   });
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -46,7 +46,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
           company_name: data.user.company?.name || '',
           login: data.user.login || '',
           positions: data.user.positions || [], // Сохраняем массив
-          subscription_until: data.user.subscription_until || 'Не активна'
+          unsubscription_until: (data.user.unsubscription_until=='31.12.3000' ? ' навсегда' : 'до ' + data.user.unsubscription_until) || 'Не активна'
         });
       } else {
         setMessage('Ошибка загрузки профиля');
@@ -193,7 +193,11 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                   </div>
 
                   <div className="profile-field">
-                    <label className="input-label">Должность</label>
+                    <label className="input-label">
+                      {user?.positions?.some(position => position?.name === 'lpr') ?
+                        'Роль' : 'Должность'
+                      }
+                    </label>
                     
                     {/* Если одна должность - показываем в инпуте */}
                     {profileData.positions && profileData.positions.length === 1 ? (
@@ -237,7 +241,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
               {/* Кнопки действий */}
               <div className="profile-footer">
                 <div className="subscription-info">
-                  Подписка активна до {profileData.subscription_until}
+                  Подписка активна {profileData.unsubscription_until}
                 </div>
                 <div className="profile-actions">
                     <button 

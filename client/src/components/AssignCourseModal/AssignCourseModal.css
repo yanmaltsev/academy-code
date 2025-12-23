@@ -84,3 +84,12 @@
   font-size: 14px;
   color: var(--text-primary);
 }
+
+.select-all-label{
+  align-items: center;
+  display: flex;
+}
+
+.select-all-checkbox{
+  padding: 0px 0px 12px 12px;
+}

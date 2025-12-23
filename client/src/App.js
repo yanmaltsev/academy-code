@@ -10,8 +10,11 @@ import CoursesPage from './pages/CoursesPage';
 import CoursePage from './pages/CoursePage';
 import CourseReportPage from './pages/CourseReportPage';
 import LessonPage from './pages/LessonPage';
+import FileLessonPage from './pages/FileLessonPage';
 import TestPage from './pages/TestPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import AdditionalMaterialsPage from './pages/AdditionalMaterialsPage';
+import AdditionalFilePage from './pages/AdditionalFilePage';
 import './styles/globals.css';
 
 function App() {
@@ -73,6 +76,9 @@ function App() {
           <Route path="/courses/:positionId" element={<Layout><CoursesPage /></Layout>} />
           <Route path="/course/:courseId" element={<Layout><CoursePage /></Layout>} />
           <Route path="/lesson/:lessonId" element={<Layout><LessonPage /></Layout>} />
+          <Route path="/file/:fileId" element={<Layout><FileLessonPage /></Layout>} />
+          <Route path="/additional-file/:fileId" element={<Layout><AdditionalFilePage /></Layout>} />
+          <Route path="/additional-materials/:courseId" element={<Layout><AdditionalMaterialsPage /></Layout>} />
           <Route path="/test/:lessonId" element={<Layout><TestPage /></Layout>} />
           <Route path="/employee/:employeeId/progress" element={<Layout><EmployeeProgressPage /></Layout>} />
           <Route path="/course/:courseId/report" element={<Layout><CourseReportPage /></Layout>} />

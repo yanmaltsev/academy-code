@@ -28,9 +28,28 @@ const getLesson = async (req, res) => {
 
         const lesson = result.rows[0];
 
+        // Получаем файлы, связанные с уроком
+        const filesQuery = `
+            SELECT 
+                fl.id,
+                fl.id_lesson,
+                fl.name as file_name,
+                fl.link as file_link
+            FROM files_lessons fl
+            JOIN lessons l ON l.id = fl.id_lesson
+            WHERE fl.id_lesson = $1
+            ORDER BY fl.id
+        `;
+
+        const filesResult = await pool.query(filesQuery, [lessonId]);
+        const files = filesResult.rows;
+
         res.json({
             success: true,
-            lesson: lesson
+            lesson: {
+                ...lesson,
+                files: files
+            }
         });
 
     } catch (error) {
@@ -38,6 +57,45 @@ const getLesson = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Ошибка сервера при получении урока'
+        });
+    }
+};
+
+const getFile = async (req, res) => {
+    const { fileId } = req.params;
+
+    try {
+        const query = `
+        SELECT 
+            fl.id,
+            fl.name,
+            fl.link,
+            fl.id_lesson
+        FROM files_lessons fl
+        WHERE fl.id = $1
+        `;
+
+        const result = await pool.query(query, [fileId]);
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Файл не найден'
+            });
+        }
+
+        const file = result.rows[0];
+
+        res.json({
+            success: true,
+            file: file
+        });
+
+    } catch (error) {
+        console.error('Ошибка получения файла:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка сервера при получении файла'
         });
     }
 };
@@ -104,5 +162,6 @@ const recordLessonProgress = async (req, res) => {
 
 module.exports = {
   getLesson,
-  recordLessonProgress
+  recordLessonProgress,
+  getFile
 };

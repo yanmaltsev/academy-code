@@ -157,80 +157,32 @@ const TestPage = () => {
 
     if (loading) {
         return (
-            <Layout>
-                <div className="page">
-                    <div className="container">
-                        <div className="loading">Загрузка теста...</div>
-                    </div>
+            <div className="page">
+                <div className="container">
+                    <div className="loading">Загрузка теста...</div>
                 </div>
-            </Layout>
+            </div>
         );
     }
 
     if (!test) {
         return (
-            <Layout>
-                <div className="page">
-                    <div className="container">
-                        <div className="not-found">Тест не найден</div>
-                    </div>
+            <div className="page">
+                <div className="container">
+                    <div className="not-found">Тест не найден</div>
                 </div>
-            </Layout>
+            </div>
         );
     }
 
     // Если есть результаты И мы не хотим показывать тест, показываем страницу результатов
     if (results && !showTest) {
         return (
-            <Layout>
-                <div className="page">
-                    <div className="container">
-                        <div className="header-page test-header">
-                            <div className="header-left">
-                                <button className="button button-white" onClick={handleBackToCourse}>
-                                    Назад
-                                </button>
-                                <h1 className="h1">Тест: {test.name}</h1>
-                            </div>
-                        </div>
-
-                        <div className="test-content">
-                            <div className='progress'>
-                                <div className="progress-header">
-                                    <p className="h3">Результат теста: {results.percentage >= 70 ? ("Тест пройден успешно!") : ("Тест не пройден")}</p>
-                                    <p className="progress-label">Прогресс: {results.percentage}%</p>
-                                </div>
-                                <ProgressBar progress={results.percentage} />
-                                <div className="progress-stats">
-                                    Правильных ответов: {results.correctAnswers} из {results.totalQuestions}
-                                </div>
-                            </div>
-                            <div className="test-footer">
-                                <div></div>
-                                <div className="results-actions">
-                                    <button className="button button-white" onClick={handleBackToCourse}>
-                                        К урокам
-                                    </button>
-                                    <button className="button button-primary" onClick={handleRetry}>
-                                        Повторить
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </Layout>
-        );
-    }
-
-    // Основной интерфейс теста (показывается когда showTest = true)
-    return (
-        <Layout>
             <div className="page">
                 <div className="container">
                     <div className="header-page test-header">
                         <div className="header-left">
-                            <button className="button button-white" onClick={handleBack}>
+                            <button className="button button-white" onClick={handleBackToCourse}>
                                 Назад
                             </button>
                             <h1 className="h1">Тест: {test.name}</h1>
@@ -238,63 +190,103 @@ const TestPage = () => {
                     </div>
 
                     <div className="test-content">
-                        {questions.map((question, index) => (
-                            <div key={question.id} className="question-card">
-                                <div className="question-content">              
-                                    <h3 className="h3">{index + 1}. {question.question}</h3>
-
-                                    {question.image && (
-                                        <div className="question-image">
-                                            <img 
-                                                src={question.image}
-                                                alt={question.question} 
-                                                className="question-img"
-                                            />
-                                        </div>
-                                    )}
-                                    
-                                    <div className="answers-list">
-                                        {getAnswersForQuestion(question.id).map((answer) => (
-                                            <label key={answer.id} className="answer-option">
-                                                <input
-                                                    type="radio"
-                                                    name={`question-${question.id}`}
-                                                    value={answer.id}
-                                                    checked={userAnswers[question.id] === answer.id}
-                                                    onChange={() => handleAnswerChange(question.id, answer.id)}
-                                                    className="answer-radio"
-                                                />
-                                                <span className="answer-text">{answer.answer}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
+                        <div className='progress'>
+                            <div className="progress-header">
+                                <p className="h3">Результат теста: {results.percentage >= 70 ? ("Тест пройден успешно!") : ("Тест не пройден")}</p>
+                                <p className="progress-label">Прогресс: {results.percentage}%</p>
                             </div>
-                        ))}
-                        
-                        {questions.length > 0 && (
-                            <div className="test-footer">
-                                <span className='score-footer'>Проходной балл: 70%</span>
-                                <button 
-                                    className="button button-primary"
-                                    onClick={handleSubmit}
-                                    disabled={submitting || Object.keys(userAnswers).length === 0 || 
-                                            Object.values(userAnswers).some(answer => answer === '')}
-                                >
-                                    {submitting ? 'Проверка...' : 'Сдать'}
+                            <ProgressBar progress={results.percentage} />
+                            <div className="progress-stats">
+                                Правильных ответов: {results.correctAnswers} из {results.totalQuestions}
+                            </div>
+                        </div>
+                        <div className="test-footer">
+                            <div></div>
+                            <div className="results-actions">
+                                <button className="button button-white" onClick={handleBackToCourse}>
+                                    К урокам
+                                </button>
+                                <button className="button button-primary" onClick={handleRetry}>
+                                    Повторить
                                 </button>
                             </div>
-                        )}
-
-                        {questions.length === 0 && (
-                            <div className="not-found">
-                                В этом тесте пока нет вопросов
-                            </div>
-                        )}
+                        </div>
                     </div>
                 </div>
             </div>
-        </Layout>
+        );
+    }
+
+    // Основной интерфейс теста (показывается когда showTest = true)
+    return (
+        <div className="page">
+            <div className="container">
+                <div className="header-page test-header">
+                    <div className="header-left">
+                        <button className="button button-white" onClick={handleBack}>
+                            Назад
+                        </button>
+                        <h1 className="h1">Тест: {test.name}</h1>
+                    </div>
+                </div>
+
+                <div className="test-content">
+                    {questions.map((question, index) => (
+                        <div key={question.id} className="question-card">
+                            <div className="question-content">              
+                                <h3 className="h3">{index + 1}. {question.question}</h3>
+
+                                {question.image && (
+                                    <div className="question-image">
+                                        <img 
+                                            src={question.image}
+                                            alt={question.question} 
+                                            className="question-img"
+                                        />
+                                    </div>
+                                )}
+                                
+                                <div className="answers-list">
+                                    {getAnswersForQuestion(question.id).map((answer) => (
+                                        <label key={answer.id} className="answer-option">
+                                            <input
+                                                type="radio"
+                                                name={`question-${question.id}`}
+                                                value={answer.id}
+                                                checked={userAnswers[question.id] === answer.id}
+                                                onChange={() => handleAnswerChange(question.id, answer.id)}
+                                                className="answer-radio"
+                                            />
+                                            <span className="answer-text">{answer.answer}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                    
+                    {questions.length > 0 && (
+                        <div className="test-footer">
+                            <span className='score-footer'>Проходной балл: 70%</span>
+                            <button 
+                                className="button button-primary"
+                                onClick={handleSubmit}
+                                disabled={submitting || Object.keys(userAnswers).length === 0 || 
+                                        Object.values(userAnswers).some(answer => answer === '')}
+                            >
+                                {submitting ? 'Проверка...' : 'Сдать'}
+                            </button>
+                        </div>
+                    )}
+
+                    {questions.length === 0 && (
+                        <div className="not-found">
+                            В этом тесте пока нет вопросов
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
     );
 };
 

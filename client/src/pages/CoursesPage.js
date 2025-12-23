@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import Layout from '../components/common/Layout/Layout';
 import AssignCourseModal from '../components/AssignCourseModal/AssignCourseModal';
 import './CoursesPage.css';
 
@@ -164,105 +163,102 @@ const CoursesPage = () => {
   };
 
   return (
-    <Layout>
-      <div className="page">
-        <div className="container">
-          <div className="header-page">
-            <div className="header-left">
-              <button className="button button-white" onClick={handleBack}>
-                Назад
-              </button>
-              <h1 className="h1">{positionName}</h1>
-            </div>
-            <div className="header-left">
-            {user?.positions?.some(position => position?.name === 'lpr') && (
-              <button className="button button-primary" onClick={handleAssignAll}>
-                Назначить все
-              </button>)}
-            </div>
+    <div className="page">
+      <div className="container">
+        <div className="header-page">
+          <div className="header-left">
+            <button className="button button-white" onClick={handleBack}>
+              Назад
+            </button>
+            <h1 className="h1">{positionName}</h1>
           </div>
+          <div className="header-left">
+          {user?.positions?.some(position => position?.name === 'lpr') && (
+            <button className="button button-primary" onClick={handleAssignAll}>
+              Назначить все
+            </button>)}
+          </div>
+        </div>
 
-          {loading ? (
-            <div className="loading">Загрузка курсов...</div>
-          ) : (
-            <div>
-              <div className="courses-grid">
-              {courses.map((course) => {
-                const progress = userProgress[course.id] || {
-                  earnedScores: 0,
-                  totalScores: course.total_scores || 0,
-                  percentage: 0,
-                  completedLessons: 0,
-                  totalLessons: course.lessons_count || 0
-                };
+        {loading ? (
+          <div className="loading">Загрузка курсов...</div>
+        ) : (
+          <div>
+            <div className="courses-grid">
+            {courses.map((course) => {
+              const progress = userProgress[course.id] || {
+                earnedScores: 0,
+                totalScores: course.total_scores || 0,
+                percentage: 0,
+                completedLessons: 0,
+                totalLessons: course.lessons_count || 0
+              };
 
-                return (
-                  <div 
-                    key={course.id} 
-                    className="card course-card"
-                    onClick={() => handleCourseClick(course.id)}
-                  >
-                    <div className="course-header">
-                      <h2 className="h2" style={{marginBottom:'0px'}}>{course.name}</h2>
-                      <div className="courses-stats">
-                        <span className="lessons-count">{course.lessons_count} {getLessonText(course.lessons_count)}</span>
-                        <span className="stats-separator"> · </span>
+              return (
+                <div 
+                  key={course.id} 
+                  className="card course-card"
+                  onClick={() => handleCourseClick(course.id)}
+                >
+                  <div className="course-header">
+                    <h2 className="h2" style={{marginBottom:'0px'}}>{course.name}</h2>
+                    <div className="courses-stats">
+                      <span className="lessons-count">{course.lessons_count} {getLessonText(course.lessons_count)}</span>
+                      <span className="stats-separator"> · </span>
 
-                        <span className="total-scores">{progress.earnedScores}/{progress.totalScores} {getScoreText(progress.totalScores)}</span>
-                      </div>
-                      <div className='course-description'>
-                        <span>{course.description || "Описание отсутствует"}</span>
-                      </div>
+                      <span className="total-scores">{progress.earnedScores}/{progress.totalScores} {getScoreText(progress.totalScores)}</span>
                     </div>
-                      
-                    <div className="course-progress-section">
-                      <div className="progress-header">
-                        <p className="progress-label">Прогресс: {progress.percentage}%</p>
-                      </div>
-                      <ProgressBar progress={progress.percentage} />
-                    </div>
-
-                    <div className="courses-actions">
-                      <button className="open-button">
-                        <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                          <polygon points="4,5 4,19 15,12" fill="none" stroke-linejoin="round"/>
-                        </svg>
-                        Открыть
-                      </button>
-                      {user?.positions?.some(position => position?.name === 'lpr') && (
-                        <button 
-                          className="button button-white"
-                          onClick={(e) => handleAssignCourse(course, e)}
-                        >
-                        Назначить
-                      </button>)}
+                    <div className='course-description'>
+                      <span>{course.description || "Описание отсутствует"}</span>
                     </div>
                   </div>
-                );
-              })}
-              </div>
-              
-              {/* Сообщение если нет курсов */}
-              {courses.length === 0 && !loading && (
-                <div className="not-found">
-                  Нет курсов для этой должности
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+                    
+                  <div className="course-progress-section">
+                    <div className="progress-header">
+                      <p className="progress-label">Прогресс: {progress.percentage}%</p>
+                    </div>
+                    <ProgressBar progress={progress.percentage} />
+                  </div>
 
-      {/* Модальное окно назначения курса */}
-      {selectedCourse && (
-        <AssignCourseModal
-          isOpen={assignModalOpen}
-          onClose={handleCloseAssignModal}
-          courses={selectedCourse}
-          positionId={positionId}
-        />
-      )}
-    </Layout>
+                  <div className="courses-actions">
+                    <button className="open-button">
+                      <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <polygon points="4,5 4,19 15,12" fill="none" stroke-linejoin="round"/>
+                      </svg>
+                      Открыть
+                    </button>
+                    {user?.positions?.some(position => position?.name === 'lpr') && (
+                      <button 
+                        className="button button-white"
+                        onClick={(e) => handleAssignCourse(course, e)}
+                      >
+                      Назначить
+                    </button>)}
+                  </div>
+                </div>
+              );
+            })}
+            </div>
+            
+            {/* Сообщение если нет курсов */}
+            {courses.length === 0 && !loading && (
+              <div className="not-found">
+                Нет курсов для этой должности
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    {/* Модальное окно назначения курса */}
+    {selectedCourse && (
+      <AssignCourseModal
+        isOpen={assignModalOpen}
+        onClose={handleCloseAssignModal}
+        courses={selectedCourse}
+        positionId={positionId}
+      />
+    )}
+    </div>
   );
 };
 

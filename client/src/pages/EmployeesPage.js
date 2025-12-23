@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Layout from '../components/common/Layout/Layout';
 import AddEmployeeModal from '../components/AddEmployeeModal/AddEmployeeModal';
 import EditEmployeeModal from '../components/EditEmployeeModal/EditEmployeeModal';
 import './EmployeesPage.css';
@@ -228,131 +227,128 @@ const EmployeesPage = () => {
   };
 
   return (
-    <Layout>
-      <div className="page">
-        <div className="container">
-          
-          <div className="header-page">
-            <div className="header-left">
-              <button className="button button-white" onClick={handleBack}>
-                Назад
-              </button>
-              <h1 className="h1">Сотрудники</h1>
-            </div>
-            
-            <div className="header-right">
-              <div className="search-container">
-                <input
-                  type="text"
-                  placeholder="Поиск по имени/логину"
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                  className="form-input"
-                />
-              </div>
-              <button className="button button-primary" onClick={handleAddEmployee}>
-                <svg className="add-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <circle cx="8.5" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M20 8v6M23 11h-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-                <span className="add-text">Добавить</span>
-              </button>
-            </div>
+    <div className="page">
+      <div className="container">
+        
+        <div className="header-page">
+          <div className="header-left">
+            <button className="button button-white" onClick={handleBack}>
+              Назад
+            </button>
+            <h1 className="h1">Сотрудники</h1>
           </div>
+          
+          <div className="header-right">
+            <div className="search-container">
+              <input
+                type="text"
+                placeholder="Поиск по имени/логину"
+                value={searchQuery}
+                onChange={handleSearchChange}
+                className="form-input"
+              />
+            </div>
+            <button className="button button-primary" onClick={handleAddEmployee}>
+              <svg className="add-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <circle cx="8.5" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M20 8v6M23 11h-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              <span className="add-text">Добавить</span>
+            </button>
+          </div>
+        </div>
 
-          {loading ? (
-            <div className="loading">Загрузка сотрудников...</div>
-          ) : (
-            <div className="employees-grid">
-              {filteredEmployees.map((employee) => {
-                const progress = calculateEmployeeProgress(employee.id);
-                const positionsText = formatEmployeePositions(employee);
-                
-                return (
-                  <div key={employee.id} className="card" onClick={(e) => {
-                    if (e.target.closest('.edit-button')) {
-                      e.stopPropagation();
-                      return;
-                    }
-                    handleEmployeeClick(employee);
-                  }}>
-                    <div className="employee-card-header">
-                      <h2 className="h2">
-                        {formatEmployeeName(employee)}
-                      </h2>
-                      <div className="employee-card-header-right">
-                        {positionsText && positionsText !== 'Должность не указана' && (
-                          <div className="badge positions-badge" title={positionsText}>
-                            {positionsText}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    
-                    <p className="employee-login">
-                      {employee.login || 'Логин не указан'}
-                    </p>
-                    
-                    {/* Прогресс сотрудника */}
-                    <div className="employee-progress-section">
-                      <div className="progress-header">
-                        <span className="progress-label">Прогресс: {progress.percentage}%</span>
-                      </div>
-                      <ProgressBar progress={progress.percentage} />
-                      
-                      <div className="progress-footer">
-                        {(progress && 
-                        progress.totalScoresPossible != null && 
-                        progress.totalScore != null) ? (
-                          <div>
-                            <span>Баллы: </span>
-                            <span className="total-score">
-                              {progress.totalScore}/{progress.totalScoresPossible}
-                            </span>
-                          </div>
-                        )
-                        : (<div></div>)}
-                        <button 
-                          className="edit-button button button-white"
-                          onClick={() => handleEditEmployee(employee)}
-                        >
-                          Изменить
-                        </button>
-                      </div>
+        {loading ? (
+          <div className="loading">Загрузка сотрудников...</div>
+        ) : (
+          <div className="employees-grid">
+            {filteredEmployees.map((employee) => {
+              const progress = calculateEmployeeProgress(employee.id);
+              const positionsText = formatEmployeePositions(employee);
+              
+              return (
+                <div key={employee.id} className="card" onClick={(e) => {
+                  if (e.target.closest('.edit-button')) {
+                    e.stopPropagation();
+                    return;
+                  }
+                  handleEmployeeClick(employee);
+                }}>
+                  <div className="employee-card-header">
+                    <h2 className="h2">
+                      {formatEmployeeName(employee)}
+                    </h2>
+                    <div className="employee-card-header-right">
+                      {positionsText && positionsText !== 'Должность не указана' && (
+                        <div className="badge positions-badge" title={positionsText}>
+                          {positionsText}
+                        </div>
+                      )}
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-          {filteredEmployees.length === 0 && searchQuery && (
-            <div className="not-found">
-              Сотрудники по запросу "{searchQuery}" не найдены
-            </div>
-          )}
-            
-          {filteredEmployees.length === 0 && !searchQuery && (
-            <div className="not-found">
-              Нет сотрудников в вашей компании
-            </div>
-          )}
-        </div>
+                  
+                  <p className="employee-login">
+                    {employee.login || 'Логин не указан'}
+                  </p>
+                  
+                  {/* Прогресс сотрудника */}
+                  <div className="employee-progress-section">
+                    <div className="progress-header">
+                      <span className="progress-label">Прогресс: {progress.percentage}%</span>
+                    </div>
+                    <ProgressBar progress={progress.percentage} />
+                    
+                    <div className="progress-footer">
+                      {(progress && 
+                      progress.totalScoresPossible != null && 
+                      progress.totalScore != null) ? (
+                        <div>
+                          <span>Баллы: </span>
+                          <span className="total-score">
+                            {progress.totalScore}/{progress.totalScoresPossible}
+                          </span>
+                        </div>
+                      )
+                      : (<div></div>)}
+                      <button 
+                        className="edit-button button button-white"
+                        onClick={() => handleEditEmployee(employee)}
+                      >
+                        Изменить
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {filteredEmployees.length === 0 && searchQuery && (
+          <div className="not-found">
+            Сотрудники по запросу "{searchQuery}" не найдены
+          </div>
+        )}
+          
+        {filteredEmployees.length === 0 && !searchQuery && (
+          <div className="not-found">
+            Нет сотрудников в вашей компании
+          </div>
+        )}
       </div>
-      
-      <AddEmployeeModal 
-        isOpen={isAddModalOpen}
-        onClose={handleCloseAddModal}
-        onEmployeeAdded={handleEmployeeAdded}
-      />
+    <AddEmployeeModal 
+      isOpen={isAddModalOpen}
+      onClose={handleCloseAddModal}
+      onEmployeeAdded={handleEmployeeAdded}
+    />
 
-      <EditEmployeeModal 
-        isOpen={isEditModalOpen}
-        onClose={handleCloseEditModal}
-        employee={selectedEmployee}
-        onEmployeeUpdated={handleEmployeeUpdated}
-      />
-    </Layout>
+    <EditEmployeeModal 
+      isOpen={isEditModalOpen}
+      onClose={handleCloseEditModal}
+      employee={selectedEmployee}
+      onEmployeeUpdated={handleEmployeeUpdated}
+    />
+    </div>
   );
 };
 

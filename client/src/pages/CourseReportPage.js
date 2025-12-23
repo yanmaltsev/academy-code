@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import Layout from '../components/common/Layout/Layout';
 import './CourseReportPage.css';
 
 const CourseReportPage = () => {
@@ -166,113 +165,107 @@ const CourseReportPage = () => {
 
   if (loading) {
     return (
-      <Layout>
-        <div className="page">
-          <div className="container">
-            <div className="loading">Загрузка отчета...</div>
-          </div>
+      <div className="page">
+        <div className="container">
+          <div className="loading">Загрузка отчета...</div>
         </div>
-      </Layout>
+      </div>
     );
   }
 
   if (!course) {
     return (
-      <Layout>
-        <div className="page">
-          <div className="container">
-            <div className="not-found">Курс не найден</div>
-          </div>
+      <div className="page">
+        <div className="container">
+          <div className="not-found">Курс не найден</div>
         </div>
-      </Layout>
+      </div>
     );
   }
 
   return (
-    <Layout>
-      <div className="page">
-        <div className="container">
-          
-          <div className="header-page">
-            <div className="header-left">
-              <button className="button button-white" onClick={handleBack}>
-                Назад
-              </button>
-              <h1 className="h1">Отчет по курсу: {course.name}</h1>
-            </div>
+    <div className="page">
+      <div className="container">
+        
+        <div className="header-page">
+          <div className="header-left">
+            <button className="button button-white" onClick={handleBack}>
+              Назад
+            </button>
+            <h1 className="h1">Отчет по курсу: {course.name}</h1>
           </div>
+        </div>
 
-          {/* Статистика курса */}
-          <div className="course-stats-section">
-            <div className="card">
-              <div className="stats-header">
-                <h2 className="h2">Прогресс по курсу</h2>
-              </div>
-              
-              <div className="stats-progress">
-                <div className="progress-row">
-                  <span className="progress-label">Прогресс: {course.total_scores ? Math.round(courseProgress?.earned_scores * 100 / course?.total_scores) : 0}%</span>
-                </div>
-                <ProgressBar progress={course.total_scores ? Math.round(courseProgress?.earned_scores * 100 / course?.total_scores) : 0} />
-                
-                <div className="stats-details">
-                  <div className="stat-item">
-                    <span className="stat-label">Пройдено уроков:</span>
-                    <span className="stat-value">
-                      {courseProgress.completed_lessons || 0}/{course.total_lessons || 0}
-                    </span>
-                  </div>
-                  <div className="stat-item">
-                    <span className="stat-label">Набрано баллов:</span>
-                    <span className="stat-value">
-                      {courseProgress.earned_scores || 0}/{course.total_scores || 0}
-                    </span>
-                  </div>
-                  <div className="stat-item">
-                    <span className="stat-label">Дата начала:</span>
-                    <span className="stat-value">
-                      {courseProgress?.start_date ? formatDate(courseProgress.start_date) : 'Не начат'}
-                    </span>
-                  </div>
-                  {courseProgress?.last_activity && (
-                    <div className="stat-item">
-                      <span className="stat-label">Последняя активность:</span>
-                      <span className="stat-value">
-                        {formatDate(courseProgress.last_activity)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
+        {/* Статистика курса */}
+        <div className="course-stats-section">
+          <div className="card">
+            <div className="stats-header">
+              <h2 className="h2">Прогресс по курсу</h2>
             </div>
-          </div>
-
-          <div className="course-activity-section card">
-            <h2 className="h2" style={{marginBottom: '20px'}}>Активность</h2>
             
-            <div className="activity-list">
-              {activity.length > 0 ? (
-                activity.map((item, index) => (
-                  <div key={index} className="activity-item">
-                    <div className="activity-info">
-                      <div className="activity-header">
-                        <div className="activity-title">
-                          {formatDate(item.datetime)} - {formatActivityDescription(item)}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="not-found">
-                  Активность по курсу не найдена
+            <div className="stats-progress">
+              <div className="progress-row">
+                <span className="progress-label">Прогресс: {course.total_scores ? Math.round(courseProgress?.earned_scores * 100 / course?.total_scores) : 0}%</span>
+              </div>
+              <ProgressBar progress={course.total_scores ? Math.round(courseProgress?.earned_scores * 100 / course?.total_scores) : 0} />
+              
+              <div className="stats-details">
+                <div className="stat-item">
+                  <span className="stat-label">Пройдено уроков:</span>
+                  <span className="stat-value">
+                    {courseProgress.completed_lessons || 0}/{course.total_lessons || 0}
+                  </span>
                 </div>
-              )}
+                <div className="stat-item">
+                  <span className="stat-label">Набрано баллов:</span>
+                  <span className="stat-value">
+                    {courseProgress.earned_scores || 0}/{course.total_scores || 0}
+                  </span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">Дата начала:</span>
+                  <span className="stat-value">
+                    {courseProgress?.start_date ? formatDate(courseProgress.start_date) : 'Не начат'}
+                  </span>
+                </div>
+                {courseProgress?.last_activity && (
+                  <div className="stat-item">
+                    <span className="stat-label">Последняя активность:</span>
+                    <span className="stat-value">
+                      {formatDate(courseProgress.last_activity)}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
+
+        <div className="course-activity-section card">
+          <h2 className="h2" style={{marginBottom: '20px'}}>Активность</h2>
+          
+          <div className="activity-list">
+            {activity.length > 0 ? (
+              activity.map((item, index) => (
+                <div key={index} className="activity-item">
+                  <div className="activity-info">
+                    <div className="activity-header">
+                      <div className="activity-title">
+                        {formatDate(item.datetime)} - {formatActivityDescription(item)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="not-found">
+                Активность по курсу не найдена
+              </div>
+            )}
+          </div>
+        </div>
       </div>
-    </Layout>
+    </div>
   );
 };
 

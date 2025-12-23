@@ -29,7 +29,7 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => {
         setError('');
 
         try {
-            const response = await fetch('/api/auth/login', {
+            const response = await fetch('http://localhost:5000/api/auth/login', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -127,11 +127,11 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => {
                 {userType === 'lpr' && (
                 <div className="auth-form">
                     <div className="form-group">
-                        <label className="input-label">Telegram</label>
+                        <label className="input-label">Telegram / email</label>
                         <input 
                             type="text" 
                             name="login"
-                            placeholder="@username"
+                            placeholder="@username или email"
                             className="form-input"
                             value={formData.login}
                             onChange={handleInputChange}

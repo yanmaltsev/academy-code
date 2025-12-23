@@ -17,7 +17,9 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   // Загружаем должности при открытии модального окна
   useEffect(() => {
     if (isOpen) {
-      loadPositions();
+      if (positions.length === 0) {
+        loadPositions();
+      }
       // Сбрасываем форму при открытии
       setFormData({
         name: '',
@@ -31,10 +33,14 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    loadPositions();
+  }, []);
+
   const loadPositions = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees/positions', {
+      const response = await fetch('http://localhost:5000/api/employees/positions', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -96,7 +102,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees', {
+      const response = await fetch('http://localhost:5000/api/employees', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

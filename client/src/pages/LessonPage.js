@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import Layout from '../components/common/Layout/Layout';
 import './LessonPage.css';
 
 const LessonPage = () => {
@@ -8,6 +7,7 @@ const LessonPage = () => {
     const { lessonId } = useParams();
     const [lesson, setLesson] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [relatedFiles, setRelatedFiles] = useState([]);
     const progressRecordedRef = useRef(false);
     const timeoutRef = useRef(null);
 
@@ -25,6 +25,7 @@ const LessonPage = () => {
                 const data = await response.json();
                 if (data.success) {
                     setLesson(data.lesson);  
+                    setRelatedFiles(data.lesson.files || []);
                     document.title = `${data.lesson.name} | Академия Автократии`;
                     
                     // Сбрасываем флаг при загрузке нового урока
@@ -70,7 +71,6 @@ const LessonPage = () => {
         if (progressRecordedRef.current) {
             return;
         }
-        
         try {
             const token = localStorage.getItem('token');
             const response = await fetch(`/api/lessons/${id}/progress`, {
@@ -96,7 +96,11 @@ const LessonPage = () => {
     };
 
     const handleBack = () => {
-        navigate(-1);
+        navigate(`/course/${lesson.id_course}`);
+    };
+
+    const handleFileClick = (fileId) => {
+        navigate(`/file/${fileId}`);
     };
 
     const renderLessonContent = () => {
@@ -105,29 +109,51 @@ const LessonPage = () => {
             case 1: // Видео
                 const videoUrl = lesson.link;
                 return (
-                    <div className="lesson-container">
-                        <div style={{position:"relative"}}>
-                            <iframe
-                            src={`https://player.vimeo.com/video/${videoUrl}?badge=0&autopause=0&player_id=0&app_id=58479`}
-                            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-                            referrerPolicy="strict-origin-when-cross-origin"
-                            title="Как жить с НДС в 2026 году?"
-                            allowFullScreen
-                            className="lesson-video"
-                            ></iframe>
+                    <div>
+                        <div className="lesson-container">
+                            <div style={{position:"relative"}}>
+                                <iframe
+                                    src={`https://player.vimeo.com/video/${videoUrl}?badge=0&autopause=0&player_id=0&app_id=58479`}
+                                    allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                                    referrerPolicy="strict-origin-when-cross-origin"
+                                    title={`${lesson.name}`}
+                                    allowFullScreen
+                                    className="lesson-video"
+                                ></iframe>
+                            </div>
                         </div>
+                        {/* Блок с файлами под видео */}
+                        {relatedFiles.length > 0 && (
+                            <div className="lesson-files-section">
+                                <div className="lesson-files-grid">
+                                    {relatedFiles.map((file) => (
+                                        <div key={file.id} className="lesson-file-item">
+                                            <div className="lesson-file-header">
+                                                <p className="lesson-file-name">Файл «{file.file_name}»</p>
+                                            </div>
+                                            <button 
+                                                className="button button-primary"
+                                                onClick={() => handleFileClick(file.id)}
+                                            >
+                                                Открыть файл
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                     </div>
                 );
             case 2: // Файл (Google Docs)
                 return (
                     <div className="lesson-container">
                         <iframe
-                        src={getGoogleDocsEmbedUrl(lesson.link)}
-                        width="100%"
-                        height="600"
-                        style={{ border: 'none' }}
-                        title={lesson.name}
-                        className="lesson-document"
+                            src={getGoogleDocsEmbedUrl(lesson.link)}
+                            width="100%"
+                            height="600"
+                            style={{ border: 'none' }}
+                            title={lesson.name}
+                            className="lesson-document"
                         ></iframe>
                     </div>
                 );
@@ -180,45 +206,39 @@ const LessonPage = () => {
 
     if (loading) {
         return (
-            <Layout>
-                <div className="page">
-                    <div className="container">
-                        <div className="loading">Загрузка урока...</div>
-                    </div>
+            <div className="page">
+                <div className="container">
+                    <div className="loading">Загрузка урока...</div>
                 </div>
-            </Layout>
+            </div>
         );
     }
 
     if (!lesson) {
         return (
-            <Layout>
-                <div className="page">
-                    <div className="container">
-                        <div className="not-found">Урок не найден</div>
-                    </div>
+            <div className="page">
+                <div className="container">
+                    <div className="not-found">Урок не найден</div>
                 </div>
-            </Layout>
+            </div>
         );
     }
 
     return (
-        <Layout>
-            <div className="page">
-                <div className="container">
-                    <div className="header-page">
-                        <div className="header-left">
-                            <button className="button button-white" onClick={handleBack}>Назад</button>
-                            <h1 className="h1">{lesson.name}</h1>
-                        </div>
-                    </div>
-
-                    <div className="lesson-content">
-                        {renderLessonContent()}
+        <div className="page">
+            <div className="container">
+                <div className="header-page">
+                    <div className="header-left">
+                        <button className="button button-white" onClick={handleBack}>Назад</button>
+                        <h1 className="h1">{lesson.name}</h1>
                     </div>
                 </div>
+
+                <div className="lesson-content">
+                    {renderLessonContent()}
+                </div>
             </div>
-        </Layout>
+        </div>
     );
 };
 
