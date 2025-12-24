@@ -19,8 +19,7 @@ const TestPage = () => {
 
     const userData = localStorage.getItem('user');
     if (!userData){
-        navigate(`/`);
-        window.location.reload();
+        window.location.href = "/";
     }
 
     useEffect(() => {

@@ -24,8 +24,7 @@ const CoursesPage = () => {
   useEffect(() => {
     const userData = localStorage.getItem('user');
     if (!userData){
-      navigate(`/`);
-      window.location.reload();
+      window.location.href = "/";
     }
     if (userData) {
       const parsedUser = JSON.parse(userData);
