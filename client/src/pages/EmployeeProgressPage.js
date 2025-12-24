@@ -15,7 +15,8 @@ const EmployeeProgressPage = () => {
 
   const userData = localStorage.getItem('user');
   if (!userData){
-      navigate(`/`);
+    navigate(`/`);
+    window.location.reload();
   }
 
   useEffect(() => {

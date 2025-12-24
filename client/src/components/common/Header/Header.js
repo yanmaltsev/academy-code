@@ -123,7 +123,7 @@ const Header = () => {
               onClick={openMainPage}
             />
           
-          {user ? (
+            {user ? (
               <div className="user-menu">
                 {/* Информация о пользователе (имя и должность) */}
                 {userInfoText && (

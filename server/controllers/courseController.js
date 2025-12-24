@@ -198,6 +198,7 @@ const getCourseWithLessons = async (req, res) => {
         l.id,
         l.name,
         l.type,
+        l.number,
         l.link,
         l.id_course,
         l.duration,

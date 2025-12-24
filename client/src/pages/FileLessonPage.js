@@ -11,6 +11,7 @@ const FileLessonPage = () => {
     const userData = localStorage.getItem('user');
     if (!userData){
         navigate(`/`);
+        window.location.reload();
     }
 
     useEffect(() => {

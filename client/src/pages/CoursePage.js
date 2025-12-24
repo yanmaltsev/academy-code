@@ -14,6 +14,7 @@ const CoursePage = () => {
     const userData = localStorage.getItem('user');
     if (!userData){
         navigate(`/`);
+        window.location.reload();
     }
 
     useEffect(() => {
@@ -319,7 +320,7 @@ const CoursePage = () => {
                                 </div>
                                 <div className="lesson-info">
                                     <h3 className="h3" style={{marginBottom:'4px'}}>
-                                        {index + 1}. {lesson.name}
+                                        {lesson.number}. {lesson.name}
                                     </h3>
                                     <div className="lesson-details">
                                         <span className="lesson-type">
