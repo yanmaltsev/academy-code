@@ -10,6 +10,11 @@ const AdditionalMaterialsPage = () => {
     const [courseName, setCourseName] = useState('');
     const [loading, setLoading] = useState(true);
 
+    const userData = localStorage.getItem('user');
+    if (!userData){
+        navigate(`/`);
+    }
+
     useEffect(() => {
         const loadFiles = async (id) => {
             try {

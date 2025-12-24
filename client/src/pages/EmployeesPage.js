@@ -16,6 +16,11 @@ const EmployeesPage = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
 
+  const userData = localStorage.getItem('user');
+  if (!userData){
+      navigate(`/`);
+  }
+
   useEffect(() => {
     loadEmployees();
   }, []);

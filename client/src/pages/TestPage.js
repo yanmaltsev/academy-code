@@ -17,6 +17,11 @@ const TestPage = () => {
     const [previousAttempt, setPreviousAttempt] = useState(null);
     const [showTest, setShowTest] = useState(false);
 
+    const userData = localStorage.getItem('user');
+    if (!userData){
+        navigate(`/`);
+    }
+
     useEffect(() => {
         if (lessonId) {
             loadTestData(lessonId);

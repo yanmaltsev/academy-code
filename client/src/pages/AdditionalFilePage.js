@@ -8,6 +8,11 @@ const AdditionalFilePage = () => {
     const [file, setFile] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    const userData = localStorage.getItem('user');
+    if (!userData){
+        navigate(`/`);
+    }
+
     useEffect(() => {
         const loadFile = async (id) => {
             try {

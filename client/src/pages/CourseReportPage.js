@@ -11,6 +11,11 @@ const CourseReportPage = () => {
   const [loading, setLoading] = useState(true);
   const [courseProgress, setCourseProgress] = useState(null);
 
+  const userData = localStorage.getItem('user');
+    if (!userData){
+        navigate(`/`);
+    }
+
   useEffect(() => {
     if (courseId) {
       loadCourseData(courseId);

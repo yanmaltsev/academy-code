@@ -11,6 +11,11 @@ const LessonPage = () => {
     const progressRecordedRef = useRef(false);
     const timeoutRef = useRef(null);
 
+    const userData = localStorage.getItem('user');
+    if (!userData){
+        navigate(`/`);
+    }
+
     useEffect(() => {
         const loadLesson = async (id) => {
             try {

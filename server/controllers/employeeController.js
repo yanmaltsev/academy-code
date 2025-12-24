@@ -38,7 +38,7 @@ const getEmployees = async (req, res) => {
       LEFT JOIN users_positions up ON u.id = up.id_user
       LEFT JOIN positions p ON up.id_position = p.id
       LEFT JOIN users_courses uc ON u.id = uc.id_user AND uc.id_course = $3
-      WHERE u.id_company = $1 AND u.id != $2
+      WHERE u.id_company = $1 AND u.id != $2 AND p.id != 1
       GROUP BY u.id, u.login, u.name, u.surname, uc.id
     `;
 

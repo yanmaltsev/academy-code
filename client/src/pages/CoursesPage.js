@@ -23,6 +23,9 @@ const CoursesPage = () => {
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
+    if (!userData){
+        navigate(`/`);
+    }
     if (userData) {
       const parsedUser = JSON.parse(userData);
       setUser(parsedUser);

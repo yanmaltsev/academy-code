@@ -13,6 +13,11 @@ const EmployeeProgressPage = () => {
   const [activeTab, setActiveTab] = useState('courses');
   const [resetLoading, setResetLoading] = useState(false);
 
+  const userData = localStorage.getItem('user');
+  if (!userData){
+      navigate(`/`);
+  }
+
   useEffect(() => {
     if (employeeId) {
       loadEmployeeData(employeeId);

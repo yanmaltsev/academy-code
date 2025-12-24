@@ -252,7 +252,6 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                                         onChange={handleInputChange}
                                         className="form-input"
                                         placeholder="Оставьте пустым, если не меняется"
-                                        minLength="6"
                                     />
                                     <button 
                                         type="button"
