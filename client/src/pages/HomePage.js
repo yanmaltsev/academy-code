@@ -13,6 +13,12 @@ const HomePage = () => {
     const userData = localStorage.getItem('user');
     if (userData) {
       const parsedUser = JSON.parse(userData);
+      const token = localStorage.getItem('token');
+      if (!token){
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = "/";
+      }
       setUser(parsedUser);
       loadCourses();
     } else {
