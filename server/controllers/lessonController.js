@@ -34,7 +34,8 @@ const getLesson = async (req, res) => {
                 fl.id,
                 fl.id_lesson,
                 fl.name as file_name,
-                fl.link as file_link
+                fl.link as file_link,
+                fl.type
             FROM files_lessons fl
             JOIN lessons l ON l.id = fl.id_lesson
             WHERE fl.id_lesson = $1

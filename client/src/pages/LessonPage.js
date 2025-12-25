@@ -134,7 +134,9 @@ const LessonPage = () => {
                                     {relatedFiles.map((file) => (
                                         <div key={file.id} className="lesson-file-item">
                                             <div className="lesson-file-header">
-                                                <p className="lesson-file-name">Файл «{file.file_name}»</p>
+                                                {file.type == 2 ? 
+                                                (<p className="lesson-file-name">Файл «{file.file_name}»</p>) : (<p className="lesson-file-name">Презентация урока «{file.file_name}»</p>)
+                                                }
                                             </div>
                                             <button 
                                                 className="button button-primary"

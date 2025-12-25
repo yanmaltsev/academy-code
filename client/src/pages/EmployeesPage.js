@@ -337,7 +337,7 @@ const EmployeesPage = () => {
           
         {filteredEmployees.length === 0 && !searchQuery && (
           <div className="not-found">
-            Нет сотрудников в вашей компании
+            Сотрудники пока не добавлены
           </div>
         )}
       </div>
