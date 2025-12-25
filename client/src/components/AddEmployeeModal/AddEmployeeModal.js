@@ -89,6 +89,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   };
 
   const handleSubmit = async (e) => {
+    console.log('DFFDMF<MD');
     e.preventDefault();
     setLoading(true);
     setMessage('');
@@ -96,6 +97,13 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
     // Валидация
     if (!formData.name || !formData.surname || !formData.login || !formData.password) {
       setMessage('Все поля обязательны для заполнения');
+      setLoading(false);
+      return;
+    }
+
+    // Проверка выбора хотя бы одной должности
+    if (formData.selectedPositions.length === 0) {
+      setMessage('Выберите хотя бы одну должность');
       setLoading(false);
       return;
     }
@@ -276,7 +284,6 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
             <button 
               type="submit" 
               className="button button-primary"
-              disabled={loading || formData.selectedPositions.length === 0}
             >
               {loading ? 'Добавление...' : 'Добавить'}
             </button>
