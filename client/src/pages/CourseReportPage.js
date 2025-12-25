@@ -18,6 +18,17 @@ const CourseReportPage = () => {
       localStorage.removeItem('user');
       window.location.href = "/";
   }
+  if (token){
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    const expiryDate = new Date(payload.exp * 1000);
+    const currentDate = new Date();
+    
+    if (currentDate > expiryDate) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = "/";
+    }
+  }
 
   useEffect(() => {
     if (courseId) {
