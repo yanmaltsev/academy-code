@@ -43,3 +43,13 @@
         width: 100%;
     }
 }
+
+@media (min-width: 1600px) {
+    .lesson-video {
+        height: 516px;
+    }
+
+    .lesson-content{
+        width: 911px;
+    }
+}
