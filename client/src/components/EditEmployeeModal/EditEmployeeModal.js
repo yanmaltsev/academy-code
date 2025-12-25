@@ -13,7 +13,6 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         if (isOpen) {
@@ -78,10 +77,6 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                 selectedPositions: newSelectedPositions
             };
         });
-    };
-
-    const togglePasswordVisibility = () => {
-        setShowPassword(!showPassword);
     };
 
     const handleSubmit = async (e) => {
@@ -150,10 +145,44 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
             selectedPositions: [],
             newPassword: ''
         });
-        setShowPassword(false);
         setError('');
         setSuccess('');
         onClose();
+    };
+
+    const handleDelete = async () => {
+        if (window.confirm('Вы уверены, что хотите удалить этого сотрудника? Это действие нельзя отменить.')) {
+            setLoading(true);
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/employees/${employee.id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    setSuccess('Сотрудник успешно удален');
+                    setTimeout(() => {
+                        onClose();
+                        if (onEmployeeUpdated) {
+                            onEmployeeUpdated();
+                        }
+                    }, 1000);
+                } else {
+                    setError(data.message || 'Ошибка удаления сотрудника');
+                }
+            } catch (error) {
+                console.error('Ошибка удаления сотрудника:', error);
+                setError('Ошибка подключения к серверу');
+            } finally {
+                setLoading(false);
+            }
+        }
     };
 
     if (!isOpen || !employee) return null;
@@ -237,7 +266,7 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                                         ))
                                     )}
                                     {formData.selectedPositions.length === 0 && (
-                                        <div className="checkbox-error">Выберите хотя бы одну должность</div>
+                                        <div className="error-message" style={{marginTop:'15px'}}>Выберите хотя бы одну должность</div>
                                     )}
                                 </div>
                             </div>
@@ -246,30 +275,13 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                                 <label className="input-label">Новый пароль</label>
                                 <div className="password-input-wrapper">
                                     <input
-                                        type={showPassword ? "text" : "password"}
+                                        type="text"
                                         name="newPassword"
                                         value={formData.newPassword}
                                         onChange={handleInputChange}
                                         className="form-input"
                                         placeholder="Оставьте пустым, если не меняется"
                                     />
-                                    <button 
-                                        type="button"
-                                        className="password-toggle"
-                                        onClick={togglePasswordVisibility}
-                                    >
-                                        {showPassword ? (
-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                                <path d="M1 1l22 22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                            </svg>
-                                        ) : (
-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                                <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                                            </svg>
-                                        )}
-                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -286,19 +298,18 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                             </div>
                         )}
 
-                        <div className="modal-footer" style={{marginTop: '20px'}}>
+                        <div className="modal-footer">
                             <button
-                            type="button"
-                            className="button button-white"
-                            onClick={handleClose}
-                            disabled={loading}
+                                type="button"
+                                className="button button-white"
+                                onClick={handleDelete}
+                                disabled={loading}
                             >
-                                Отмена
+                                Удалить
                             </button>
                             <button
-                            type="submit"
-                            className="button button-primary"
-                            disabled={loading || formData.selectedPositions.length === 0}
+                                type="submit"
+                                className="button button-primary"
                             >
                                 {loading ? 'Сохранение...' : 'Сохранить'}
                             </button>

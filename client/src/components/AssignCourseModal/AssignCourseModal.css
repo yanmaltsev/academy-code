@@ -52,18 +52,6 @@
   color: var(--text-gray);
 }
 
-.modal-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding-top: 20px;
-}
-
-.modal-actions {
-  display: flex;
-  gap: 12px;
-}
-
 .courses-count {
   margin: 4px 0;
   color: var(--text-secondary);

@@ -112,6 +112,18 @@ const authUser = async (req, res) => {
             });
         }
 
+        try {
+            const updateLastSeansQuery = `
+                UPDATE users 
+                SET last_seans = CURRENT_TIMESTAMP
+                WHERE id = $1
+            `;
+            await pool.query(updateLastSeansQuery, [user.id]);
+        } catch (updateError) {
+            console.error('Ошибка обновления last_seans:', updateError);
+            // Не прерываем авторизацию из-за этой ошибки
+        }
+
         // Генерируем JWT токен
         const token = jwt.sign(
             { 

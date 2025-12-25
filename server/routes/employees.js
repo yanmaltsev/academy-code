@@ -1,5 +1,5 @@
 const express = require('express');
-const { getEmployees, getPositions, addEmployee, getEmployeeProgress, getEmployee, getEmployeeCoursesWithProgress, getEmployeeActivity, resetEmployeeProgress, updateEmployee } = require('../controllers/employeeController');
+const { getEmployees, getPositions, addEmployee, getEmployeeProgress, getEmployee, getEmployeeCoursesWithProgress, getEmployeeActivity, resetEmployeeProgress, updateEmployee, deleteEmployee } = require('../controllers/employeeController');
 const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
@@ -13,5 +13,6 @@ router.get('/:employeeId/courses-with-progress', authenticateToken, getEmployeeC
 router.get('/:employeeId/activity', authenticateToken, getEmployeeActivity);
 router.post('/:employeeId/reset-progress', authenticateToken, resetEmployeeProgress);
 router.put('/:employeeId', authenticateToken, updateEmployee);
+router.delete('/:employeeId', authenticateToken, deleteEmployee);
 
 module.exports = router;

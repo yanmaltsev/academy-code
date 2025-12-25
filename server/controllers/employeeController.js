@@ -466,6 +466,99 @@ const resetEmployeeProgress = async (req, res) => {
   }
 };
 
+const deleteEmployee = async (req, res) => {
+  const { employeeId } = req.params;
+  const userId = req.user.id;
+
+  try {
+    // Проверяем, является ли пользователь LPR
+    const checkLPRQuery = `
+      SELECT EXISTS(
+        SELECT 1 FROM users_positions up
+        JOIN positions p ON up.id_position = p.id
+        WHERE up.id_user = $1 AND p.name = 'lpr'
+      ) as is_lpr
+    `;
+    
+    const lprResult = await pool.query(checkLPRQuery, [userId]);
+
+    if (!lprResult.rows[0].is_lpr) {
+      return res.status(403).json({
+        success: false,
+        message: 'Доступ запрещен. Только LPR может удалять сотрудников'
+      });
+    }
+
+    // Проверяем, что сотрудник существует и принадлежит той же компании
+    const companyQuery = 'SELECT id_company FROM users WHERE id = $1';
+    const companyResult = await pool.query(companyQuery, [userId]);
+
+    if (companyResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Пользователь не найден'
+      });
+    }
+
+    const companyId = companyResult.rows[0].id_company;
+
+    // Проверяем, что сотрудник в той же компании и не является LPR
+    const employeeQuery = `
+      SELECT u.id 
+      FROM users u
+      WHERE u.id = $1 
+        AND u.id_company = $2
+        AND u.id != $3
+        AND NOT EXISTS (
+          SELECT 1 FROM users_positions up
+          JOIN positions p ON up.id_position = p.id
+          WHERE up.id_user = u.id AND p.name = 'lpr'
+        )
+    `;
+
+    const employeeResult = await pool.query(employeeQuery, [employeeId, companyId, userId]);
+
+    if (employeeResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Сотрудник не найден, является LPR или доступ запрещен'
+      });
+    }
+
+    // Начинаем транзакцию
+    await pool.query('BEGIN');
+
+    // 1. users_lessons (прогресс по урокам)
+    await pool.query('DELETE FROM users_lessons WHERE id_user = $1', [employeeId]);
+    
+    // 2. users_courses (назначенные курсы)
+    await pool.query('DELETE FROM users_courses WHERE id_user = $1', [employeeId]);
+    
+    // 3. users_positions (должности)
+    await pool.query('DELETE FROM users_positions WHERE id_user = $1', [employeeId]);
+    
+    // 4. users (сам пользователь)
+    await pool.query('DELETE FROM users WHERE id = $1', [employeeId]);
+
+    // Завершаем транзакцию
+    await pool.query('COMMIT');
+
+    res.json({
+      success: true,
+      message: 'Сотрудник и все связанные данные успешно удалены'
+    });
+
+  } catch (error) {
+    // Откатываем транзакцию в случае ошибки
+    await pool.query('ROLLBACK');
+    console.error('Ошибка удаления сотрудника:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при удалении сотрудника'
+    });
+  }
+};
+
 const getEmployee = async (req, res) => {
   const { employeeId } = req.params;
   const userId = req.user.id;
@@ -718,5 +811,6 @@ module.exports = {
   getEmployeeActivity,
   resetEmployeeProgress,
   getEmployee,
-  updateEmployee
+  updateEmployee,
+  deleteEmployee
 };

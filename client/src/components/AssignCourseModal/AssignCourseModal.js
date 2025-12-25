@@ -167,7 +167,7 @@ const AssignCourseModal = ({
         
         <div className="modal-header">
           <h2 className="modal-title">
-            {isMultipleCourses ? 'Назначить все курсы (' + courses.length + ')' : 'Назначить "'+ courses[0].name + '"'}
+            {isMultipleCourses ? 'Назначить все курсы (' + courses.length + ')' : 'Назначить курс "'+ courses[0].name + '"'}
           </h2>
           <button className="close-button" onClick={onClose}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -238,9 +238,8 @@ const AssignCourseModal = ({
             </div>
           )}
 
-          <div className="modal-footer">
-            <div></div>
-            <div className="modal-actions">
+          {employees.length !== 0 && (
+            <div className="modal-footer">
               <button 
                 className="button button-white"
                 onClick={onClose}
@@ -255,7 +254,7 @@ const AssignCourseModal = ({
                 {submitting ? 'Сохранение...' : 'Сохранить'}
               </button>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
