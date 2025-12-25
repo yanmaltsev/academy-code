@@ -29,7 +29,7 @@ const AssignCourseModal = ({
       const token = localStorage.getItem('token');
       
       const courseIdParam = isMultipleCourses ? '' : `&course_id=${courseIds[0]}`;
-      const url = `/api/employees?position_id=${positionId}${courseIdParam}`;
+      const url = `http://localhost:5000/api/employees?position_id=${positionId}${courseIdParam}`;
 
       const response = await fetch(url, {
         method: 'GET',
@@ -121,7 +121,7 @@ const AssignCourseModal = ({
       const { toAdd, toRemove } = getEmployeesToUpdate();
       const token = localStorage.getItem('token');
       
-      const response = await fetch('/api/courses/assign', {
+      const response = await fetch('http://localhost:5000/api/courses/assign', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

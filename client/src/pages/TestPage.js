@@ -18,7 +18,10 @@ const TestPage = () => {
     const [showTest, setShowTest] = useState(false);
 
     const userData = localStorage.getItem('user');
-    if (!userData){
+    const token = localStorage.getItem('token');
+    if (!userData || !token){
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
         window.location.href = "/";
     }
 

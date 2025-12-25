@@ -12,7 +12,10 @@ const CoursePage = () => {
     const [typeId, setTypeId] = useState(null);
 
     const userData = localStorage.getItem('user');
-    if (!userData){
+    const token = localStorage.getItem('token');
+    if (!userData || !token){
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
         window.location.href = "/";
     }
 

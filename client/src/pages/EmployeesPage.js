@@ -17,8 +17,11 @@ const EmployeesPage = () => {
   const [selectedEmployee, setSelectedEmployee] = useState(null);
 
   const userData = localStorage.getItem('user');
-  if (!userData){
-    window.location.href = "/";
+  const token = localStorage.getItem('token');
+  if (!userData || !token){
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = "/";
   }
 
   useEffect(() => {
