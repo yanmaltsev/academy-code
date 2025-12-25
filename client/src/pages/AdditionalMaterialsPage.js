@@ -81,31 +81,35 @@ const AdditionalMaterialsPage = () => {
                 <div className="header-page">
                     <div className="header-left">
                         <button className="button button-white" onClick={handleBack}>Назад</button>
-                        <h1 className="h1">Дополнительные материалы к уроку «{courseName}»</h1>
+                        <h1 className="h1">Доп. материалы к уроку «{courseName}»</h1>
                     </div>
                 </div>
 
                 <div>
                     <div className="files-list">
                     {files.map((file) => (
-                        <div key={file.id} className="card" onClick={() => handleFileClick(file.id)} style={{justifyContent: 'space-between', flexDirection: 'row', padding: '15px'}}>
-                            <div className="files-info" style={{alignItems: 'center', display: 'flex'}}>
-                                <div className="files-icon">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="currentColor" strokeWidth="2"/>
-                                        <polyline points="13 2 13 9 20 9" stroke="currentColor" strokeWidth="2"/>
-                                    </svg>
+                        <div key={file.id} className="card" onClick={() => handleFileClick(file.id)}>
+                            <div className='files-left'>
+                                <div className="files-info" style={{alignItems: 'center', display: 'flex'}}>
+                                    <div className="files-icon">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="currentColor" strokeWidth="2"/>
+                                            <polyline points="13 2 13 9 20 9" stroke="currentColor" strokeWidth="2"/>
+                                        </svg>
+                                    </div>
+                                    <h3 className="h3" style={{marginBottom:'0px'}}>
+                                        Файл «{file.name}»
+                                    </h3>
                                 </div>
-                                <h3 className="h3" style={{marginBottom:'0px'}}>
-                                    Файл «{file.name}»
-                                </h3>
                             </div>
-                            <button 
-                                className="button button-primary"
-                                onClick={() => handleFileClick(file.id)}
-                            >
-                                Открыть файл
-                            </button>
+                            <div className='files-right'>
+                                <button 
+                                    className="button button-primary"
+                                    onClick={() => handleFileClick(file.id)}
+                                >
+                                    Открыть файл
+                                </button>
+                            </div>
                         </div>
                     ))}
                     </div>

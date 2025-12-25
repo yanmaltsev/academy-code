@@ -312,14 +312,14 @@ const CoursePage = () => {
 
                     <div className="lessons-list">
                         {lessons.map((lesson, index) => (
-                        <div key={lesson.id} className="card" onClick={() => handleLessonAction(lesson)} style={{justifyContent: 'space-between', flexDirection: 'row', padding: '15px'}}>
+                        <div key={lesson.id} className="card" onClick={() => handleLessonAction(lesson)}>
                             <div className="lesson-left">
                                 <div className="lesson-icon">
                                     {getLessonIcon(lesson.type)}
                                 </div>
                                 <div className="lesson-info">
                                     <h3 className="h3" style={{marginBottom:'4px'}}>
-                                        {lesson.number}. {lesson.name}
+                                        {index+1}. {lesson.name}
                                     </h3>
                                     <div className="lesson-details">
                                         <span className="lesson-type">
@@ -343,7 +343,7 @@ const CoursePage = () => {
                         ))}
 
                         {materials.length !== 0 &&
-                            (<div className='card' onClick={() => handleAdditionalMaterials(courseId)} style={{justifyContent: 'space-between', flexDirection: 'row', padding: '15px'}}>
+                            (<div className='card' onClick={() => handleAdditionalMaterials(courseId)}>
                                 <div className="lesson-left">
                                     <div className="lesson-icon">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -353,7 +353,7 @@ const CoursePage = () => {
                                     </div>
                                     <div className="lesson-info">
                                         <h3 className="h3" style={{marginBottom:'0px'}}>
-                                            Дополнительные материалы
+                                            Доп. материалы
                                         </h3>
                                     </div>
                                 </div>

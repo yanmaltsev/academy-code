@@ -8,6 +8,12 @@
     margin: 0 auto;
 }
 
+.files-list > .card {
+  justify-content: space-between;
+  flex-direction: row;
+  padding: 15px;
+}
+
 .files-icon {
     display: flex;
     align-items: center;
@@ -25,10 +31,24 @@
 
     .files-list > .card {
         padding: 10px;
+        flex-direction: column;
+        gap: 12px;
     }
 
     .files-icon {
         width: 30px;
         height: 30px;
     }
+
+    .files-left{
+        gap: 8px;
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .files-right {
+        width: 100%;
+        justify-content: flex-start;
+    }
+  
 }
