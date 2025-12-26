@@ -121,7 +121,7 @@ const submitTest = async (req, res) => {
       // Обновляем существующую запись
       const updateQuery = `
         UPDATE users_lessons 
-        SET score = $1
+        SET score = $1, datetime = CURRENT_TIMESTAMP
         WHERE id_user = $2 AND id_lesson = $3
       `;
       await pool.query(updateQuery, [correctAnswersCount, userId, lessonId]);

@@ -1,6 +1,6 @@
 @import '../styles/variables.css';
 
-.lessons-list > .card {
+.lessons-list > .card, .lessons-list > .module-section > .card {
   justify-content: space-between;
   flex-direction: row;
   padding: 15px;
@@ -21,11 +21,13 @@
   margin-left: auto;
 }
 
-.content-section {
-  margin-bottom: var(--spacing-lg);
+.module-info{
+  margin-top: 20px;
+  font-size: 24px;
+  font-weight: var(--font-weight-bold);
 }
 
-.lessons-list {
+.lessons-list, .lessons-list > .module-section {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -101,7 +103,7 @@
     width: 100%;
   }
 
-  .lessons-list > .card {
+  .lessons-list > .card, .lessons-list > .module-section > .card {
     padding: 10px;
     flex-direction: column;
     gap: 12px;

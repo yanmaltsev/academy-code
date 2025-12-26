@@ -187,10 +187,23 @@ const getCourseWithLessons = async (req, res) => {
 
     const course = courseResult.rows[0];
 
+    // Получаем дополнительные материалы
     const materialsQuery = `SELECT id
                           FROM additional_materials
                           WHERE id_course = $1`;
     const materialsResult = await pool.query(materialsQuery, [courseId]);
+
+    // Получаем модули курса
+    const modulesQuery = `
+      SELECT 
+        id,
+        description
+      FROM modules
+      WHERE id_course = $1
+    `;
+    
+    const modulesResult = await pool.query(modulesQuery, [courseId]);
+    const modules = modulesResult.rows;
 
     // Получаем уроки курса с типами
     const lessonsQuery = `
@@ -202,6 +215,7 @@ const getCourseWithLessons = async (req, res) => {
         l.link,
         l.id_course,
         l.duration,
+        l.id_module,
         l.scores,
         tl.ru_name as type_name,
         COUNT(q.id) as questions_count
@@ -214,19 +228,31 @@ const getCourseWithLessons = async (req, res) => {
     `;
 
     const lessonsResult = await pool.query(lessonsQuery, [courseId]);
+    const lessons = lessonsResult.rows;
+
+    // Группируем уроки по модулям
+    const lessonsByModule = {};
+    lessons.forEach(lesson => {
+      const moduleId = lesson.id_module || 1;
+      if (!lessonsByModule[moduleId]) {
+        lessonsByModule[moduleId] = [];
+      }
+      lessonsByModule[moduleId].push(lesson);
+    });
 
     res.json({
       success: true,
       course: course,
       materials: materialsResult.rows,
-      lessons: lessonsResult.rows
+      modules: modules,
+      lessonsByModule: lessonsByModule
     });
 
   } catch (error) {
     console.error('Ошибка получения курса:', error);
     res.status(500).json({
       success: false,
-      message: 'Ошибка сервера при получении курса'
+      message: 'Ошибка серверf при получении курса'
     });
   }
 };

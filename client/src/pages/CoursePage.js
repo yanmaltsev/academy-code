@@ -6,7 +6,8 @@ const CoursePage = () => {
     const navigate = useNavigate();
     const { courseId } = useParams();
     const [course, setCourse] = useState(null);
-    const [lessons, setLessons] = useState([]);
+    const [modules, setModules] = useState([]);
+    const [lessonsByModule, setLessonsByModule] = useState({});
     const [materials, setMaterials] = useState([]);
     const [loading, setLoading] = useState(true);
     const [typeId, setTypeId] = useState(null);
@@ -49,10 +50,14 @@ const CoursePage = () => {
                 }
             });
             const courseData = await courseResponse.json();
+            
             if (courseData.success) {
                 setCourse(courseData.course);
                 setTypeId(courseData.course.id_position);
+                setModules(courseData.modules || []);
+                
                 document.title = `${courseData.course.name} | Академия Автократии`;
+                
                 // Загружаем прогресс пользователя по урокам
                 const progressResponse = await fetch(`/api/user/progress`, {
                     method: 'GET',
@@ -61,24 +66,32 @@ const CoursePage = () => {
                         'Content-Type': 'application/json'
                     }
                 });
+                
                 const progressData = await progressResponse.json();
-                let lessons = courseData.lessons;
+                let processedLessonsByModule = {};
+                
                 // Если есть данные о прогрессе, отмечаем пройденные уроки
                 if (progressData.success) {
                     const completedLessons = progressData.progress;
-                    lessons = lessons.map(lesson => {
-                        // Находим прогресс для этого урока
-                        const lessonProgress = completedLessons.find(progress => progress.id_lesson === lesson.id);
-                        return {
-                            ...lesson,
-                            completed: lessonProgress ? true : false,
-                            score: lessonProgress ? lessonProgress.score : 0
-                        };
+                    
+                    // Обрабатываем уроки по модулям
+                    Object.keys(courseData.lessonsByModule).forEach(moduleId => {
+                        processedLessonsByModule[moduleId] = courseData.lessonsByModule[moduleId].map(lesson => {
+                            // Находим прогресс для этого урока
+                            const lessonProgress = completedLessons.find(progress => progress.id_lesson === lesson.id);
+                            return {
+                                ...lesson,
+                                completed: lessonProgress ? true : false,
+                                score: lessonProgress ? lessonProgress.score : 0
+                            };
+                        });
                     });
+                } else {
+                    processedLessonsByModule = courseData.lessonsByModule;
                 }
-                let materials = courseData.materials;
-                setLessons(lessons);
-                setMaterials(materials);
+                
+                setLessonsByModule(processedLessonsByModule);
+                setMaterials(courseData.materials || []);
             } else {
                 console.error('Ошибка загрузки курса:', courseData.message);
                 document.title = `Академия Автократии`;
@@ -168,8 +181,8 @@ const CoursePage = () => {
         } else {
             return (
                 <button className="open-button">
-                <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <polygon points="4,5 4,19 15,12" fill="none" stroke-linejoin="round"/>
+                <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <polygon points="4,5 4,19 15,12" fill="none" strokeLinejoin="round"/>
                 </svg>
                 Открыть
                 </button>
@@ -253,16 +266,37 @@ const CoursePage = () => {
     };
 
     const calculateTotalScores = () => {
-        return lessons.reduce((total, lesson) => total + (lesson.scores || 0), 0);
+        let total = 0;
+        Object.values(lessonsByModule).forEach(lessons => {
+            lessons.forEach(lesson => {
+                total += (lesson.scores || 0);
+            });
+        });
+        return total;
     };
 
     const calculateEarnedScores = () => {
-        return lessons.reduce((total, lesson) => {
-            if (lesson.completed) {
-                return total + (lesson.score || 0);
-            }
-            return total;
-        }, 0);
+        let earned = 0;
+        Object.values(lessonsByModule).forEach(lessons => {
+            lessons.forEach(lesson => {
+                if (lesson.completed) {
+                    earned += (lesson.score || 0);
+                }
+            });
+        });
+        return earned;
+    };
+
+    // Получить название модуля по ID
+    const getModuleName = (moduleId, index) => {
+        const module = modules.find(m => m.id == moduleId);
+        return module ? `Модуль ${index}. ${module.name || ''}` : ``;
+    };
+
+    // Получить описание модуля по ID
+    const getModuleDescription = (moduleId) => {
+        const module = modules.find(m => m.id == moduleId);
+        return module ? module.description : null;
     };
 
     if (loading) {
@@ -285,6 +319,12 @@ const CoursePage = () => {
         );
     }
 
+    const sortedModuleIds = Object.keys(lessonsByModule).sort((a, b) => {
+        if (a === "0") return -1;
+        if (b === "0") return 1;
+        return parseInt(a) - parseInt(b);
+    });
+
     return (
         <div className="page">
             <div className="container">
@@ -296,11 +336,11 @@ const CoursePage = () => {
                         <h1 className="h1">{course.name}</h1>
                     </div>
                     <div className="header-right">
-                        <button class="button button-primary" onClick={() => handleReport(courseId)}>
+                        <button className="button button-primary" onClick={() => handleReport(courseId)}>
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <line x1="4" y1="20" x2="20" y2="20" stroke="currentColor" stroke-width="1.5"></line>
-                                <line x1="4" y1="20" x2="4" y2="4" stroke="currentColor" stroke-width="1.5"></line>
-                                <path d="M4 16 L8 12 L12 18 L16 10 L20 14" stroke="currentColor" stroke-width="1.5" fill="none"></path>
+                                <line x1="4" y1="20" x2="20" y2="20" stroke="currentColor" strokeWidth="1.5"></line>
+                                <line x1="4" y1="20" x2="4" y2="4" stroke="currentColor" strokeWidth="1.5"></line>
+                                <path d="M4 16 L8 12 L12 18 L16 10 L20 14" stroke="currentColor" strokeWidth="1.5" fill="none"></path>
                             </svg>
                             Отчет по курсу
                         </button>
@@ -311,13 +351,17 @@ const CoursePage = () => {
                     <div className="content-section">
                         <h2 className="h2">Содержание</h2>
                         <div className="course-stats">
-                            <span className="lessons-count">Всего уроков {lessons.length}</span>
+                            <span className="lessons-count">
+                                Всего уроков: {Object.values(lessonsByModule).reduce((total, lessons) => total + lessons.length, 0)}
+                            </span>
                             <span className="stats-separator"> · </span>
-
-                            <span className="total-scores">Баллы {calculateEarnedScores()}/{calculateTotalScores()}</span>
+                            <span className="total-scores">
+                                Баллы {calculateEarnedScores()}/{calculateTotalScores()}
+                            </span>
                             <span className="stats-separator"> · </span>
-
-                            <span className="total-scores">Процент прохождения {Math.round(calculateEarnedScores()*100/calculateTotalScores())}%</span>
+                            <span className="total-scores">
+                                Процент прохождения: {calculateTotalScores() > 0 ? Math.round(calculateEarnedScores()*100/calculateTotalScores()) : 0}%
+                            </span>
                         </div>
                         <div className='course-description'>
                             <span>{course.description || "Описание отсутствует"}</span>
@@ -325,39 +369,52 @@ const CoursePage = () => {
                     </div>
 
                     <div className="lessons-list">
-                        {lessons.map((lesson, index) => (
-                        <div key={lesson.id} className="card" onClick={() => handleLessonAction(lesson)}>
-                            <div className="lesson-left">
-                                <div className="lesson-icon">
-                                    {getLessonIcon(lesson.type)}
+                        {sortedModuleIds.map((moduleId, index) => (
+                            <div key={moduleId} className="module-section">
+                                {/* Заголовок модуля */}
+                                <div className="module-info">
+                                    {getModuleName(moduleId, index+1)}
+                                    {getModuleDescription(moduleId) && (
+                                        getModuleDescription(moduleId)
+                                    )}
                                 </div>
-                                <div className="lesson-info">
-                                    <h3 className="h3" style={{marginBottom:'4px'}}>
-                                        {index+1}. {lesson.name}
-                                    </h3>
-                                    <div className="lesson-details">
-                                        <span className="lesson-type">
-                                            {lesson.type_name}
-                                        </span>
-                                        {getLessonAdditionalInfo(lesson) && (
-                                            <>
-                                                <span className="lesson-separator"> · </span>
-                                                <span className="lesson-additional">
-                                                    {getLessonAdditionalInfo(lesson)}
-                                                </span>
-                                            </>
-                                        )}
+                                
+                                {/* Уроки модуля */}
+                                {lessonsByModule[moduleId].map((lesson, index) => (
+                                    <div key={lesson.id} className="card" onClick={() => handleLessonAction(lesson)}>
+                                        <div className="lesson-left">
+                                            <div className="lesson-icon">
+                                                {getLessonIcon(lesson.type)}
+                                            </div>
+                                            <div className="lesson-info">
+                                                <h3 className="h3" style={{marginBottom:'4px'}}>
+                                                    {index+1}. {lesson.name}
+                                                </h3>
+                                                <div className="lesson-details">
+                                                    <span className="lesson-type">
+                                                        {lesson.type_name}
+                                                    </span>
+                                                    {getLessonAdditionalInfo(lesson) && (
+                                                        <>
+                                                            <span className="lesson-separator"> · </span>
+                                                            <span className="lesson-additional">
+                                                                {getLessonAdditionalInfo(lesson)}
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="lesson-right">
+                                            {getActionButton(lesson)}
+                                        </div>
                                     </div>
-                                </div>
+                                ))}
                             </div>
-                            <div className="lesson-right">
-                                {getActionButton(lesson)}
-                            </div>
-                        </div>
                         ))}
 
-                        {materials.length !== 0 &&
-                            (<div className='card' onClick={() => handleAdditionalMaterials(courseId)}>
+                        {materials.length !== 0 && (
+                            <div className='card' onClick={() => handleAdditionalMaterials(courseId)}>
                                 <div className="lesson-left">
                                     <div className="lesson-icon">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -373,8 +430,8 @@ const CoursePage = () => {
                                 </div>
                                 <div className="lesson-right">
                                     <button className="open-button">
-                                        <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                            <polygon points="4,5 4,19 15,12" fill="none" stroke-linejoin="round"/>
+                                        <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                            <polygon points="4,5 4,19 15,12" fill="none" strokeLinejoin="round"/>
                                         </svg>
                                         Открыть
                                     </button>
@@ -383,7 +440,7 @@ const CoursePage = () => {
                         )}
                 
                         {/* Сообщение если нет уроков */}
-                        {lessons.length === 0 && (
+                        {Object.keys(lessonsByModule).length === 0 && (
                             <div className="no-lessons">
                                 В этом курсе пока нет уроков
                             </div>

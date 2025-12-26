@@ -95,7 +95,7 @@ const AdditionalMaterialsPage = () => {
                 <div className="header-page">
                     <div className="header-left">
                         <button className="button button-white" onClick={handleBack}>Назад</button>
-                        <h1 className="h1">Доп. материалы к уроку «{courseName}»</h1>
+                        <h1 className="h1">Доп. материалы к курсу «{courseName}»</h1>
                     </div>
                 </div>
 
