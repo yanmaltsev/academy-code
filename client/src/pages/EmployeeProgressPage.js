@@ -8,6 +8,7 @@ const EmployeeProgressPage = () => {
   const { employeeId } = useParams();
   const [employee, setEmployee] = useState(null);
   const [courses, setCourses] = useState([]);
+  const [unassignedCourses, setUnassignedCourses] = useState([]);
   const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('courses');
@@ -37,6 +38,7 @@ const EmployeeProgressPage = () => {
       loadEmployeeData(employeeId);
       loadEmployeeCourses(employeeId);
       loadEmployeeActivity(employeeId);
+      loadEmployeeUnassignedCourses(employeeId);
     }
   }, [employeeId]);
 
@@ -101,6 +103,29 @@ const EmployeeProgressPage = () => {
     }
   };
 
+  const loadEmployeeUnassignedCourses = async (id) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`/api/employees/${id}/unassigned-courses`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        setUnassignedCourses(data.courses);
+      } else {
+        console.error('Ошибка загрузки неназначенных курсов сотрудника:', data.message);
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки неназначенных курсов сотрудника:', error);
+    }
+  };
+
   const loadEmployeeActivity = async (id) => {
     try {
       const token = localStorage.getItem('token');
@@ -127,6 +152,38 @@ const EmployeeProgressPage = () => {
   // Возвращаемся на страницу с сотрудниками
   const handleBack = () => {
     navigate('/employees');
+  };
+
+  const handleAssignCourse = async (course) => {
+    try {
+      const token = localStorage.getItem('token');
+      
+      const response = await fetch('/api/courses/assign', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          course_ids: [course],
+          user_ids_to_add: [employeeId],
+          user_ids_to_remove: [],
+          is_multiple: false
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        window.location.reload();
+      } else {
+        console.error('Ошибка обновления назначения курсов');
+      }
+    } catch (error) {
+      console.error('Ошибка обновления назначения курсов');
+    } finally {
+      console.error('Ошибка обновления назначения курсов');
+    }
   };
 
   // Сбросить прогресс
@@ -335,6 +392,28 @@ const formatActivityDescription = (item) => {
                     </div>
                   </div>
                 )}
+              {unassignedCourses.length > 0 && (
+                unassignedCourses.map((unassignedCourse) => (
+                  <div key={unassignedCourse.id} className="card unassigned-course-card">
+                    <div className="course-header">
+                      <h2 className="h2" style={{marginBottom: '8px'}}>{unassignedCourse.name}</h2>
+                      <div className="course-stats">
+                        <span className="lessons-count">{unassignedCourse.ru_name}</span>
+                      </div>
+                    </div>
+                    <div style={{
+                          display: 'flex',
+                          alignItems: 'center'}}>
+                      <button 
+                        className="button button-primary"
+                        onClick={() => handleAssignCourse(unassignedCourse.id)}
+                      >
+                        Назначить
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
               </div>
             </div>
           ) : (

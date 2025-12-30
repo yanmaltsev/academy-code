@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, NavLink } from 'react-router-dom';
 import AuthModal from '../../AuthModal/AuthModal';
 import ProfileModal from '../../ProfileModal/ProfileModal';
 import './Header.css';
@@ -122,6 +122,37 @@ const Header = () => {
               className="logo-image"
               onClick={openMainPage}
             />
+
+            {user && (
+              <nav className="header-nav">
+                <NavLink 
+                  to="/" 
+                  className={({ isActive }) => 
+                    `nav-link ${isActive ? 'nav-link-active' : ''}`
+                  }
+                >
+                  Обучение
+                </NavLink>
+                
+                {user?.positions?.some(position => position?.name === 'lpr' || position?.name === 'director') && (
+                  <NavLink 
+                    to="/employees" 
+                    className={({ isActive }) => 
+                      `nav-link ${isActive ? 'nav-link-active' : ''}`
+                    }
+                  >
+                    Сотрудники
+                  </NavLink>
+                )}
+                
+                <NavLink 
+                  onClick={openProfileModal}
+                  className='nav-link'
+                >
+                  Профиль
+                </NavLink>
+              </nav>
+            )}
           
             {user ? (
               <div className="user-menu">
@@ -136,13 +167,13 @@ const Header = () => {
                     ЛПР
                   </div>
                 )}
-                <button className="button button-white" onClick={openProfileModal}>
+                {/* <button className="button button-white" onClick={openProfileModal}>
                   <svg className="profile-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                     <circle cx="12" cy="7" r="4"/>
                   </svg>
                   <span className="button-text">Профиль</span>
-                </button>
+                </button> */}
               </div>
             ) : (
               <button className="button button-primary" onClick={openAuthModal}>

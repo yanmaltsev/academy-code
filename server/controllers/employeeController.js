@@ -135,7 +135,7 @@ const addEmployee = async (req, res) => {
       });
     }
 
-    // Получаем данные текущего пользователя (LPR)
+    // Получаем данные текущего пользователя
     const currentUserQuery = 'SELECT id_company, date_subscription, date_unsubscription FROM users WHERE id = $1';
     const currentUserResult = await pool.query(currentUserQuery, [req.user.id]);
 
@@ -313,7 +313,7 @@ const getEmployeeCoursesWithProgress = async (req, res) => {
         LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $1
         WHERE uc.id_user = $1
         GROUP BY c.id, c.name
-        ORDER BY c.name
+        ORDER BY percentage DESC
     `;
 
     const result = await pool.query(query, [employeeId]);
@@ -476,7 +476,7 @@ const deleteEmployee = async (req, res) => {
       SELECT EXISTS(
         SELECT 1 FROM users_positions up
         JOIN positions p ON up.id_position = p.id
-        WHERE up.id_user = $1 AND p.name = 'lpr'
+        WHERE up.id_user = $1 AND (p.name = 'lpr' OR p.name = 'director')
       ) as is_lpr
     `;
     
@@ -485,7 +485,7 @@ const deleteEmployee = async (req, res) => {
     if (!lprResult.rows[0].is_lpr) {
       return res.status(403).json({
         success: false,
-        message: 'Доступ запрещен. Только LPR может удалять сотрудников'
+        message: 'Доступ запрещен. Только собственник или директор может удалять сотрудников'
       });
     }
 
@@ -635,9 +635,49 @@ const getEmployee = async (req, res) => {
   }
 };
 
+const getEmployeeUnassignedCourses = async (req, res) => {
+  const { employeeId } = req.params;
+  try {
+    const query = `
+      SELECT 
+          c.id,
+          c.name,
+          p.ru_name
+      FROM courses c
+      JOIN positions p ON p.id = c.id_position
+      WHERE c.id_position IN (
+          SELECT up.id_position 
+          FROM users_positions up 
+          WHERE up.id_user = $1
+      )
+      AND NOT EXISTS (
+          SELECT 1 
+          FROM users_courses uc 
+          WHERE uc.id_course = c.id 
+          AND uc.id_user = $1
+      )
+      ORDER BY c.name
+    `;
+
+    const result = await pool.query(query, [employeeId]);
+
+    res.json({
+      success: true,
+      courses: result.rows
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения курсов с прогрессом:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении курсов с прогрессом'
+    });
+  }
+};
+
 const updateEmployee = async (req, res) => {
   const { employeeId } = req.params;
-  const { name, surname, login, positions, password } = req.body; // positions - массив ID должностей
+  const { name, surname, login, positions, password } = req.body;
   const userId = req.user.id;
 
   try {
@@ -812,5 +852,6 @@ module.exports = {
   resetEmployeeProgress,
   getEmployee,
   updateEmployee,
-  deleteEmployee
+  deleteEmployee,
+  getEmployeeUnassignedCourses
 };

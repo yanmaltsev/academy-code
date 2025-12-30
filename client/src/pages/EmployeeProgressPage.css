@@ -53,6 +53,12 @@
   transition: border-color 0.0s ease;
 }
 
+.unassigned-course-card{
+  display: flex;
+  justify-content: space-between !important;
+  flex-direction: row !important;
+}
+
 @media (max-width: 768px) {
   .tabs-section{
     width: 100%;

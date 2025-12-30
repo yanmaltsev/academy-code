@@ -251,9 +251,6 @@ const EmployeesPage = () => {
         
         <div className="header-page">
           <div className="header-left">
-            <button className="button button-white" onClick={handleBack}>
-              Назад
-            </button>
             <h1 className="h1">Сотрудники</h1>
           </div>
           
