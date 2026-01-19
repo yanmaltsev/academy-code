@@ -150,12 +150,12 @@ const addEmployee = async (req, res) => {
 
     // Проверяем количество сотрудников в компании
     const countEmployeesQuery = `
-      SELECT COUNT(*) as employee_count 
-      FROM users 
-      WHERE id_company = $1 
-      AND id != $2
+      SELECT COUNT(DISTINCT up.id_user) as employee_count 
+      FROM users u
+      LEFT JOIN users_positions up ON u.id = up.id_user
+      WHERE u.id_company = $1 
     `;
-    const countResult = await pool.query(countEmployeesQuery, [id_company, req.user.id]);
+    const countResult = await pool.query(countEmployeesQuery, [id_company]);
     const employeeCount = parseInt(countResult.rows[0].employee_count);
 
     if (employeeCount >= 10) {
@@ -842,6 +842,73 @@ const updateEmployee = async (req, res) => {
   }
 };
 
+const getQuantityEmployees = async (req, res) => {
+  const userId = req.user.id;
+
+  const currentUserQuery = 'SELECT id_company FROM users WHERE id = $1';
+  const currentUserResult = await pool.query(currentUserQuery, [userId]);
+
+  const countEmployeesQuery = `
+    SELECT COUNT(DISTINCT up.id_user) as employee_count 
+    FROM users u
+    LEFT JOIN users_positions up ON u.id = up.id_user
+    WHERE u.id_company = $1
+  `;
+  const countResult = await pool.query(countEmployeesQuery, [currentUserResult.rows[0].id_company]);
+  const employeeCount = parseInt(countResult.rows[0].employee_count);
+
+  res.json({
+    success: true,
+    employeeCount: employeeCount
+  }); 
+}
+
+const getEmployeeBirthdays = async (req, res) => {
+  const userId = req.user.id;
+
+  const currentUserQuery = 'SELECT id_company FROM users WHERE id = $1';
+  const currentUserResult = await pool.query(currentUserQuery, [userId]);
+
+  const employeeBirthdaysQuery = `
+    SELECT id, name, surname, TO_CHAR(birthday, 'YYYY-MM-DD') as birthday
+    FROM users u
+    WHERE u.id_company = $1 AND birthday is NOT NULL
+  `;
+  const birthdayResult = await pool.query(employeeBirthdaysQuery, [currentUserResult.rows[0].id_company]);
+
+  res.json({
+    success: true,
+    employeeBirthdays: birthdayResult.rows
+  }); 
+}
+
+const getEmployeeRating = async (req, res) => {
+  const userId = req.user.id;
+  const currentUserQuery = 'SELECT id_company FROM users WHERE id = $1';
+  const currentUserResult = await pool.query(currentUserQuery, [userId]);
+
+  const employeeRatingQuery = `
+    SELECT 
+      u.id,
+      u.name, 
+      u.surname, 
+      u.nickname,
+      SUM(COALESCE(ul.score, 0)) as total_score
+    FROM users u
+    LEFT JOIN users_lessons ul ON ul.id_user = u.id
+    WHERE u.id_company = $1 AND u.nickname is not null
+    GROUP BY u.id, u.name, u.surname
+    ORDER BY total_score DESC
+    LIMIT 5;
+  `;
+  const ratingResult = await pool.query(employeeRatingQuery, [currentUserResult.rows[0].id_company]);
+
+  res.json({
+    success: true,
+    rating: ratingResult.rows
+  }); 
+}
+
 module.exports = {
   getEmployees,
   getPositions,
@@ -853,5 +920,8 @@ module.exports = {
   getEmployee,
   updateEmployee,
   deleteEmployee,
-  getEmployeeUnassignedCourses
+  getEmployeeUnassignedCourses,
+  getQuantityEmployees,
+  getEmployeeBirthdays,
+  getEmployeeRating
 };

@@ -74,41 +74,68 @@ const Header = () => {
     closeAuthModal();
   };
 
-  // Функция для форматирования имени и должности
-  const getUserInfoText = () => {
-    if (!userProfile) return null;
-
-    const name = userProfile.name || '';
-    const positions = userProfile.positions || [];
-  
-    let result = '';
-
-    // Добавляем имя и фамилию, если есть
-    if (name) {
-      result += `${name}`.trim();
-    }
-
-    // Добавляем должности через запятую
-    if (positions.length > 0) {
-      // Извлекаем только названия должностей (ru_name)
-      const positionNames = positions
-        .map(p => p.ru_name)
-        .filter(name => name && name.trim() !== '');
+  const getRemainingDays = (dateStr) => {
+    if (!dateStr || dateStr === '31.12.3000') return null;
+    
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
       
-      if (positionNames.length > 0) {
-        const positionsText = positionNames.join(' / ');
-        
-        if (result) {
-          result += `, ${positionsText}`;
-        } else {
-          result += positionsText;
-        }
-      }
+      const [day, month, year] = dateStr.split('.');
+      const subscriptionEnd = new Date(year, month - 1, day);
+      subscriptionEnd.setHours(0, 0, 0, 0);
+      
+      const diffTime = subscriptionEnd.getTime() - today.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      return diffDays;
+    } catch (error) {
+      console.error('Ошибка расчета дней:', error);
+      return null;
     }
-    return result || null;
   };
 
-  const userInfoText = getUserInfoText();
+  const formatSubscriptionText = (userProfile) => {
+    if (!userProfile || !userProfile.unsubscription_until) {
+      return 'Подписка активна';
+    }
+    
+    if (userProfile.unsubscription_until === '31.12.3000') {
+      return 'Безлимитный доступ';
+    }
+    
+    const remainingDays = getRemainingDays(userProfile.unsubscription_until);
+    if (remainingDays === null) return 'Подписка активна';
+    
+    if (remainingDays > 0) {
+      const pluralizeDays = (n) => {
+        if (n % 10 === 1 && n % 100 !== 11) return 'день';
+        if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) return 'дня';
+        return 'дней';
+      };
+      
+      return `Подписка активна ещё ${remainingDays} ${pluralizeDays(remainingDays)}`;
+    } else if (remainingDays === 0) {
+      return 'Подписка заканчивается сегодня';
+    } else {
+      return 'Подписка истекла';
+    }
+  };
+
+  const getSubscriptionClass = (userProfile) => {
+    if (!userProfile || !userProfile.unsubscription_until) {
+      return 'subscription-normal';
+    }
+    
+    const remainingDays = getRemainingDays(userProfile.unsubscription_until);
+    if (remainingDays === null) return 'subscription-normal';
+    
+    if (remainingDays <= 3) {
+      return 'subscription-danger';
+    } else {
+      return 'subscription-normal';
+    }
+  };
 
   return (
     <>
@@ -131,6 +158,15 @@ const Header = () => {
                     `nav-link ${isActive ? 'nav-link-active' : ''}`
                   }
                 >
+                  Главная
+                </NavLink>
+
+                <NavLink 
+                  to="/position-training" 
+                  className={({ isActive }) => 
+                    `nav-link ${isActive ? 'nav-link-active' : ''}`
+                  }
+                >
                   Обучение
                 </NavLink>
                 
@@ -144,36 +180,23 @@ const Header = () => {
                     Сотрудники
                   </NavLink>
                 )}
-                
-                <NavLink 
-                  onClick={openProfileModal}
-                  className='nav-link'
-                >
-                  Профиль
-                </NavLink>
               </nav>
             )}
           
             {user ? (
               <div className="user-menu">
-                {/* Информация о пользователе (имя и должность) */}
-                {userInfoText && (
-                  <div className="badge">
-                    {userInfoText}
-                  </div>
-                )}
-                {user?.positions?.some(position => position?.name === 'lpr') && (
-                  <div className="badge">
-                    ЛПР
-                  </div>
-                )}
-                {/* <button className="button button-white" onClick={openProfileModal}>
+                <div className="subscription-info">
+                  <span className={getSubscriptionClass(userProfile)}>
+                    {formatSubscriptionText(userProfile)}
+                  </span>
+                </div>
+                <button className="button button-white" onClick={openProfileModal}>
                   <svg className="profile-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                     <circle cx="12" cy="7" r="4"/>
                   </svg>
                   <span className="button-text">Профиль</span>
-                </button> */}
+                </button>
               </div>
             ) : (
               <button className="button button-primary" onClick={openAuthModal}>

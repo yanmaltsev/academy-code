@@ -11,7 +11,38 @@ const employeeRoutes = require('./routes/employees');
 const lessonRoutes = require('./routes/lessons');
 const testRoutes = require('./routes/tests');
 
+// Telegram бот
+let telegramBot = null;
+
+const startTelegramBot = () => {
+    try {
+        // Токен бота из переменных окружения
+        const botToken = process.env.TELEGRAM_BOT_TOKEN;
+        
+        if (!botToken) {
+            console.log('TELEGRAM_BOT_TOKEN не задан. Бот не запущен.');
+            return null;
+        }
+
+        // Импортируем и запускаем бота
+        const PasswordResetBot = require('./telegram/verificationBot');
+        telegramBot = new PasswordResetBot(botToken);
+        
+        console.log('Telegram бот успешно запущен');
+        return telegramBot;
+        
+    } catch (error) {
+        console.error('Ошибка запуска Telegram бота:', error);
+        return null;
+    }
+};
+
 const app = express();
+
+const bot = startTelegramBot();
+if (bot) {
+    app.set('telegramBot', bot);
+}
 const PORT = process.env.PORT || 5000;
 
 // Middleware
@@ -82,4 +113,7 @@ app.listen(PORT, () => {
     console.log(`Сервер запущен на порту ${PORT}`);
     console.log(`Режим: ${process.env.NODE_ENV || 'development'}`);
     console.log(`База данных: ${process.env.DB_NAME || 'not configured'}`);
+    if (bot) {
+        console.log('Telegram бот готов к работе');
+    }
 });

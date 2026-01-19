@@ -119,7 +119,7 @@ const CoursesPage = () => {
 
   // Возвращаемся на главную страницу
   const handleBack = () => {
-    navigate(`/`);
+    navigate(`/position-training`);
   };
 
   // Переходим на страницу курса

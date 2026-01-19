@@ -13,10 +13,12 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [quantity, setQuantity] = useState(0);
 
   // Загружаем должности при открытии модального окна
   useEffect(() => {
     if (isOpen) {
+      loadQuantityEmployees();
       if (positions.length === 0) {
         loadPositions();
       }
@@ -59,6 +61,30 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
       }
     } catch (error) {
       console.error('Ошибка загрузки должностей:', error);
+      setMessage('Ошибка подключения к серверу');
+    }
+  };
+
+  const loadQuantityEmployees = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('/api/employees/quantity', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        setQuantity(data.employeeCount);
+      } else {
+        setMessage('Ошибка загрузки количества сотрудников');
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки количества сотрудников:', error);
       setMessage('Ошибка подключения к серверу');
     }
   };
@@ -279,7 +305,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
           {/* Кнопка добавления */}
           <div className="add-employee-actions">
             <div className="add-employee-text">
-              Максимум 10 сотрудников
+              Добавлено {quantity} из 10 сотрудников
             </div>
             <button 
               type="submit" 

@@ -15,6 +15,7 @@ import TestPage from './pages/TestPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import AdditionalMaterialsPage from './pages/AdditionalMaterialsPage';
 import AdditionalFilePage from './pages/AdditionalFilePage';
+import PositionTrainingPage from './pages/PositionTrainingPage';
 import './styles/globals.css';
 
 function App() {
@@ -72,6 +73,7 @@ function App() {
           <Route path="/terms" element={<Layout><TermsPage /></Layout>} />
           <Route path="/privacy" element={<Layout><PrivacyPolicyPage /></Layout>} />
           <Route path="/join" element={<Layout><JoinCommunityPage /></Layout>} />
+          <Route path="/position-training" element={<Layout><PositionTrainingPage /></Layout>} />
           <Route path="/employees" element={<Layout><EmployeesPage /></Layout>} />
           <Route path="/courses/:positionId" element={<Layout><CoursesPage /></Layout>} />
           <Route path="/course/:courseId" element={<Layout><CoursePage /></Layout>} />

@@ -1,4 +1,5 @@
 const pool = require('../config/database');
+const bcrypt = require('bcryptjs');
 
 const getUserProfile = async (req, res) => {
   const userId = req.user.id;
@@ -11,7 +12,10 @@ const getUserProfile = async (req, res) => {
         u.login,
         u.name,
         u.surname,
+        u.tg,
+        u.nickname,
         u.id_company,
+        TO_CHAR(birthday, 'YYYY-MM-DD') as birthday,
         u.date_unsubscription,
         c.name as company_name,
         ARRAY_AGG(
@@ -57,6 +61,9 @@ const getUserProfile = async (req, res) => {
         login: user.login,
         name: user.name,
         surname: user.surname,
+        tg: user.tg,
+        nickname: user.nickname,
+        birthday: user.birthday,
         company: {
           id: user.id_company,
           name: user.company_name
@@ -78,7 +85,7 @@ const getUserProfile = async (req, res) => {
 
 const updateUserProfile = async (req, res) => {
   const userId = req.user.id;
-  const { name, surname, company_name } = req.body;
+  const { name, surname, tg, nickname, birthday, company_name } = req.body;
 
   try {
     // Начинаем транзакцию
@@ -104,15 +111,37 @@ const updateUserProfile = async (req, res) => {
       await pool.query(companyQuery, [company_name, id_company]);
     }
 
+    const tgQuery = 'SELECT tg FROM users WHERE tg = $2 AND id != $1';
+    const tgResult = await pool.query(tgQuery, [userId, tg.replace(/^@+/, '')]);
+
+    if (tgResult.rows.length > 0) {
+      await pool.query('ROLLBACK');
+      return res.status(404).json({
+        success: false,
+        message: 'Данный Telegram уже используется'
+      });
+    }
+
+    const nicknameQuery = 'SELECT nickname FROM users WHERE nickname = $2 AND id != $1';
+    const nicknameResult = await pool.query(nicknameQuery, [userId, nickname]);
+
+    if (nicknameResult.rows.length > 0) {
+      await pool.query('ROLLBACK');
+      return res.status(404).json({
+        success: false,
+        message: 'Данный никнейм уже используется'
+      });
+    }
+
     // Обновляем данные пользователя
     const userUpdateQuery = `
       UPDATE users 
-      SET name = $1, surname = $2
-      WHERE id = $3
-      RETURNING id, name, surname, id_company
+      SET name = $1, surname = $2, tg = $3, nickname = $4, birthday = $5
+      WHERE id = $6
+      RETURNING id, name, surname, tg, nickname, birthday, id_company
     `;
 
-    const userUpdateResult = await pool.query(userUpdateQuery, [name, surname, userId]);
+    const userUpdateResult = await pool.query(userUpdateQuery, [name, surname, tg.replace(/^@+/, ''), nickname, birthday, userId]);
 
     // Завершаем транзакцию
     await pool.query('COMMIT');
@@ -233,9 +262,327 @@ const updateSubscriptionDate = async (req, res) => {
   }
 };
 
+// Проверка, есть ли чат с ботом
+const checkTelegramChat = async (req, res) => {
+  const userId = req.user.id;
+
+  try {
+    const userQuery = await pool.query(
+      'SELECT u.tg, tc.chat_id FROM users u LEFT JOIN telegram_chats tc ON tc.tg = u.tg WHERE u.id = $1',
+      [userId]
+    );
+
+    if (userQuery.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Пользователь не найден'
+      });
+    }
+
+    const user = userQuery.rows[0];
+    let hasActiveChat = false;
+    let chatInfo = null;
+
+    if (!user.chat_id) {
+      return res.json({
+        success: true,
+        hasActiveChat: false,
+        hasChatIdInDb: false,
+        message: 'Необходимо начать диалог с ботом'
+      });
+    }
+
+    const telegramBot = req.app.get('telegramBot');
+    
+    if (telegramBot) {
+      try {
+        // Пробуем получить информацию о чате
+        chatInfo = await telegramBot.bot.getChat(user.chat_id);
+        hasActiveChat = true;
+        
+        console.log(`✅ Чат активен для ${user.login}:`, {
+          chatId: user.chat_id,
+          type: chatInfo.type,
+          title: chatInfo.title || 'Private chat'
+        });
+        
+      } catch (tgError) {
+        // Коды ошибок Telegram API
+        if (tgError.response && tgError.response.body) {
+          const errorCode = tgError.response.body.error_code;
+          
+          if (errorCode === 400) {
+            // "Bad Request: chat not found" - чат не существует
+            console.log(`❌ Чат не найден для ${user.login}`);
+          } else if (errorCode === 403) {
+            // "Forbidden: bot was blocked by the user" - бот заблокирован
+            console.log(`❌ Бот заблокирован пользователем ${user.login}`);
+          }
+        } else {
+          console.log(`❌ Ошибка проверки чата ${user.login}:`, tgError.message);
+        }
+        
+        hasActiveChat = false;
+      }
+    }
+
+    res.json({
+      success: true,
+      hasActiveChat: hasActiveChat,
+      hasChatIdInDb: !!user.chat_id,
+      chatId: user.chat_id,
+      chatInfo: chatInfo,
+      message: hasActiveChat 
+        ? 'Telegram чат подключен и активен' 
+        : 'Необходимо начать диалог с ботом',
+      needsReconnect: !!user.chat_id && !hasActiveChat
+    });
+
+  } catch (error) {
+    console.error('Ошибка проверки Telegram чата:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера'
+    });
+  }
+};
+
+// Запрос на смену пароля (шаг 1: создание кода)
+const requestPasswordChange = async (req, res) => {
+  const userId = req.user.id;
+  const { newPassword } = req.body;
+
+  try {
+    // Валидация
+    if (!newPassword) {
+      return res.status(400).json({
+          success: false,
+          message: 'Необходимо заполнить поле с новым паролем'
+      });
+    }
+
+    // Получаем данные пользователя
+    const userQuery = await pool.query(
+      'SELECT u.id, u.login, u.tg, tc.chat_id FROM users u JOIN users_positions up ON u.id = up.id_user JOIN telegram_chats tc ON tc.tg = u.tg WHERE u.id = $1 AND up.id_position = 1',
+      [userId]
+    );
+
+    if (userQuery.rows.length === 0) {
+      return res.status(404).json({
+          success: false,
+          message: 'Пользователь не найден'
+      });
+    }
+
+    const user = userQuery.rows[0];
+
+    // Проверяем, привязан ли Telegram
+    if (!user.tg) {
+      return res.status(400).json({
+        success: false,
+        message: 'Для смены пароля необходимо привязать Telegram'
+      });
+    }
+
+    if (!user.chat_id) {      
+      return res.json({
+        success: false,
+        message: 'Для смены пароля необходимо начать диалог с Telegram-ботом Академии Автократии',
+      });
+    }
+
+    // Хешируем новый пароль заранее
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    // Генерируем 6-значный код подтверждения
+    const verificationCode = Math.floor(100000 + Math.random() * 900000);
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 минут
+
+    // Удаляем старые запросы этого пользователя
+    await pool.query(
+        'DELETE FROM password_change_requests WHERE id_user = $1',
+        [userId]
+    );
+
+    // Сохраняем запрос в базу
+    await pool.query(
+      `INSERT INTO password_change_requests 
+        (id_user, new_password_hash, verification_code, expires_at) 
+        VALUES ($1, $2, $3, $4)`,
+      [userId, hashedPassword, verificationCode, expiresAt]
+    );
+
+    // Отправляем код в Telegram
+    let telegramSent = false;
+    try {
+      const telegramBot = req.app.get('telegramBot');
+      
+      if (telegramBot) {
+        telegramSent = await telegramBot.sendVerificationCode(
+          user.tg,
+          user.chat_id,
+          verificationCode,
+          user.login
+        );
+      }
+    } catch (tgError) {
+        console.error('Ошибка отправки кода в Telegram:', tgError.message);
+    }
+
+    if (!telegramSent) {
+      // Если не удалось отправить, удаляем запрос
+      await pool.query(
+        'DELETE FROM password_change_requests WHERE id_user = $1',
+        [userId]
+      );
+      
+      return res.status(500).json({
+        essage: 'Не удалось отправить код подтверждения. Проверьте привязку Telegram.'
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Код подтверждения отправлен в Telegram',
+      codeExpiresIn: 10 // минут
+    });
+
+  } catch (error) {
+    console.error('Ошибка запроса смены пароля:', error);
+    res.status(500).json({
+        success: false,
+        message: 'Ошибка сервера'
+    });
+  }
+};
+
+// Подтверждение смены пароля (шаг 2: проверка кода)
+const confirmPasswordChange = async (req, res) => {
+    const userId = req.user.id;
+    const { verificationCode } = req.body;
+
+    try {
+        // Проверяем код
+        const requestQuery = await pool.query(
+          `SELECT id, new_password_hash, expires_at 
+            FROM password_change_requests 
+            WHERE id_user = $1 AND verification_code = $2 AND used = false`,
+          [userId, verificationCode]
+        );
+
+        if (requestQuery.rows.length === 0) {
+          return res.status(400).json({
+              success: false,
+              message: 'Неверный код подтверждения'
+          });
+        }
+
+        const request = requestQuery.rows[0];
+        const now = new Date();
+
+        // Проверяем срок действия кода
+        if (now > request.expires_at) {
+          // Удаляем просроченный запрос
+          await pool.query(
+            'DELETE FROM password_change_requests WHERE id = $1',
+            [request.id]
+          );
+          
+          return res.status(400).json({
+            success: false,
+            message: 'Срок действия кода истек'
+          });
+        }
+
+        // Обновляем пароль пользователя
+        await pool.query(
+          'UPDATE users SET password = $1 WHERE id = $2',
+          [request.new_password_hash, userId]
+        );
+
+        // Помечаем запрос как использованный
+        await pool.query(
+          'UPDATE password_change_requests SET used = true, confirmed_at = NOW() WHERE id = $1',
+          [request.id]
+        );
+
+        // Получаем данные пользователя для уведомления
+        const userQuery = await pool.query(
+          'SELECT u.login, u.tg, tc.chat_id FROM users u JOIN telegram_chats tc ON tc.tg = u.tg WHERE u.id = $1',
+          [userId]
+        );
+
+        const user = userQuery.rows[0];
+
+        // Отправляем уведомление об успешной смене пароля
+        let notificationSent = false;
+        if (user.chat_id) {
+          try {
+            const telegramBot = req.app.get('telegramBot');
+            if (telegramBot) {
+              notificationSent = await telegramBot.sendPasswordChangedNotification(
+                user.chat_id,
+                user.login
+              );
+            }
+          } catch (tgError) {
+            console.error('Ошибка отправки уведомления:', tgError);
+          }
+        }
+
+        res.json({
+          success: true,
+          message: 'Пароль успешно изменен' + (notificationSent ? '. Уведомление отправлено.' : ''),
+          notificationSent: notificationSent
+        });
+
+    } catch (error) {
+      console.error('Ошибка подтверждения смены пароля:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Ошибка сервера'
+      });
+    }
+};
+
+const getLastCourse = async (req, res) => {
+  const userId = req.user.id;
+  const requestQuery = await pool.query(
+    `SELECT id_course FROM public.users_lessons ul
+      LEFT JOIN lessons l ON l.id = ul.id_lesson
+      WHERE id_user = $1
+    ORDER BY datetime DESC
+    LIMIT 1`,
+    [userId]
+  );
+
+  if (requestQuery.rows.length === 0) {
+    return res.status(400).json({
+        success: false,
+        message: 'Курс не найден или обучение не начато'
+    });
+  }
+  else{
+    const courseQuery = await pool.query(
+      `SELECT * FROM courses c
+        WHERE id = $1`,
+      [requestQuery.rows[0].id_course]
+    );
+    res.json({
+      success: true,
+      course: courseQuery.rows[0]
+    });
+  }
+}
+
 module.exports = {
   getUserProfile,
   updateUserProfile,
   getUserProgress,
-  updateSubscriptionDate
+  updateSubscriptionDate,
+  checkTelegramChat,
+  requestPasswordChange,
+  confirmPasswordChange,
+  getLastCourse
 };

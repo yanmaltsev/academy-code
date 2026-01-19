@@ -40,6 +40,11 @@
   gap: 12px;
 }
 
+.telegram-steps ol {
+  padding-left: 18px;
+  margin-left: 0;
+}
+
 @media (max-width: 768px) {
   .profile-fields-grid {
     grid-template-columns: 1fr;
@@ -47,5 +52,10 @@
 
   .subscription-info {
     font-size: 12px;
+  }
+
+  .modal-overlay-profile{
+    overflow-y: auto;
+    padding-top: 75px;
   }
 }

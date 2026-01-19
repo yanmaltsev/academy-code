@@ -1,5 +1,5 @@
 const express = require('express');
-const { getUserProfile, updateUserProfile, getUserProgress, updateSubscriptionDate } = require('../controllers/userController');
+const { getUserProfile, updateUserProfile, getUserProgress, updateSubscriptionDate, checkTelegramChat, requestPasswordChange, confirmPasswordChange, getLastCourse } = require('../controllers/userController');
 const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
@@ -8,5 +8,9 @@ router.get('/profile', authenticateToken, getUserProfile);
 router.put('/profile', authenticateToken, updateUserProfile);
 router.get('/progress', authenticateToken, getUserProgress);
 router.put('/subscription', updateSubscriptionDate);
+router.put('/check-telegram-chat', authenticateToken, checkTelegramChat);
+router.get('/last-course', authenticateToken, getLastCourse);
+router.post('/password/request-change', authenticateToken, requestPasswordChange); // Шаг 1: запрос смены
+router.post('/password/confirm-change', authenticateToken, confirmPasswordChange); // Шаг 2: подтверждение с кодом
 
 module.exports = router;

@@ -67,13 +67,25 @@
   gap: 12px;
 }
 
+.subscription-danger{
+  color: red;
+}
+
 @media (max-width: 768px) {
   .logo-image {
-    height: 30px;
+    height: 25px;
   }
 
   .login-icon {
     font-size: var(--font-size-sm);
+  }
+
+  .user-menu{
+    gap: 0px;
+  }
+
+  .user-menu > button > .profile-icon{
+    display: none;
   }
 
   .user-menu > .badge {
@@ -85,16 +97,19 @@
   }
 
   .header-nav {
-    position: absolute;
-    right: 0;
-    left: auto;
-    transform: none;
-    justify-content: flex-end;
     gap: 10px;
     margin-left: 0;
   }
 
+  .header-nav > .nav-link:first-child{
+    display: none;
+  }
+
   .nav-link {
     font-size: 12px;
+  }
+
+  .subscription-normal,.subscription-danger{
+    display: none;
   }
 }
