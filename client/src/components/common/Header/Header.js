@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, NavLink } from 'react-router-dom';
+import { useNavigate, NavLink, useLocation } from 'react-router-dom';
 import AuthModal from '../../AuthModal/AuthModal';
 import ProfileModal from '../../ProfileModal/ProfileModal';
 import './Header.css';
 
 const Header = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
+  const [remainingDays, setRemainingDays] = useState(null);
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
@@ -34,6 +36,8 @@ const Header = () => {
       const data = await response.json();
       if (data.success) {
         setUserProfile(data.user);
+        const days = getRemainingDays(data.user.unsubscription_until);
+        setRemainingDays(days);
       }
     } catch (error) {
       console.error('Ошибка загрузки профиля:', error);
@@ -72,6 +76,11 @@ const Header = () => {
     setUser(userData);
     loadUserProfile(userData);
     closeAuthModal();
+  };
+
+  const handleOpenBot = () => {
+    // ссылка на Telegram бота
+    window.open('https://t.me/avtokratiya_club_bot', '_blank');
   };
 
   const getRemainingDays = (dateStr) => {
@@ -137,6 +146,27 @@ const Header = () => {
     }
   };
 
+  // Функция для проверки активного состояния ссылки "Обучение"
+  const isTrainingActive = (isActive) => {
+    const path = location.pathname;
+    return isActive || path.includes('/course') || path.includes('/lesson');
+  };
+
+  // Функция для проверки активного состояния ссылки "Сотрудники"
+  const isEmployeesActive = (isActive) => {
+    const path = location.pathname;
+    return isActive || path.includes('/employee');
+  };
+
+  const isSubscriptionClickable = () => {
+    if (!userProfile || !userProfile.unsubscription_until) return false;
+    
+    if (userProfile.unsubscription_until === '31.12.3000') return false;
+    
+    const days = remainingDays !== null ? remainingDays : getRemainingDays(userProfile.unsubscription_until);
+    return days !== null && days <= 3;
+  };
+
   return (
     <>
     <header className="header">
@@ -157,14 +187,15 @@ const Header = () => {
                   className={({ isActive }) => 
                     `nav-link ${isActive ? 'nav-link-active' : ''}`
                   }
+                  end
                 >
                   Главная
                 </NavLink>
 
                 <NavLink 
-                  to="/position-training" 
+                  to="/courses" 
                   className={({ isActive }) => 
-                    `nav-link ${isActive ? 'nav-link-active' : ''}`
+                    `nav-link ${isTrainingActive(isActive) ? 'nav-link-active' : ''}`
                   }
                 >
                   Обучение
@@ -174,7 +205,7 @@ const Header = () => {
                   <NavLink 
                     to="/employees" 
                     className={({ isActive }) => 
-                      `nav-link ${isActive ? 'nav-link-active' : ''}`
+                      `nav-link ${isEmployeesActive(isActive) ? 'nav-link-active' : ''}`
                     }
                   >
                     Сотрудники
@@ -186,7 +217,7 @@ const Header = () => {
             {user ? (
               <div className="user-menu">
                 <div className="subscription-info">
-                  <span className={getSubscriptionClass(userProfile)}>
+                  <span className={getSubscriptionClass(userProfile)} onClick={isSubscriptionClickable() ? handleOpenBot : undefined} style={{cursor: 'pointer'}}>
                     {formatSubscriptionText(userProfile)}
                   </span>
                 </div>

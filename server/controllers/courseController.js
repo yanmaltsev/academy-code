@@ -1,77 +1,7 @@
 const pool = require('../config/database');
 
-// Получение курсов по должностям пользователей
 const getCourses = async (req, res) => {
-  const userId = req.user.id;
-  try {
-    // Сначала проверяем, является ли пользователь LPR
-    const checkLPRQuery = `
-      SELECT EXISTS(
-        SELECT 1 FROM users_positions up
-        JOIN positions p ON up.id_position = p.id
-        WHERE up.id_user = $1 AND p.id = 1
-      ) as is_lpr
-    `;
-
-    const lprCheckResult = await pool.query(checkLPRQuery, [userId]);
-    const isLPR = lprCheckResult.rows[0]?.is_lpr || false;
-
-    let query;
-    let queryParams = [];
-
-    if (isLPR) {
-      // Для LPR показываем все курсы по всем должностям (кроме LPR)
-      query = `
-        SELECT 
-          p.id,
-          p.ru_name,
-          p.description_courses,
-          COUNT(DISTINCT c.id) as courses_count
-        FROM positions p
-        LEFT JOIN courses c ON p.id = c.id_position
-        WHERE p.id != 1
-        GROUP BY p.id, p.ru_name, p.description_courses
-        ORDER BY p.id
-      `;
-    } else {
-      // Для обычных сотрудников показываем только курсы по их должностям
-      query = `
-        SELECT 
-          p.id,
-          p.ru_name,
-          p.description_courses,
-          COUNT(DISTINCT CASE WHEN uc.id_user IS NOT NULL THEN c.id END) as courses_count
-        FROM positions p
-        LEFT JOIN courses c ON p.id = c.id_position
-        LEFT JOIN users_courses uc ON c.id = uc.id_course AND uc.id_user = $1
-        WHERE p.id != 1 AND p.id IN (
-          SELECT id_position FROM users_positions WHERE id_user = $1
-        )
-        GROUP BY p.id, p.ru_name, p.description_courses
-        ORDER BY p.id
-      `;
-      queryParams = [userId];
-    }
-
-    const result = await pool.query(query, queryParams);
-
-    res.json({
-      success: true,
-      courses: result.rows,
-      isLPR: isLPR
-    });
-
-  } catch (error) {
-    console.error('Ошибка получения курсов:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка сервера при получении курсов'
-    });
-  }
-};
-
-const getCoursesByPosition = async (req, res) => {
-  const { positionId } = req.params;
+  const { search, positions } = req.query;
   const userId = req.user.id;
 
   try {
@@ -86,21 +16,9 @@ const getCoursesByPosition = async (req, res) => {
     const lprResult = await pool.query(checkLPRQuery, [userId]);
     const isLPR = lprResult.rows[0]?.is_lpr || false;
 
-    // Сначала получаем название должности
-    const positionQuery = 'SELECT ru_name FROM positions WHERE id = $1';
-    const positionResult = await pool.query(positionQuery, [positionId]);
-
-    if (positionResult.rows.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: 'Должность не найдена'
-      });
-    }
-
-    const positionName = positionResult.rows[0].ru_name;
-
     let coursesQuery;
     let queryParams = [];
+    let paramCounter = 1;
 
     if (isLPR) {
       coursesQuery = `
@@ -117,14 +35,48 @@ const getCoursesByPosition = async (req, res) => {
               'scores', l.scores
             )
           ) as lessons,
+          ARRAY_AGG(DISTINCT tb.name) FILTER (WHERE tb.name IS NOT NULL) as types_business,
+          ARRAY_AGG(DISTINCT p.id) FILTER (WHERE p.id IS NOT NULL) as course_positions,
+          ARRAY_AGG(DISTINCT p.ru_name) FILTER (WHERE p.ru_name IS NOT NULL) as positions_names,
           true as has_access
         FROM courses c
         LEFT JOIN lessons l ON c.id = l.id_course
-        WHERE c.id_position = $1
-        GROUP BY c.id, c.name
+        LEFT JOIN courses_business cb ON c.id = cb.id_course
+        LEFT JOIN types_business tb ON cb.id_business = tb.id
+        LEFT JOIN courses_positions cp ON c.id = cp.id_course
+        LEFT JOIN positions p ON cp.id_position = p.id
+        WHERE 1=1
+      `;
+      
+      // Добавляем фильтр по массиву должностей (если передан positions)
+      if (positions && positions.length > 0) {
+        const positionIds = Array.isArray(positions) ? positions : [positions];
+        
+        // Используем ANY для проверки вхождения в массив
+        coursesQuery += ` AND cp.id_position = ANY($${paramCounter++})`;
+        queryParams.push(positionIds);
+      }
+      
+      // Добавляем условие поиска, если есть search параметр
+      if (search && search.trim()) {
+        const searchTerm = `%${search.toLowerCase()}%`;
+        coursesQuery += ` AND (
+          LOWER(c.name) LIKE $${paramCounter} OR 
+          LOWER(c.description) LIKE $${paramCounter} OR
+          EXISTS (
+            SELECT 1 FROM lessons l2 
+            WHERE l2.id_course = c.id 
+            AND LOWER(l2.name) LIKE $${paramCounter}
+          )
+        )`;
+        queryParams.push(searchTerm);
+        paramCounter++;
+      }
+      
+      coursesQuery += `
+        GROUP BY c.id, c.name, c.description
         ORDER BY c.id
       `;
-      queryParams = [positionId];
     } else {
       // Для обычного пользователя показываем только назначенные курсы
       coursesQuery = `
@@ -141,22 +93,54 @@ const getCoursesByPosition = async (req, res) => {
               'scores', l.scores
             )
           ) as lessons,
+          ARRAY_AGG(DISTINCT tb.name) FILTER (WHERE tb.name IS NOT NULL) as types_business,
+          ARRAY_AGG(DISTINCT p.id) FILTER (WHERE p.id IS NOT NULL) as course_positions,
+          ARRAY_AGG(DISTINCT p.ru_name) FILTER (WHERE p.ru_name IS NOT NULL) as positions_names,
           true as has_access
         FROM courses c
         LEFT JOIN lessons l ON c.id = l.id_course
+        LEFT JOIN courses_business cb ON c.id = cb.id_course
+        LEFT JOIN types_business tb ON cb.id_business = tb.id
+        LEFT JOIN courses_positions cp ON c.id = cp.id_course
+        LEFT JOIN positions p ON cp.id_position = p.id
         INNER JOIN users_courses uc ON c.id = uc.id_course
-        WHERE c.id_position = $1 AND uc.id_user = $2
-        GROUP BY c.id, c.name
+        WHERE uc.id_user = $${paramCounter++}
+      `;
+      queryParams.push(userId);
+      
+      // Добавляем фильтр по массиву должностей
+      if (positions && positions.length > 0) {
+        const positionIds = Array.isArray(positions) ? positions : [positions];
+        coursesQuery += ` AND cp.id_position = ANY($${paramCounter++})`;
+        queryParams.push(positionIds);
+      }
+      
+      // Добавляем условие поиска
+      if (search && search.trim()) {
+        const searchTerm = `%${search.toLowerCase()}%`;
+        coursesQuery += ` AND (
+          LOWER(c.name) LIKE $${paramCounter} OR 
+          LOWER(c.description) LIKE $${paramCounter} OR
+          EXISTS (
+            SELECT 1 FROM lessons l2 
+            WHERE l2.id_course = c.id 
+            AND LOWER(l2.name) LIKE $${paramCounter}
+          )
+        )`;
+        queryParams.push(searchTerm);
+        paramCounter++;
+      }
+      
+      coursesQuery += `
+        GROUP BY c.id, c.name, c.description
         ORDER BY c.id
       `;
-      queryParams = [positionId, userId];
     }
 
     const coursesResult = await pool.query(coursesQuery, queryParams);
 
     res.json({
       success: true,
-      positionName: positionName,
       courses: coursesResult.rows
     });
 
@@ -173,7 +157,7 @@ const getCourseWithLessons = async (req, res) => {
   const { courseId } = req.params;
   try {
     // Получаем данные курса
-    const courseQuery = `SELECT id, name, id_position, description
+    const courseQuery = `SELECT id, name, description
                           FROM courses
                           WHERE id = $1`;
     const courseResult = await pool.query(courseQuery, [courseId]);
@@ -585,14 +569,40 @@ const getFile = async (req, res) => {
     }
 };
 
+// Получаем типы бизнеса
+const getTypesBusiness = async (req, res) => {
+  try {
+    // Получаем все типы бизнеса
+    const query = `
+      SELECT id, name 
+      FROM types_business 
+      ORDER BY id
+    `;
+
+    const result = await pool.query(query);
+
+    res.json({
+      success: true,
+      business: result.rows
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения типов бизнеса:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении типов бизнеса'
+    });
+  }
+};
+
 module.exports = {
   getCourses,
-  getCoursesByPosition,
   getCourseWithLessons,
   assignCourseToUsers,
   getCourseProgressStats,
   getCourseWithProgress,
   getCourseActivity,
   getAdditionalMaterials,
-  getFile
+  getFile,
+  getTypesBusiness
 };

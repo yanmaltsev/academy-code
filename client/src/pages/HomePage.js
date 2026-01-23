@@ -10,6 +10,7 @@ const HomePage = () => {
   const [rating, setRating] = useState([]);
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -34,9 +35,10 @@ const HomePage = () => {
         }
       }
       setUser(parsedUser);
-      loadBirthdays();
-      loadCourse();
-      loadRating();
+      loadAllData();
+    }
+    else{
+      setLoading(false);
     }
   }, []);
 
@@ -94,13 +96,27 @@ const HomePage = () => {
       });
       const data = await response.json();
       if (data.success) {
-        console.log(data.rating);
         setRating(data.rating);
       } else {
         console.error('Ошибка загрузки рейтинга:', data.message);
       }
     } catch (error) {
       console.error('Ошибка загрузки рейтинга:', error);
+    }
+  };
+
+  const loadAllData = async () => {
+    setLoading(true);
+    try {
+      await Promise.all([
+        loadBirthdays(),
+        loadCourse(),
+        loadRating()
+      ]);
+    } catch (error) {
+      console.error('Ошибка загрузки данных:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -204,13 +220,6 @@ const HomePage = () => {
     }
   };
 
-  // Возврат к текущему месяцу
-  const handleCurrentMonth = () => {
-    const now = new Date();
-    setCurrentMonth(now.getMonth());
-    setCurrentYear(now.getFullYear());
-  };
-
   const getUpcomingBirthdays = () => {
     const today = new Date();
     const currentMonthNum = today.getMonth() + 1;
@@ -293,6 +302,22 @@ const HomePage = () => {
     }
     return result || null;
   };
+
+  const handleEmployee = () => {
+    navigate(`/employees`);
+  };
+
+  const LoadingSpinner = () => (
+    <div className="loading-overlay">
+      <div className="loading-spinner">
+        <div className="loading-text">Загрузка...</div>
+      </div>
+    </div>
+  );
+
+  if (loading) {
+    return <LoadingSpinner />;
+  }
 
   if (!user) {
     return (
@@ -425,28 +450,39 @@ const HomePage = () => {
               </div>
             )}
 
-            {rating && rating.length > 0 && (
+            
             <div className="info-card rating-card">
               <h3 className="h3">Рейтинг сотрудников</h3>
-              <div className="rating-list">
-                {rating.map((person, index) => (
-                  <div key={person.id} className={`rating-item`}>
-                    <div className="rating-position">
-                      <span className="position-number">{index + 1}</span>
-                    </div>
-                    <div className="rating-user-info">
-                      <div className="rating-name">
-                        {person.nickname}
+              {rating && rating.length > 0 ? (
+                <div className="rating-list">
+                  {rating.map((person, index) => (
+                    <div key={person.id} className={`rating-item`}>
+                      <div className="rating-position">
+                        <span className="position-number">{index + 1}</span>
                       </div>
-                      <div className="rating-score">
-                        {person.total_score} баллов
+                      <div className="rating-user-info">
+                        <div className="rating-name">
+                          {person.nickname || `${person.name} ${person.surname}`}
+                        </div>
+                        <div className="rating-score">
+                          {person.total_score} баллов
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ) :
+              (<div>
+                <button className="button button-primary" onClick={handleEmployee}>
+                  <svg className="add-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <circle cx="8.5" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M20 8v6M23 11h-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                  <span className="add-text">Добавить</span>
+                </button>
+              </div>)}
             </div>
-          )}
           </div>
 
           {/* Правая колонка - календарь */}

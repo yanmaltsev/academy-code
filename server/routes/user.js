@@ -1,5 +1,5 @@
 const express = require('express');
-const { getUserProfile, updateUserProfile, getUserProgress, updateSubscriptionDate, checkTelegramChat, requestPasswordChange, confirmPasswordChange, getLastCourse } = require('../controllers/userController');
+const { getUserProfile, updateUserProfile, getUserProgress, updateSubscriptionDate, checkTelegramChat, requestPasswordChange, confirmPasswordChange, getLastCourse, getPositions } = require('../controllers/userController');
 const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
@@ -8,6 +8,7 @@ router.get('/profile', authenticateToken, getUserProfile);
 router.put('/profile', authenticateToken, updateUserProfile);
 router.get('/progress', authenticateToken, getUserProgress);
 router.put('/subscription', updateSubscriptionDate);
+router.get('/positions', authenticateToken, getPositions);
 router.put('/check-telegram-chat', authenticateToken, checkTelegramChat);
 router.get('/last-course', authenticateToken, getLastCourse);
 router.post('/password/request-change', authenticateToken, requestPasswordChange); // Шаг 1: запрос смены

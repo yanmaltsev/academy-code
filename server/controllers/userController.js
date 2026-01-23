@@ -111,26 +111,33 @@ const updateUserProfile = async (req, res) => {
       await pool.query(companyQuery, [company_name, id_company]);
     }
 
-    const tgQuery = 'SELECT tg FROM users WHERE tg = $2 AND id != $1';
-    const tgResult = await pool.query(tgQuery, [userId, tg.replace(/^@+/, '')]);
+    const tgValue = tg && tg.trim() !== '' ? tg : null;
+    const nicknameValue = nickname && nickname.trim() !== '' ? nickname : null;
 
-    if (tgResult.rows.length > 0) {
-      await pool.query('ROLLBACK');
-      return res.status(404).json({
-        success: false,
-        message: 'Данный Telegram уже используется'
-      });
+    if (tgValue){
+      const tgQuery = 'SELECT tg FROM users WHERE tg = $2 AND id != $1';
+      const tgResult = await pool.query(tgQuery, [userId, tgValue.replace(/^@+/, '')]);
+
+      if (tgResult.rows.length > 0) {
+        await pool.query('ROLLBACK');
+        return res.status(404).json({
+          success: false,
+          message: 'Данный Telegram уже используется'
+        });
+      }
     }
 
-    const nicknameQuery = 'SELECT nickname FROM users WHERE nickname = $2 AND id != $1';
-    const nicknameResult = await pool.query(nicknameQuery, [userId, nickname]);
+    if (nicknameValue){
+      const nicknameQuery = 'SELECT nickname FROM users WHERE nickname = $2 AND id != $1';
+      const nicknameResult = await pool.query(nicknameQuery, [userId, nicknameValue]);
 
-    if (nicknameResult.rows.length > 0) {
-      await pool.query('ROLLBACK');
-      return res.status(404).json({
-        success: false,
-        message: 'Данный никнейм уже используется'
-      });
+      if (nicknameResult.rows.length > 0) {
+        await pool.query('ROLLBACK');
+        return res.status(404).json({
+          success: false,
+          message: 'Данный никнейм уже используется'
+        });
+      }
     }
 
     // Обновляем данные пользователя
@@ -141,7 +148,8 @@ const updateUserProfile = async (req, res) => {
       RETURNING id, name, surname, tg, nickname, birthday, id_company
     `;
 
-    const userUpdateResult = await pool.query(userUpdateQuery, [name, surname, tg.replace(/^@+/, ''), nickname, birthday, userId]);
+    const birthdayValue = birthday && birthday.trim() !== '' ? birthday : null;
+    const userUpdateResult = await pool.query(userUpdateQuery, [name, surname, tgValue ? tgValue.replace(/^@+/, '') : tgValue, nicknameValue, birthdayValue, userId]);
 
     // Завершаем транзакцию
     await pool.query('COMMIT');
@@ -576,6 +584,35 @@ const getLastCourse = async (req, res) => {
   }
 }
 
+// Получаем должности
+const getPositions = async (req, res) => {
+  const userId = req.user.id;
+  try {
+    // Получаем все должности пользователя кроме LPR
+    const query = `
+      SELECT p.id, p.ru_name 
+      FROM positions p
+      JOIN users_positions up ON up.id_position = p.id
+      WHERE p.name != 'lpr' AND up.id_user = $1
+      ORDER BY id
+    `;
+
+    const result = await pool.query(query, [userId]);
+
+    res.json({
+      success: true,
+      positions: result.rows
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения должностей:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении должностей'
+    });
+  }
+};
+
 module.exports = {
   getUserProfile,
   updateUserProfile,
@@ -584,5 +621,6 @@ module.exports = {
   checkTelegramChat,
   requestPasswordChange,
   confirmPasswordChange,
-  getLastCourse
+  getLastCourse,
+  getPositions
 };

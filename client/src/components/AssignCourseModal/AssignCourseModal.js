@@ -4,8 +4,7 @@ import './AssignCourseModal.css';
 const AssignCourseModal = ({ 
   isOpen, 
   onClose, 
-  courses,
-  positionId 
+  courses
 }) => {
   const [employees, setEmployees] = useState([]);
   const [selectedEmployees, setSelectedEmployees] = useState([]);
@@ -21,15 +20,15 @@ const AssignCourseModal = ({
     if (isOpen && courses && courses.length > 0) {
       loadEmployees();
     }
-  }, [isOpen, positionId, JSON.stringify(courseIds)]);
+  }, [isOpen, JSON.stringify(courseIds)]);
 
   const loadEmployees = async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
       
-      const courseIdParam = isMultipleCourses ? '' : `&course_id=${courseIds[0]}`;
-      const url = `/api/employees?position_id=${positionId}${courseIdParam}`;
+      const courseIdParam = isMultipleCourses ? '' : `course_id=${courseIds[0]}`;
+      const url = `/api/employees?${courseIdParam}`;
 
       const response = await fetch(url, {
         method: 'GET',

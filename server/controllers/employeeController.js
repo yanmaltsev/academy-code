@@ -4,7 +4,11 @@ const bcrypt = require('bcryptjs');
 const getEmployees = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { position_id, course_id } = req.query;
+    const { course_id } = req.query;
+
+    const positionsQuery = 'SELECT id_position FROM courses_positions WHERE id_course = $1';
+    const positionsResult = await pool.query(positionsQuery, [course_id]);
+    const positions = positionsResult.rows.map(item => item.id_position);
 
     // Сначала получаем компанию пользователя
     const companyQuery = 'SELECT id_company FROM users WHERE id = $1';
@@ -19,7 +23,6 @@ const getEmployees = async (req, res) => {
 
     const companyId = companyResult.rows[0].id_company;
 
-    // Всегда загружаем информацию о назначении, если передан course_id
     let employeesQuery = `
       SELECT 
         u.id,
@@ -39,7 +42,6 @@ const getEmployees = async (req, res) => {
       LEFT JOIN positions p ON up.id_position = p.id
       LEFT JOIN users_courses uc ON u.id = uc.id_user AND uc.id_course = $3
       WHERE u.id_company = $1 AND u.id != $2 AND p.id != 1
-      GROUP BY u.id, u.login, u.name, u.surname, uc.id
     `;
 
     const queryParams = [companyId, userId];
@@ -52,15 +54,19 @@ const getEmployees = async (req, res) => {
       queryParams.push(null);
     }
 
-    // Добавляем фильтр по должности если указан
-    if (position_id) {
-      employeesQuery += ` HAVING EXISTS(
+    // Добавляем фильтр по массиву должностей если указаны
+    if (positions && positions.length > 0) {
+      const positionIds = Array.isArray(positions) ? positions : [positions];
+      
+      // Используем ANY для проверки вхождения в массив
+      employeesQuery += ` AND EXISTS(
         SELECT 1 FROM users_positions up2 
-        WHERE up2.id_user = u.id AND up2.id_position = $4
+        WHERE up2.id_user = u.id AND up2.id_position = ANY($${queryParams.length + 1})
       )`;
-      queryParams.push(position_id);
+      queryParams.push(positionIds);
     }
 
+    employeesQuery += ' GROUP BY u.id, u.login, u.name, u.surname, uc.id';
     employeesQuery += ' ORDER BY u.name, u.surname';
 
     const employeesResult = await pool.query(employeesQuery, queryParams);
@@ -640,22 +646,21 @@ const getEmployeeUnassignedCourses = async (req, res) => {
   try {
     const query = `
       SELECT 
-          c.id,
-          c.name,
-          p.ru_name
+        c.id,
+        c.name,
+        p.ru_name
       FROM courses c
-      JOIN positions p ON p.id = c.id_position
-      WHERE c.id_position IN (
-          SELECT up.id_position 
-          FROM users_positions up 
-          WHERE up.id_user = $1
-      )
+      JOIN courses_positions cp ON c.id = cp.id_course
+      JOIN positions p ON cp.id_position = p.id
+      JOIN users_positions up ON cp.id_position = up.id_position
+      WHERE up.id_user = $1
       AND NOT EXISTS (
-          SELECT 1 
-          FROM users_courses uc 
-          WHERE uc.id_course = c.id 
-          AND uc.id_user = $1
+        SELECT 1 
+        FROM users_courses uc 
+        WHERE uc.id_course = c.id 
+        AND uc.id_user = $1
       )
+      GROUP BY c.id, c.name, p.ru_name
       ORDER BY c.name
     `;
 
@@ -893,11 +898,22 @@ const getEmployeeRating = async (req, res) => {
       u.name, 
       u.surname, 
       u.nickname,
-      SUM(COALESCE(ul.score, 0)) as total_score
+      COALESCE(ul_scores.total_score, 0) as total_score
     FROM users u
-    LEFT JOIN users_lessons ul ON ul.id_user = u.id
-    WHERE u.id_company = $1 AND u.nickname is not null
-    GROUP BY u.id, u.name, u.surname
+    LEFT JOIN (
+      SELECT 
+        id_user,
+        SUM(COALESCE(score, 0)) as total_score
+      FROM users_lessons
+      GROUP BY id_user
+    ) ul_scores ON ul_scores.id_user = u.id
+    WHERE u.id_company = $1 
+      AND EXISTS (
+        SELECT 1 
+        FROM users_positions up 
+        WHERE up.id_user = u.id 
+          AND up.id_position != 1
+      )
     ORDER BY total_score DESC
     LIMIT 5;
   `;

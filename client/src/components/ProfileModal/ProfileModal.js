@@ -76,8 +76,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   };
 
   const handleInputChange = (e) => {
-    if (!isLPR) return;
-
     const { name, value } = e.target;
     setProfileData(prev => ({
       ...prev,
@@ -94,8 +92,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   };
 
   const handleSave = async () => {
-    if (!isLPR) return;
-
     setSaving(true);
     setMessage('');
 
@@ -431,6 +427,19 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                       </div>
 
                       <div className="profile-field">
+                        <label className="input-label">Дата рождения</label>
+                        <input
+                          type="date"
+                          name="birthday"
+                          value={profileData.birthday.split('T')[0]}
+                          className="form-input"
+                          onChange={handleInputChange}
+                          placeholder="Выберите дату рождения"
+                          max={new Date().toISOString().split('T')[0]}
+                        />
+                      </div>
+
+                      <div className="profile-field">
                         <label className="input-label">
                           {isLPR ?
                             'Роль' : 'Должность'
@@ -464,20 +473,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                             )}
                           </div>
                         )}
-                      </div>
-
-                      <div className="profile-field">
-                        <label className="input-label">Дата рождения</label>
-                        <input
-                          type="date"
-                          name="birthday"
-                          value={profileData.birthday.split('T')[0]}
-                          className="form-input"
-                          onChange={handleInputChange}
-                          placeholder="Выберите дату рождения"
-                          readOnly={!isLPR}
-                          max={new Date().toISOString().split('T')[0]}
-                        />
                       </div>
                       
                       {isLPR &&
@@ -516,15 +511,13 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                         Выйти
                       </button>
                       
-                      {isLPR && (
-                        <button 
-                          className="button button-primary"
-                          onClick={handleSave}
-                          disabled={saving}
-                        >
-                          {saving ? 'Сохранение...' : 'Сохранить'}
-                        </button>
-                      )}
+                      <button 
+                        className="button button-primary"
+                        onClick={handleSave}
+                        disabled={saving}
+                      >
+                        {saving ? 'Сохранение...' : 'Сохранить'}
+                      </button>
                     </div>
                   </div>
                 </>

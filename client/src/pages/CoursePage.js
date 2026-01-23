@@ -10,7 +10,6 @@ const CoursePage = () => {
     const [lessonsByModule, setLessonsByModule] = useState({});
     const [materials, setMaterials] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [typeId, setTypeId] = useState(null);
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -53,7 +52,6 @@ const CoursePage = () => {
             
             if (courseData.success) {
                 setCourse(courseData.course);
-                setTypeId(courseData.course.id_position);
                 setModules(courseData.modules || []);
                 
                 document.title = `${courseData.course.name} | Академия Автократии`;
@@ -106,7 +104,7 @@ const CoursePage = () => {
 
     // Возвращаемся к курсам
     const handleBack = () => {
-        navigate(`/courses/${typeId}`);
+        navigate(`/courses`);
     };
 
     // Страница с отчетами
@@ -120,9 +118,9 @@ const CoursePage = () => {
     // Открываем урок
     const handleLessonAction = (lesson) => {
         if (lesson.type === 3) {
-            navigate(`/test/${lesson.id}`);
+            navigate(`/course/${courseId}/test/${lesson.id}`);
         } else {
-            navigate(`/lesson/${lesson.id}`);
+            navigate(`/course/${courseId}/lesson/${lesson.id}`);
         }
     };
 
