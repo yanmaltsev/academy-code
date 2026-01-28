@@ -71,8 +71,10 @@ const getFile = async (req, res) => {
             fl.id,
             fl.name,
             fl.link,
-            fl.id_lesson
+            fl.id_lesson,
+            l.id_course
         FROM files_lessons fl
+        JOIN lessons l ON l.id = fl.id_lesson
         WHERE fl.id = $1
         `;
 

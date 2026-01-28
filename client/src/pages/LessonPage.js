@@ -148,15 +148,25 @@ const LessonPage = () => {
                                     {relatedFiles.map((file) => (
                                         <div key={file.id} className="lesson-file-item">
                                             <div className="lesson-file-header">
-                                                {file.type == 2 ? 
-                                                (<p className="lesson-file-name">Файл «{file.file_name}»</p>) : (<p className="lesson-file-name">Презентация урока «{file.file_name}»</p>)
+                                                {file.type === 1 &&
+                                                (<p className="lesson-file-name">Презентация урока «{file.file_name}»</p>)
+                                                }
+                                                {file.type === 2 &&
+                                                (<p className="lesson-file-name">Файл «{file.file_name}»</p>)
+                                                } 
+                                                {file.type === 3 &&
+                                                (<p className="lesson-file-name">{file.file_name}</p>)
                                                 }
                                             </div>
                                             <button 
                                                 className="button button-primary"
-                                                onClick={() => handleFileClick(file.id)}
+                                                onClick={() => file.type === 3 ? window.open(file.file_link, '_blank') : handleFileClick(file.id)}
                                             >
-                                                Открыть файл
+                                                {file.type === 3 ?
+                                                "Перейти"
+                                                :
+                                                "Открыть файл"
+                                                }
                                             </button>
                                         </div>
                                     ))}

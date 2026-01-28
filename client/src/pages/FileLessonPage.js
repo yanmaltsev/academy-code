@@ -60,7 +60,7 @@ const FileLessonPage = () => {
     }, [fileId]);
 
     const handleBack = () => {
-        navigate(`/lesson/${file.id_lesson}`);
+        navigate(`/course/${file.id_course}/lesson/${file.id_lesson}`);
     };
 
     const renderLessonContent = () => {

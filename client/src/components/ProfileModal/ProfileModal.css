@@ -45,6 +45,20 @@
   margin-left: 0;
 }
 
+.question-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--text-gray);
+  color: var(--text-gray);
+  border-radius: 50%;
+  font-size: 10px;
+  margin-left: 4px;
+  transform: scale(1.1);
+}
+
 @media (max-width: 768px) {
   .profile-fields-grid {
     grid-template-columns: 1fr;

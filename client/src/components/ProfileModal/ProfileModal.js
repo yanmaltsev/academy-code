@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './ProfileModal.css';
+import CustomTooltip from '../UI/CustomTooltip/CustomTooltip';
 
 const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   const navigate = useNavigate();
@@ -332,12 +333,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                   >
                     Открыть Telegram
                   </button>
-                  <button 
-                    className="button button-white"
-                    onClick={handleStartPasswordChange}
-                  >
-                    Сменить пароль
-                  </button>
                 </div>
               </div>
             </div>
@@ -403,7 +398,15 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                       }
 
                       <div className="profile-field">
-                        <label className="input-label">Никнейм</label>
+                        <label className="input-label">
+                          Никнейм
+                          <CustomTooltip 
+                            text="Будет отображаться в рейтинге вместо Фамилии и Имени"
+                            position="top"
+                            width="280px"
+                            delay={200}
+                          > <span className="question-icon">?</span></CustomTooltip>
+                        </label>
                         <input
                           type="text"
                           name="nickname"

@@ -45,7 +45,7 @@ class TelegramVerificationBot {
                     console.log(`✅ Chat_id сохранен для @${username}: ${chatId}, пользователь: ${user.login}`);
                     
                     await this.bot.sendMessage(chatId, 
-                        `✅ Регистрация успешна!\n\n` +
+                        `☑️ Регистрация успешна!\n\n` +
                         `Теперь вы сможете получать коды подтверждения.`
                     );
                 } else {
@@ -74,17 +74,16 @@ class TelegramVerificationBot {
             }
 
             const message = `🔐 Код подтверждения смены пароля\n\n` +
-                          `Вы запросили смену пароля для аккаунта:\n` +
-                          `Логин: ${userLogin}\n` +
+                          `Вы запросили смену пароля для аккаунта ${userLogin}\n\n` +
                           `Код подтверждения: ${code}\n\n` +
                           `Инструкция:\n` +
                           `1. Введите этот код на сайте\n` +
                           `2. Нажмите "Подтвердить"\n` +
                           `3. Ваш пароль будет изменен\n` +
-                          `⏰ Срок действия: 10 минут\n\n` +
+                          `Срок действия: 10 минут ⏳\n\n` +
                           `⚠️ ВНИМАНИЕ:\n` +
                           `• Никому не сообщайте этот код\n` +
-                          `• Если вы не запрашивали смену пароля, обратитесь в техподдержку`;
+                          `• Если вы не запрашивали смену пароля, обратитесь в техподдержку @help_academy`;
 
             await this.bot.sendMessage(chatId, message, { parse_mode: 'Markdown' });
             
@@ -105,10 +104,10 @@ class TelegramVerificationBot {
 
             const now = new Date().toLocaleString('ru-RU');
             
-            const message = `✅ Пароль успешно изменен\n\n` +
+            const message = `☑️ Пароль успешно изменен\n\n` +
                           `Аккаунт: ${userLogin}\n` +
                           `Время: ${now}\n\n` +
-                          `Если у вас возникли проблемы с доступом, свяжитесь с техподдержкой.`;
+                          `Если у вас возникли проблемы с доступом, свяжитесь с техподдержкой @help_academy`;
 
             await this.bot.sendMessage(tgChatId, message, { parse_mode: 'Markdown' });
             

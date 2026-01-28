@@ -613,6 +613,121 @@ const getPositions = async (req, res) => {
   }
 };
 
+const getFavoriteCourses = async (req, res) => {
+  const userId = req.user.id;
+
+  try {
+    const query = `
+      SELECT ufc.id_course 
+      FROM users_favorite_courses ufc
+      WHERE ufc.id_user = $1
+    `;
+
+    const result = await pool.query(query, [userId]);
+
+    const favoriteCourses = result.rows.map(row => row.id_course);
+
+    res.json({
+      success: true,
+      favoriteCourses: favoriteCourses
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения избранных курсов:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении избранных курсов'
+    });
+  }
+};
+
+const addFavoriteCourse = async (req, res) => {
+  const userId = req.user.id;
+  const { courseId } = req.params;
+
+  try {
+    const courseCheck = await pool.query(
+      'SELECT id FROM courses WHERE id = $1',
+      [courseId]
+    );
+
+    if (courseCheck.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Курс не найден'
+      });
+    }
+
+    const checkQuery = `
+      SELECT id FROM users_favorite_courses 
+      WHERE id_user = $1 AND id_course = $2
+    `;
+
+    const checkResult = await pool.query(checkQuery, [userId, courseId]);
+
+    if (checkResult.rows.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Курс уже в избранном'
+      });
+    }
+
+    const insertQuery = `
+      INSERT INTO users_favorite_courses (id_user, id_course)
+      VALUES ($1, $2)
+      RETURNING id
+    `;
+
+    await pool.query(insertQuery, [userId, courseId]);
+
+    res.json({
+      success: true,
+      message: 'Курс добавлен в избранное'
+    });
+
+  } catch (error) {
+    console.error('Ошибка добавления курса в избранное:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при добавлении курса в избранное'
+    });
+  }
+};
+
+const removeFavoriteCourse = async (req, res) => {
+  const userId = req.user.id;
+  const { courseId } = req.params;
+
+  try {
+    const deleteQuery = `
+      DELETE FROM users_favorite_courses 
+      WHERE id_user = $1 AND id_course = $2
+      RETURNING id
+    `;
+
+    const result = await pool.query(deleteQuery, [userId, courseId]);
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Курс не найден в избранном'
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Курс удален из избранного'
+    });
+
+  } catch (error) {
+    console.error('Ошибка удаления курса из избранного:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при удалении курса из избранного'
+    });
+  }
+};
+
 module.exports = {
   getUserProfile,
   updateUserProfile,
@@ -622,5 +737,8 @@ module.exports = {
   requestPasswordChange,
   confirmPasswordChange,
   getLastCourse,
-  getPositions
+  getPositions,
+  getFavoriteCourses,
+  addFavoriteCourse,
+  removeFavoriteCourse
 };

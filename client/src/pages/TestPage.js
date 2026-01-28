@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import Layout from '../components/common/Layout/Layout';
+import CustomTooltip from '../components/UI/CustomTooltip/CustomTooltip';
 import './TestPage.css';
 
 const TestPage = () => {
@@ -133,6 +133,10 @@ const TestPage = () => {
             if (data.success) {
                 setResults(data.results);
                 setShowTest(false); // После отправки скрываем тест и показываем результаты
+
+                if (data.previousAttempt) {
+                    setPreviousAttempt(data.previousAttempt);
+                }
             } else {
                 console.error('Ошибка отправки теста:', data.message);
                 alert('Произошла ошибка при отправке теста');
@@ -148,7 +152,7 @@ const TestPage = () => {
     const handleRetry = () => {
         setResults(null);
         setPreviousAttempt(null);
-        setShowTest(true); // Показываем тест для повторной попытки
+        setShowTest(true);
         
         // Сбрасываем ответы пользователя
         const initialAnswers = {};
@@ -161,6 +165,16 @@ const TestPage = () => {
     // Группируем ответы по вопросам
     const getAnswersForQuestion = (questionId) => {
         return answers.filter(answer => answer.id_question === questionId);
+    };
+
+    const getRetryButtonTitle = () => {
+        if (!previousAttempt) return "";
+
+        if (previousAttempt.attempt === 3) {
+            return "Вы использовали все 3 попытки. Следующие 3 попытки откроются в 08:00 по МСК";
+        }
+        
+        return '';
     };
 
     const ProgressBar = ({ progress, height = 10 }) => {
@@ -212,7 +226,7 @@ const TestPage = () => {
                         <div className='progress'>
                             <div className="progress-header">
                                 <p className="h3">Результат теста: {results.percentage >= 70 ? ("Тест пройден успешно!") : ("Тест не пройден")}</p>
-                                <p className="progress-label">Прогресс: {results.percentage}%</p>
+                                <p className="progress-label">Прогресс: {results.percentage}% · Попытки сегодня: {previousAttempt.attempt}/3</p>
                             </div>
                             <ProgressBar progress={results.percentage} />
                             <div className="progress-stats">
@@ -225,9 +239,22 @@ const TestPage = () => {
                                 <button className="button button-white" onClick={handleBackToCourse}>
                                     К урокам
                                 </button>
-                                <button className="button button-primary" onClick={handleRetry}>
-                                    Повторить
-                                </button>
+                                <CustomTooltip 
+                                    text={getRetryButtonTitle()}
+                                    position="top"
+                                    width="280px"
+                                    delay={200}
+                                    disabled={previousAttempt.attempt === 3}
+                                >
+                                    <button
+                                        className="button button-primary"
+                                        // title={getRetryButtonTitle()}
+                                        onClick={handleRetry}
+                                        disabled={previousAttempt.attempt === 3}
+                                        style={{ position: 'relative' }}>
+                                        Повторить
+                                    </button>
+                                </CustomTooltip>
                             </div>
                         </div>
                     </div>

@@ -44,9 +44,20 @@ const getTest = async (req, res) => {
 
         // Проверяем, есть ли предыдущая попытка
         const previousAttemptQuery = `
-            SELECT score 
+            SELECT 
+                score, 
+                datetime,
+                CASE 
+                    -- Если предыдущая попытка была сегодня (после 08:00 текущего дня по МСК и до 08:00 следующего дня)
+                    WHEN datetime >= (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow' AT TIME ZONE 'UTC')::date + interval '8 hours'
+                        AND datetime < (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow' AT TIME ZONE 'UTC')::date + interval '1 day' + interval '8 hours'
+                    THEN attempt  -- Оставляем текущее значение attempt
+                    ELSE 0        -- Если попытка была до 08:00 сегодня, сбрасываем в 0
+                END as attempt
             FROM users_lessons 
             WHERE id_user = $1 AND id_lesson = $2
+            ORDER BY datetime DESC
+            LIMIT 1;
         `;
         const previousAttemptResult = await pool.query(previousAttemptQuery, [userId, lessonId]);
 
@@ -117,21 +128,35 @@ const submitTest = async (req, res) => {
     `;
     const existingResult = await pool.query(checkExistingQuery, [userId, lessonId]);
 
+    let previousAttempt = 0;
     if (existingResult.rows.length > 0) {
       // Обновляем существующую запись
       const updateQuery = `
         UPDATE users_lessons 
-        SET score = $1, datetime = CURRENT_TIMESTAMP
+        SET 
+          score = $1,
+          datetime = CURRENT_TIMESTAMP,
+          attempt = CASE 
+            -- Если предыдущая попытка была сегодня (после 08:00 текущего дня по МСК)
+            WHEN datetime >= (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow' AT TIME ZONE 'UTC')::date + interval '8 hours'
+                AND datetime < (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow' AT TIME ZONE 'UTC')::date + interval '1 day' + interval '8 hours'
+                AND attempt < 3 
+            THEN attempt + 1
+            -- Иначе (первая попытка сегодня или предыдущая была вчера/раньше)
+            ELSE 1
+          END
         WHERE id_user = $2 AND id_lesson = $3
+        RETURNING attempt, score, datetime;
       `;
-      await pool.query(updateQuery, [correctAnswersCount, userId, lessonId]);
+      previousAttempt = await pool.query(updateQuery, [correctAnswersCount, userId, lessonId]);
     } else {
       // Создаем новую запись
       const insertQuery = `
-        INSERT INTO users_lessons (id_user, id_lesson, score)
-        VALUES ($1, $2, $3)
+        INSERT INTO users_lessons (id_user, id_lesson, score, attempt)
+        VALUES ($1, $2, $3, 1)
+        RETURNING attempt, score, datetime;
       `;
-      await pool.query(insertQuery, [userId, lessonId, correctAnswersCount]);
+      previousAttempt = await pool.query(insertQuery, [userId, lessonId, correctAnswersCount]);
     }
 
     res.json({
@@ -140,7 +165,8 @@ const submitTest = async (req, res) => {
         correctAnswers: correctAnswersCount,
         totalQuestions: totalQuestions,
         percentage: percentage,
-      }
+      },
+      previousAttempt: previousAttempt.rows[0]
     });
 
   } catch (error) {

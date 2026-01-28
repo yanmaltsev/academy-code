@@ -115,6 +115,39 @@
   color: var(--text-dark);
 }
 
+.course-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.favorite-heart {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  border-radius: 50%;
+}
+
+.favorite-heart:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  transform: scale(1.1);
+}
+
+.favorite-heart:active {
+  transform: scale(0.95);
+}
+
+.favorite-heart svg {
+  transition: all 0.2s ease;
+}
+
 @media (max-width: 768px) {
   .courses-grid{
     grid-template-columns: repeat(1, 1fr);

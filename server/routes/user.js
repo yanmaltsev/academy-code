@@ -1,5 +1,16 @@
 const express = require('express');
-const { getUserProfile, updateUserProfile, getUserProgress, updateSubscriptionDate, checkTelegramChat, requestPasswordChange, confirmPasswordChange, getLastCourse, getPositions } = require('../controllers/userController');
+const { getUserProfile,
+        updateUserProfile,
+        getUserProgress,
+        updateSubscriptionDate,
+        checkTelegramChat,
+        requestPasswordChange,
+        confirmPasswordChange,
+        getLastCourse,
+        getPositions,
+        getFavoriteCourses,
+        addFavoriteCourse,
+        removeFavoriteCourse } = require('../controllers/userController');
 const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
@@ -11,6 +22,9 @@ router.put('/subscription', updateSubscriptionDate);
 router.get('/positions', authenticateToken, getPositions);
 router.put('/check-telegram-chat', authenticateToken, checkTelegramChat);
 router.get('/last-course', authenticateToken, getLastCourse);
+router.get('/favorites', authenticateToken, getFavoriteCourses);
+router.post('/favorites/:courseId', authenticateToken, addFavoriteCourse);
+router.delete('/favorites/:courseId', authenticateToken, removeFavoriteCourse);
 router.post('/password/request-change', authenticateToken, requestPasswordChange); // Шаг 1: запрос смены
 router.post('/password/confirm-change', authenticateToken, confirmPasswordChange); // Шаг 2: подтверждение с кодом
 
