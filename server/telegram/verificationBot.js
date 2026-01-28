@@ -1,27 +1,15 @@
 const TelegramBot = require('node-telegram-bot-api');
 const pool = require('../config/database');
 
-// Функция для экранирования специальных символов для Markdown
-function escapeMarkdown(text) {
+// Функция для экранирования HTML
+function escapeHtml(text) {
+    if (!text) return '';
     return text
-        .replace(/_/g, '\\_')
-        .replace(/\*/g, '\\*')
-        .replace(/\[/g, '\\[')
-        .replace(/\]/g, '\\]')
-        .replace(/\(/g, '\\(')
-        .replace(/\)/g, '\\)')
-        .replace(/~/g, '\\~')
-        .replace(/`/g, '\\`')
-        .replace(/>/g, '\\>')
-        .replace(/#/g, '\\#')
-        .replace(/\+/g, '\\+')
-        .replace(/-/g, '\\-')
-        .replace(/=/g, '\\=')
-        .replace(/\|/g, '\\|')
-        .replace(/\{/g, '\\{')
-        .replace(/\}/g, '\\}')
-        .replace(/\./g, '\\.')
-        .replace(/!/g, '\\!');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 class TelegramVerificationBot {
@@ -38,7 +26,6 @@ class TelegramVerificationBot {
             const chatId = msg.chat.id;
             const username = msg.from.username;
             
-            // Сохраняем chat_id для этого пользователя
             if (username) {
                 let result = await pool.query(
                     'SELECT * FROM telegram_chats WHERE LOWER(tg) = LOWER($1)',
@@ -69,7 +56,7 @@ class TelegramVerificationBot {
                     await this.bot.sendMessage(chatId, 
                         `☑️ Регистрация успешна!\n\n` +
                         `Теперь вы сможете получать коды подтверждения.`,
-                        { parse_mode: 'Markdown' }
+                        { parse_mode: 'HTML' }
                     );
                 } else {
                     console.log(`❌ Пользователь с username @${username} не найден в базе данных`);
@@ -77,7 +64,7 @@ class TelegramVerificationBot {
                     await this.bot.sendMessage(chatId,
                         `⚠️ Пользователь @${username} не найден.\n\n` +
                         `Укажите ваш Telegram в профиле на сайте, затем нажмите /start`,
-                        { parse_mode: 'Markdown' }
+                        { parse_mode: 'HTML' }
                     );
                 }
             }
@@ -98,22 +85,22 @@ class TelegramVerificationBot {
             }
 
             // Экранируем все динамические данные
-            const escapedUserLogin = escapeMarkdown(userLogin);
-            const escapedCode = escapeMarkdown(code.toString());
+            const escapedUserLogin = escapeHtml(userLogin);
+            const escapedCode = escapeHtml(code.toString());
 
-            const message = `🔐 Код подтверждения смены пароля\n\n` +
-                          `Вы запросили смену пароля для аккаунта ${escapedUserLogin}\n\n` +
-                          `Код подтверждения: ${escapedCode}\n\n` +
-                          `Инструкция:\n` +
-                          `1\\. Введите этот код на сайте\n` +
-                          `2\\. Нажмите "Подтвердить"\n` +
-                          `3\\. Ваш пароль будет изменен\n` +
-                          `Срок действия: 10 минут ⏳\n\n` +
-                          `⚠️ ВНИМАНИЕ:\n` +
+            const message = `🔐 <b>Код подтверждения смены пароля</b>\n\n` +
+                          `Вы запросили смену пароля для аккаунта <code>${escapedUserLogin}</code>\n\n` +
+                          `<b>Код подтверждения:</b> <code>${escapedCode}</code>\n\n` +
+                          `<b>Инструкция:</b>\n` +
+                          `1. Введите этот код на сайте\n` +
+                          `2. Нажмите "Подтвердить"\n` +
+                          `3. Ваш пароль будет изменен\n` +
+                          `<i>Срок действия: 10 минут ⏳</i>\n\n` +
+                          `⚠️ <b>ВНИМАНИЕ:</b>\n` +
                           `• Никому не сообщайте этот код\n` +
                           `• Если вы не запрашивали смену пароля, обратитесь в техподдержку @help_academy`;
 
-            await this.bot.sendMessage(chatId, message, { parse_mode: 'MarkdownV2' });
+            await this.bot.sendMessage(chatId, message, { parse_mode: 'HTML' });
             
             console.log(`✅ Код ${code} отправлен пользователю ${tgUsername} (chat_id: ${chatId})`);
             return true;
@@ -132,15 +119,15 @@ class TelegramVerificationBot {
             const now = new Date().toLocaleString('ru-RU');
             
             // Экранируем данные
-            const escapedUserLogin = escapeMarkdown(userLogin);
-            const escapedNow = escapeMarkdown(now);
+            const escapedUserLogin = escapeHtml(userLogin);
+            const escapedNow = escapeHtml(now);
 
-            const message = `☑️ Пароль успешно изменен\n\n` +
-                          `Аккаунт: ${escapedUserLogin}\n` +
-                          `Время: ${escapedNow}\n\n` +
+            const message = `☑️ <b>Пароль успешно изменен</b>\n\n` +
+                          `<b>Аккаунт:</b> <code>${escapedUserLogin}</code>\n` +
+                          `<b>Время:</b> <code>${escapedNow}</code>\n\n` +
                           `Если у вас возникли проблемы с доступом, свяжитесь с техподдержкой @help_academy`;
 
-            await this.bot.sendMessage(tgChatId, message, { parse_mode: 'MarkdownV2' });
+            await this.bot.sendMessage(tgChatId, message, { parse_mode: 'HTML' });
             
             return true;
             
