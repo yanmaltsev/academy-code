@@ -54,7 +54,7 @@ class TelegramVerificationBot {
                     console.log(`✅ Chat_id сохранен для @${username}: ${chatId}, пользователь: ${user.login}`);
                     
                     await this.bot.sendMessage(chatId, 
-                        `☑️ Регистрация успешна!\n\n` +
+                        `☑️ <b>Регистрация успешна!</b>\n\n` +
                         `Теперь вы сможете получать коды подтверждения.`,
                         { parse_mode: 'HTML' }
                     );
@@ -89,13 +89,13 @@ class TelegramVerificationBot {
             const escapedCode = escapeHtml(code.toString());
 
             const message = `🔐 <b>Код подтверждения смены пароля</b>\n\n` +
-                          `Вы запросили смену пароля для аккаунта <code>${escapedUserLogin}</code>\n\n` +
+                          `Вы запросили смену пароля для аккаунта ${escapedUserLogin}\n\n` +
                           `<b>Код подтверждения:</b> <code>${escapedCode}</code>\n\n` +
-                          `<b>Инструкция:</b>\n` +
+                          `Инструкция:\n` +
                           `1. Введите этот код на сайте\n` +
                           `2. Нажмите "Подтвердить"\n` +
                           `3. Ваш пароль будет изменен\n` +
-                          `<i>Срок действия: 10 минут ⏳</i>\n\n` +
+                          `Срок действия: 10 минут ⏳\n\n` +
                           `⚠️ <b>ВНИМАНИЕ:</b>\n` +
                           `• Никому не сообщайте этот код\n` +
                           `• Если вы не запрашивали смену пароля, обратитесь в техподдержку @help_academy`;
@@ -123,8 +123,8 @@ class TelegramVerificationBot {
             const escapedNow = escapeHtml(now);
 
             const message = `☑️ <b>Пароль успешно изменен</b>\n\n` +
-                          `<b>Аккаунт:</b> <code>${escapedUserLogin}</code>\n` +
-                          `<b>Время:</b> <code>${escapedNow}</code>\n\n` +
+                          `Аккаунт: ${escapedUserLogin}\n` +
+                          `Время: ${escapedNow}\n\n` +
                           `Если у вас возникли проблемы с доступом, свяжитесь с техподдержкой @help_academy`;
 
             await this.bot.sendMessage(tgChatId, message, { parse_mode: 'HTML' });
