@@ -26,37 +26,77 @@ const getCourses = async (req, res) => {
           c.id,
           c.name,
           c.description,
-          COUNT(l.id) as lessons_count,
-          COALESCE(SUM(l.scores), 0) as total_scores,
-          ARRAY_AGG(
-            json_build_object(
-              'id', l.id,
-              'name', l.name,
-              'scores', l.scores
+          (
+            SELECT COUNT(*) 
+            FROM lessons l 
+            WHERE l.id_course = c.id
+          ) as lessons_count,
+          (
+            SELECT COALESCE(SUM(scores), 0)
+            FROM lessons l 
+            WHERE l.id_course = c.id
+          ) as total_scores,
+          (
+            SELECT COALESCE(
+              ARRAY_AGG(
+                json_build_object(
+                  'id', id,
+                  'name', name,
+                  'scores', scores
+                )
+              ),
+              ARRAY[]::json[]
             )
+            FROM lessons l 
+            WHERE l.id_course = c.id
           ) as lessons,
-          ARRAY_AGG(DISTINCT tb.name) FILTER (WHERE tb.name IS NOT NULL) as types_business,
-          ARRAY_AGG(DISTINCT p.id) FILTER (WHERE p.id IS NOT NULL) as course_positions,
-          ARRAY_AGG(DISTINCT p.ru_name) FILTER (WHERE p.ru_name IS NOT NULL) as positions_names,
+          COALESCE(
+            (
+              SELECT ARRAY_AGG(DISTINCT tb.name)
+              FROM courses_business cb
+              JOIN types_business tb ON cb.id_business = tb.id
+              WHERE cb.id_course = c.id
+            ),
+            ARRAY[]::text[]
+          ) as types_business,
+          COALESCE(
+            (
+              SELECT ARRAY_AGG(DISTINCT p.id)
+              FROM courses_positions cp
+              JOIN positions p ON cp.id_position = p.id
+              WHERE cp.id_course = c.id
+            ),
+            ARRAY[]::integer[]
+          ) as course_positions,
+          COALESCE(
+            (
+              SELECT ARRAY_AGG(DISTINCT p.ru_name)
+              FROM courses_positions cp
+              JOIN positions p ON cp.id_position = p.id
+              WHERE cp.id_course = c.id
+            ),
+            ARRAY[]::text[]
+          ) as positions_names,
           true as has_access
         FROM courses c
-        LEFT JOIN lessons l ON c.id = l.id_course
-        LEFT JOIN courses_business cb ON c.id = cb.id_course
-        LEFT JOIN types_business tb ON cb.id_business = tb.id
-        LEFT JOIN courses_positions cp ON c.id = cp.id_course
-        LEFT JOIN positions p ON cp.id_position = p.id
         WHERE 1=1
       `;
-      
+  
       // Добавляем фильтр по массиву должностей (если передан positions)
       if (positions && positions.length > 0) {
         const positionIds = Array.isArray(positions) ? positions : [positions];
         
-        // Используем ANY для проверки вхождения в массив
-        coursesQuery += ` AND cp.id_position = ANY($${paramCounter++})`;
+        // Используем EXISTS вместо JOIN
+        coursesQuery += ` AND EXISTS (
+          SELECT 1 
+          FROM courses_positions cp 
+          WHERE cp.id_course = c.id 
+          AND cp.id_position = ANY($${paramCounter})
+        )`;
         queryParams.push(positionIds);
+        paramCounter++;
       }
-      
+  
       // Добавляем условие поиска, если есть search параметр
       if (search && search.trim()) {
         const searchTerm = `%${search.toLowerCase()}%`;
@@ -72,11 +112,8 @@ const getCourses = async (req, res) => {
         queryParams.push(searchTerm);
         paramCounter++;
       }
-      
-      coursesQuery += `
-        GROUP BY c.id, c.name, c.description
-        ORDER BY c.id
-      `;
+  
+      coursesQuery += ` ORDER BY c.id`;
     } else {
       // Для обычного пользователя показываем только назначенные курсы
       coursesQuery = `
@@ -84,25 +121,59 @@ const getCourses = async (req, res) => {
           c.id,
           c.name,
           c.description,
-          COUNT(l.id) as lessons_count,
-          COALESCE(SUM(l.scores), 0) as total_scores,
-          ARRAY_AGG(
-            json_build_object(
-              'id', l.id,
-              'name', l.name,
-              'scores', l.scores
+          (
+            SELECT COUNT(*) 
+            FROM lessons l 
+            WHERE l.id_course = c.id
+          ) as lessons_count,
+          (
+            SELECT COALESCE(SUM(scores), 0)
+            FROM lessons l 
+            WHERE l.id_course = c.id
+          ) as total_scores,
+          (
+            SELECT COALESCE(
+              ARRAY_AGG(
+                json_build_object(
+                  'id', id,
+                  'name', name,
+                  'scores', scores
+                )
+              ),
+              ARRAY[]::json[]
             )
+            FROM lessons l 
+            WHERE l.id_course = c.id
           ) as lessons,
-          ARRAY_AGG(DISTINCT tb.name) FILTER (WHERE tb.name IS NOT NULL) as types_business,
-          ARRAY_AGG(DISTINCT p.id) FILTER (WHERE p.id IS NOT NULL) as course_positions,
-          ARRAY_AGG(DISTINCT p.ru_name) FILTER (WHERE p.ru_name IS NOT NULL) as positions_names,
+          COALESCE(
+            (
+              SELECT ARRAY_AGG(DISTINCT tb.name)
+              FROM courses_business cb
+              JOIN types_business tb ON cb.id_business = tb.id
+              WHERE cb.id_course = c.id
+            ),
+            ARRAY[]::text[]
+          ) as types_business,
+          COALESCE(
+            (
+              SELECT ARRAY_AGG(DISTINCT p.id)
+              FROM courses_positions cp
+              JOIN positions p ON cp.id_position = p.id
+              WHERE cp.id_course = c.id
+            ),
+            ARRAY[]::integer[]
+          ) as course_positions,
+          COALESCE(
+            (
+              SELECT ARRAY_AGG(DISTINCT p.ru_name)
+              FROM courses_positions cp
+              JOIN positions p ON cp.id_position = p.id
+              WHERE cp.id_course = c.id
+            ),
+            ARRAY[]::text[]
+          ) as positions_names,
           true as has_access
         FROM courses c
-        LEFT JOIN lessons l ON c.id = l.id_course
-        LEFT JOIN courses_business cb ON c.id = cb.id_course
-        LEFT JOIN types_business tb ON cb.id_business = tb.id
-        LEFT JOIN courses_positions cp ON c.id = cp.id_course
-        LEFT JOIN positions p ON cp.id_position = p.id
         INNER JOIN users_courses uc ON c.id = uc.id_course
         WHERE uc.id_user = $${paramCounter++}
       `;
@@ -111,8 +182,14 @@ const getCourses = async (req, res) => {
       // Добавляем фильтр по массиву должностей
       if (positions && positions.length > 0) {
         const positionIds = Array.isArray(positions) ? positions : [positions];
-        coursesQuery += ` AND cp.id_position = ANY($${paramCounter++})`;
+        coursesQuery += ` AND EXISTS (
+          SELECT 1 
+          FROM courses_positions cp 
+          WHERE cp.id_course = c.id 
+          AND cp.id_position = ANY($${paramCounter})
+        )`;
         queryParams.push(positionIds);
+        paramCounter++;
       }
       
       // Добавляем условие поиска
@@ -131,10 +208,7 @@ const getCourses = async (req, res) => {
         paramCounter++;
       }
       
-      coursesQuery += `
-        GROUP BY c.id, c.name, c.description
-        ORDER BY c.id
-      `;
+      coursesQuery += ` ORDER BY c.id`;
     }
 
     const coursesResult = await pool.query(coursesQuery, queryParams);

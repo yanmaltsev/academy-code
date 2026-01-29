@@ -305,7 +305,7 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                                 onClick={handleDelete}
                                 disabled={loading}
                             >
-                                Удалить
+                                Уволить
                             </button>
                             <button
                                 type="submit"

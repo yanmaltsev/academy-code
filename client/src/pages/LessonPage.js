@@ -130,15 +130,14 @@ const LessonPage = () => {
                 return (
                     <div>
                         <div className="lesson-container">
-                            <div style={{position:"relative"}}>
-                                <iframe
-                                    src={`https://player.vimeo.com/video/${videoUrl}?badge=0&autopause=0&player_id=0&app_id=58479`}
-                                    allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-                                    referrerPolicy="strict-origin-when-cross-origin"
-                                    title={`${lesson.name}`}
-                                    allowFullScreen
-                                    className="lesson-video"
-                                ></iframe>
+                            <div style={{position: "relative", paddingTop: "56.25%", width: "100%"}}>
+                                <iframe src={`https://kinescope.io/embed/${videoUrl}`}
+                                allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock;"
+                                frameborder="0"
+                                allowfullscreen
+                                style={{position: "absolute", width: "100%", height: "100%", top: "0", left: "0"}}
+                                >
+                                </iframe>
                             </div>
                         </div>
                         {/* Блок с файлами под видео */}
