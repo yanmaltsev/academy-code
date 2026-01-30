@@ -47,13 +47,15 @@ const getTest = async (req, res) => {
             SELECT 
                 score, 
                 datetime,
+                NOW()::time as u,
                 CURRENT_DATE + TIME '05:00' as a,
-                CURRENT_DATE + INTERVAL '1 day' + TIME '05:00' as b,
-                CASE 
-                    WHEN datetime >= CURRENT_DATE + TIME '05:00'
-                    AND datetime < CURRENT_DATE + INTERVAL '1 day' + TIME '05:00'
-                    THEN attempt  -- Оставляем текущее значение attempt
-                    ELSE 0        -- Если попытка была до 08:00 сегодня, сбрасываем в 0
+                CURRENT_DATE - INTERVAL '1 day' + TIME '05:00' as b,
+                CASE
+                  WHEN NOW()::time >= TIME '05:00' AND datetime >= CURRENT_DATE + TIME '05:00'
+                    THEN attempt
+                  WHEN NOW()::time < TIME '05:00' AND datetime >= (CURRENT_DATE - INTERVAL '1 day' + TIME '05:00') AND datetime < (CURRENT_DATE + TIME '05:00')
+                    THEN attempt 
+                  ELSE 0
                 END as attempt
             FROM users_lessons 
             WHERE id_user = $1 AND id_lesson = $2
@@ -140,11 +142,10 @@ const submitTest = async (req, res) => {
           score = $1,
           datetime = CURRENT_TIMESTAMP,
           attempt = CASE 
-            WHEN datetime >= CURRENT_DATE + TIME '05:00'
-            AND datetime < CURRENT_DATE + INTERVAL '1 day' + TIME '05:00'
-            AND attempt < 3
-            THEN attempt + 1
-            -- Иначе (первая попытка сегодня или предыдущая была вчера/раньше)
+            WHEN NOW()::time >= TIME '05:00' AND datetime >= CURRENT_DATE + TIME '05:00' AND attempt < 3
+              THEN attempt + 1
+            WHEN NOW()::time < TIME '05:00' AND datetime >= (CURRENT_DATE - INTERVAL '1 day' + TIME '05:00') AND datetime < (CURRENT_DATE + TIME '05:00') AND attempt < 3
+              THEN attempt + 1
             ELSE 1
           END
         WHERE id_user = $2 AND id_lesson = $3
