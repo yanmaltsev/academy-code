@@ -490,7 +490,12 @@ const CoursesPage = () => {
       <div className="container">
         <div className="header-page">
           <div className="header-left">
-            <h1 className="h1">Курсы</h1>
+            <h1 className="h1">
+              {(user?.positions.length > 1 || user?.positions[0].name === 'lpr')
+              ? "Курсы" :
+              user?.positions[0].ru_name
+              }
+            </h1>
           </div>
           <div className="header-right" style={{flexWrap: 'wrap'}}>
             <div className="search-container">
@@ -522,7 +527,8 @@ const CoursesPage = () => {
                   </div>
                 )}
                 
-                {positions.length > 0 && (
+                {(positions.length > 0 && (user?.positions.length > 1 || user?.positions[0].name === 'lpr')) &&
+                (
                   <div className="positions-dropdown-filter" ref={dropdownRef}>
                     <div className="dropdown">
                       <button className="dropdown-toggle form-select" onClick={toggleDropdown}>

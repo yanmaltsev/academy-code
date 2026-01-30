@@ -151,7 +151,7 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
     };
 
     const handleDelete = async () => {
-        if (window.confirm('Вы уверены, что хотите удалить этого сотрудника? Это действие нельзя отменить.')) {
+        if (window.confirm('Вы уверены, что хотите уволить этого сотрудника? Информация о сотруднике и весь его прогресс будет удален. Это действие нельзя отменить.')) {
             setLoading(true);
             try {
                 const token = localStorage.getItem('token');
@@ -298,21 +298,25 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                             </div>
                         )}
 
-                        <div className="modal-footer">
-                            <button
-                                type="button"
-                                className="button button-white"
-                                onClick={handleDelete}
-                                disabled={loading}
-                            >
-                                Уволить
-                            </button>
-                            <button
-                                type="submit"
-                                className="button button-primary"
-                            >
-                                {loading ? 'Сохранение...' : 'Сохранить'}
-                            </button>
+                        <div style={{display: 'flex', justifyContent: 'space-between', paddingTop: '20px'}}>
+                            <div>
+                                <button
+                                    type="button"
+                                    className="button button-red"
+                                    onClick={handleDelete}
+                                    disabled={loading}
+                                >
+                                    Уволить
+                                </button>
+                            </div>
+                            <div>
+                                <button
+                                    type="submit"
+                                    className="button button-primary"
+                                >
+                                    {loading ? 'Сохранение...' : 'Сохранить'}
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </div>

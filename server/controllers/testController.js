@@ -47,10 +47,11 @@ const getTest = async (req, res) => {
             SELECT 
                 score, 
                 datetime,
+                CURRENT_DATE + TIME '10:00' as a,
+                CURRENT_DATE + TIME '10:00' as b,
                 CASE 
-                    -- Если предыдущая попытка была сегодня (после 08:00 текущего дня по МСК и до 08:00 следующего дня)
-                    WHEN datetime >= (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow' AT TIME ZONE 'UTC')::date + interval '8 hours'
-                        AND datetime < (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow' AT TIME ZONE 'UTC')::date + interval '1 day' + interval '8 hours'
+                    WHEN datetime >= CURRENT_DATE + TIME '10:00'
+                    AND datetime < CURRENT_DATE + INTERVAL '1 day' + TIME '10:00'
                     THEN attempt  -- Оставляем текущее значение attempt
                     ELSE 0        -- Если попытка была до 08:00 сегодня, сбрасываем в 0
                 END as attempt
@@ -60,6 +61,8 @@ const getTest = async (req, res) => {
             LIMIT 1;
         `;
         const previousAttemptResult = await pool.query(previousAttemptQuery, [userId, lessonId]);
+        console.log("---");
+        console.log(previousAttemptResult.rows[0]);
 
         const previousAttempt = previousAttemptResult.rows.length > 0 ? previousAttemptResult.rows[0] : null;
 
@@ -137,10 +140,9 @@ const submitTest = async (req, res) => {
           score = $1,
           datetime = CURRENT_TIMESTAMP,
           attempt = CASE 
-            -- Если предыдущая попытка была сегодня (после 08:00 текущего дня по МСК)
-            WHEN datetime >= (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow' AT TIME ZONE 'UTC')::date + interval '8 hours'
-                AND datetime < (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow' AT TIME ZONE 'UTC')::date + interval '1 day' + interval '8 hours'
-                AND attempt < 3 
+            WHEN datetime >= CURRENT_DATE + TIME '10:00'
+            AND datetime < CURRENT_DATE + INTERVAL '1 day' + TIME '10:00'
+            AND attempt < 3
             THEN attempt + 1
             -- Иначе (первая попытка сегодня или предыдущая была вчера/раньше)
             ELSE 1

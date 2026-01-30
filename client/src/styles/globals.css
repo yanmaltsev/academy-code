@@ -100,6 +100,12 @@ body {
   color: var(--text-dark);
   border: 2px solid var(--border-color);
 }
+/* Красная */
+.button-red{
+  background: var(--red-color);
+  color: white;
+  border: none;
+}
 .button:hover {
   opacity: 0.9;
   transform: translateY(-1px);

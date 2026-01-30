@@ -98,7 +98,7 @@ class TelegramVerificationBot {
                           `Срок действия: 10 минут ⏳\n\n` +
                           `⚠️ <b>ВНИМАНИЕ:</b>\n` +
                           `• Никому не сообщайте этот код\n` +
-                          `• Если вы не запрашивали смену пароля, обратитесь в техподдержку @help_academy`;
+                          `• Если вы не запрашивали смену пароля, обратитесь в техподдержку @help_academy_avtokratiya`;
 
             await this.bot.sendMessage(chatId, message, { parse_mode: 'HTML' });
             
@@ -125,7 +125,7 @@ class TelegramVerificationBot {
             const message = `☑️ <b>Пароль успешно изменен</b>\n\n` +
                           `Аккаунт: ${escapedUserLogin}\n` +
                           `Время: ${escapedNow}\n\n` +
-                          `Если у вас возникли проблемы с доступом, свяжитесь с техподдержкой @help_academy`;
+                          `Если у вас возникли проблемы с доступом, свяжитесь с техподдержкой @help_academy_avtokratiya`;
 
             await this.bot.sendMessage(tgChatId, message, { parse_mode: 'HTML' });
             
