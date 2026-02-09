@@ -5,7 +5,6 @@ import HomePage from './pages/HomePage';
 import TermsPage from './pages/TermsPage';
 import JoinCommunityPage from './pages/JoinCommunityPage';
 import EmployeesPage from './pages/EmployeesPage';
-import EmployeeProgressPage from './pages/EmployeeProgressPage';
 import CoursesPage from './pages/CoursesPage';
 import CoursePage from './pages/CoursePage';
 import CourseReportPage from './pages/CourseReportPage';
@@ -80,7 +79,6 @@ function App() {
           <Route path="/additional-file/:fileId" element={<Layout><AdditionalFilePage /></Layout>} />
           <Route path="/additional-materials/:courseId" element={<Layout><AdditionalMaterialsPage /></Layout>} />
           <Route path="/course/:courseId/test/:lessonId" element={<Layout><TestPage /></Layout>} />
-          <Route path="/employee/:employeeId/progress" element={<Layout><EmployeeProgressPage /></Layout>} />
           <Route path="/course/:courseId/report" element={<Layout><CourseReportPage /></Layout>} />
         </Routes>
       </div>

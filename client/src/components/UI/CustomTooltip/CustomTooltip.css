@@ -1,6 +1,9 @@
 .custom-tooltip-container {
-    position: relative;
     display: inline-block;
+    position: relative;
+    vertical-align: middle;
+    line-height: 16px;
+    margin-left: 3px;
 }
 
 .custom-tooltip {

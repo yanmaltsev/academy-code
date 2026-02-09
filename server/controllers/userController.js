@@ -1,5 +1,7 @@
 const pool = require('../config/database');
 const bcrypt = require('bcryptjs');
+const fs = require('fs');
+const path = require('path');
 
 const getUserProfile = async (req, res) => {
   const userId = req.user.id;
@@ -91,6 +93,44 @@ const updateUserProfile = async (req, res) => {
     // Начинаем транзакцию
     await pool.query('BEGIN');
 
+    // Обработка загруженного файла (если есть)
+    if (req.file) {
+      // Определяем путь к папке с фото профиля
+      const uploadPath = path.join(__dirname, '../../client/public/images/profile');
+      
+      // Создаем папку если ее нет
+      if (!fs.existsSync(uploadPath)) {
+        fs.mkdirSync(uploadPath, { recursive: true });
+      }
+
+      // Определяем путь для сохранения файла (id пользователя.jpg)
+      const newFilePath = path.join(uploadPath, `${userId}.jpg`);
+      
+      // Проверяем существование старого файла и удаляем его
+      const oldExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
+      oldExtensions.forEach(ext => {
+        const oldFile = path.join(uploadPath, `${userId}${ext}`);
+        if (fs.existsSync(oldFile)) {
+          try {
+            fs.unlinkSync(oldFile);
+          } catch (err) {
+            console.error(`Ошибка при удалении старого файла:`, err);
+          }
+        }
+      });
+
+      // Перемещаем загруженный файл в нужную папку с нужным именем
+      try {
+        fs.renameSync(req.file.path, newFilePath);
+      } catch (err) {
+        console.error('Ошибка сохранения файла:', err);
+        // Если не удалось переименовать, копируем содержимое
+        const fileContent = fs.readFileSync(req.file.path);
+        fs.writeFileSync(newFilePath, fileContent);
+        fs.unlinkSync(req.file.path); // Удаляем временный файл
+      }
+    }
+
     // Получаем текущего пользователя чтобы узнать id_company
     const userQuery = 'SELECT id_company FROM users WHERE id = $1';
     const userResult = await pool.query(userQuery, [userId]);
@@ -163,6 +203,16 @@ const updateUserProfile = async (req, res) => {
   } catch (error) {
     // Откатываем транзакцию в случае ошибки
     await pool.query('ROLLBACK');
+    
+    // Удаляем загруженный файл при ошибке (если он был)
+    if (req.file && req.file.path) {
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch (unlinkError) {
+        console.error('Ошибка при удалении файла после ошибки:', unlinkError);
+      }
+    }
+    
     console.error('Ошибка обновления профиля:', error);
     res.status(500).json({
       success: false,

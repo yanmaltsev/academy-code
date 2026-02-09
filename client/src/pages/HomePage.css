@@ -212,12 +212,12 @@
 
 .calendar-day.today {
   border-color: var(--primary-color);
-  background-color: #03986611;
+  background-color: #e3a60010;
 }
 
 .calendar-day.has-birthday {
-  border-color: #ffa200;
-  background-color: #ffa2000b;
+  border-color: var(--primary-color);
+  background-color: #e3a60010;
 }
 
 .calendar-day:hover:not(.empty) {

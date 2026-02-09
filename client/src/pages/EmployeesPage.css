@@ -2,7 +2,7 @@
 
 .employees-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(1, 1fr);
   gap: 24px;
 }
 
@@ -12,34 +12,120 @@
 }
 
 .employee-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
 
-.employee-login {
+.employee-card-header-text{
+  font-size: 22px;
+  font-weight: var(--font-weight-bold);
+}
+
+.employee-nickname {
   color: var(--text-gray);
   font-size: 14px;
   margin: 0;
-  margin-bottom: 30px;
+  margin-bottom: 16px;
 }
 
-.progress-footer{
-  margin-top: 30px;
-  color: var(--text-gray);
-  font-weight: var(--font-weight-bold);
+.employee-card-hidden-button{
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
 }
 
-.employee-card-header > .h2{
-  width: 55%;
+.employee-card-hidden-button > .type-toggle > .toggle-option{
+  width: 100px;
 }
 
-.total-score{
+.employee-card-hidden-button > .type-toggle{
+  margin: 0px;
+}
+
+.courses-grid-details {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 24px;
+}
+
+.course-progress-section{
+  margin-top: 20px;
+}
+
+.course-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-gray);
+  font-size: 14px;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.activity-info {
+  flex: 1;
+}
+
+.activity-title {
   color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.activity-section > .card:hover,
+.courses-grid-employee > .card:hover {
+  transform: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08)
+}
+
+.activity-section > .card,
+.courses-grid-employee > .card {
+  transition: border-color 0.0s ease;
+}
+
+.unassigned-course-card{
+  display: flex;
+  justify-content: space-between !important;
+  flex-direction: row !important;
+}
+
+.circular-progress-container {
+  position: relative;
+}
+
+.circular-progress-svg {
+  display: block;
+}
+
+.circular-progress-text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.circular-progress-percent, .progress-value {
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-dark);
+}
+
+.course-progress-display {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  margin-top: 15px;
+  gap: 24px;
 }
 
 @media (max-width: 768px) {
@@ -51,8 +137,12 @@
     }
   }
 
-  .employees-grid {
-    grid-template-columns: repeat(1, 1fr);
-    gap: 24px;
+  .employee-card-hidden-button > .type-toggle{
+    width: 100%;
+  }
+
+  .employee-card-header-text{
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
   }
 }

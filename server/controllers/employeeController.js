@@ -29,19 +29,46 @@ const getEmployees = async (req, res) => {
         u.login,
         u.name,
         u.surname,
+        u.nickname,
         ARRAY_AGG(
-          JSON_BUILD_OBJECT(
-            'id', p.id,
-            'name', p.name,
-            'ru_name', p.ru_name
-          )
+            JSON_BUILD_OBJECT(
+                'id', p.id,
+                'name', p.name,
+                'ru_name', p.ru_name
+            )
         ) as positions,
-        CASE WHEN uc.id IS NOT NULL THEN true ELSE false END as is_assigned
-      FROM users u
-      LEFT JOIN users_positions up ON u.id = up.id_user
-      LEFT JOIN positions p ON up.id_position = p.id
-      LEFT JOIN users_courses uc ON u.id = uc.id_user AND uc.id_course = $3
-      WHERE u.id_company = $1 AND u.id != $2 AND p.id != 1
+        CASE WHEN uc.id IS NOT NULL THEN true ELSE false END as is_assigned,
+        (
+            SELECT COUNT(*) 
+            FROM users_courses uc_count 
+            WHERE uc_count.id_user = u.id
+        ) as user_courses_count,
+        (
+          SELECT COUNT(*)
+          FROM users_courses uc_completed
+          WHERE uc_completed.id_user = u.id
+            AND (
+              SELECT COUNT(*) 
+              FROM lessons l 
+              WHERE l.id_course = uc_completed.id_course
+            ) = (
+              SELECT COUNT(*) 
+              FROM users_lessons ul
+              WHERE ul.id_user = u.id 
+                  AND ul.id_lesson IN (
+                      SELECT id 
+                      FROM lessons 
+                      WHERE id_course = uc_completed.id_course
+                  )
+            )
+        ) as completed_courses_count
+    FROM users u
+    LEFT JOIN users_positions up ON u.id = up.id_user
+    LEFT JOIN positions p ON up.id_position = p.id
+    LEFT JOIN users_courses uc ON u.id = uc.id_user AND uc.id_course = $3
+    WHERE u.id_company = $1 
+        AND u.id != $2 
+        AND p.id != 1
     `;
 
     const queryParams = [companyId, userId];
@@ -66,8 +93,9 @@ const getEmployees = async (req, res) => {
       queryParams.push(positionIds);
     }
 
-    employeesQuery += ' GROUP BY u.id, u.login, u.name, u.surname, uc.id';
-    employeesQuery += ' ORDER BY u.name, u.surname';
+    // Единое GROUP BY в конце
+    employeesQuery += ` GROUP BY u.id, u.login, u.name, u.surname, u.nickname, uc.id
+                       ORDER BY u.surname, u.name`;
 
     const employeesResult = await pool.query(employeesQuery, queryParams);
 
@@ -252,48 +280,6 @@ const addEmployee = async (req, res) => {
   }
 };
 
-const getEmployeeProgress = async (req, res) => {
-  const { employeeId } = req.params;
-
-  try {
-    // Получаем все уроки, пройденные сотрудником
-    const query = `
-      SELECT 
-        SUM(total_scores) as grand_total_scores,
-        SUM(earned_scores) as grand_total_earned_scores
-      FROM (
-        SELECT 
-          c.id as course_id,
-          c.name as course_name,
-          COALESCE(SUM(l.scores), 0) as total_scores,
-          COALESCE(SUM(CASE WHEN ul.score IS NOT NULL THEN ul.score ELSE 0 END), 0) as earned_scores
-          FROM courses c
-          LEFT JOIN lessons l ON c.id = l.id_course
-          LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $1
-          WHERE EXISTS(
-            SELECT 1 FROM users_courses uc 
-            WHERE uc.id_user = $1 AND uc.id_course = c.id
-          )
-      GROUP BY c.id, c.name
-    ) as course_summaries;
-    `;
-    
-    const result = await pool.query(query, [employeeId]);
-
-    res.json({
-      success: true,
-      progress: result.rows
-    });
-
-  } catch (error) {
-    console.error('Ошибка получения прогресса сотрудника:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка сервера при получении прогресса сотрудника'
-    });
-  }
-};
-
 const getEmployeeCoursesWithProgress = async (req, res) => {
   const { employeeId } = req.params;
 
@@ -304,13 +290,26 @@ const getEmployeeCoursesWithProgress = async (req, res) => {
         c.name,
         COUNT(DISTINCT l.id) as total_lessons,
         COUNT(DISTINCT ul.id_lesson) as completed_lessons,
+        COUNT(DISTINCT CASE WHEN l.type = 1 THEN l.id END) as total_lessons_video,
+        COUNT(DISTINCT CASE WHEN l.type = 1 AND ul.id_lesson IS NOT NULL THEN l.id END) as completed_lessons_video,
+        COUNT(DISTINCT CASE WHEN l.type = 3 THEN l.id END) as total_lessons_test,
+        COUNT(DISTINCT CASE WHEN l.type = 3 AND ul.id_lesson IS NOT NULL THEN l.id END) as completed_lessons_test,
         COALESCE(SUM(l.scores), 0) as total_scores,
         COALESCE(SUM(ul.score), 0) as earned_scores,
         CASE 
-          WHEN COALESCE(SUM(l.scores), 0) > 0 
-          THEN ROUND((COALESCE(SUM(ul.score), 0) * 100.0 / SUM(l.scores)))
+          WHEN COUNT(DISTINCT CASE WHEN l.type = 3 AND ul.id_lesson IS NOT NULL THEN l.id END) > 0
+          THEN ROUND(
+            COALESCE(
+              AVG(
+                CASE 
+                  WHEN l.type = 3 AND ul.id_lesson IS NOT NULL AND l.scores > 0 
+                  THEN (ul.score * 100.0 / l.scores)
+                END
+              ), 0
+            ), 2
+          )
           ELSE 0 
-        END as percentage,
+        END as avg_test_score_percentage,
         MIN(ul.datetime) as start_date,
         MAX(ul.datetime) as last_activity
         FROM users_courses uc
@@ -319,7 +318,6 @@ const getEmployeeCoursesWithProgress = async (req, res) => {
         LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $1
         WHERE uc.id_user = $1
         GROUP BY c.id, c.name
-        ORDER BY percentage DESC
     `;
 
     const result = await pool.query(query, [employeeId]);
@@ -929,7 +927,6 @@ module.exports = {
   getEmployees,
   getPositions,
   addEmployee,
-  getEmployeeProgress,
   getEmployeeCoursesWithProgress,
   getEmployeeActivity,
   resetEmployeeProgress,

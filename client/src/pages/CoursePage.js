@@ -204,12 +204,12 @@ const CoursePage = () => {
         if (lesson.scores > 0) {
             const scoreText = getScoreText(lesson.scores);
             const scoreElement = lesson.type === 3 ? (lesson.completed ? (
-            <span key="scores"><strong style={{color: lesson.score*100/lesson.scores >= 70 ? 'var(--primary-color)' : 'red'}}>{lesson.score}</strong>/{lesson.scores} {scoreText}</span>
+            <span key="scores"><strong style={{color: lesson.score*100/lesson.scores >= 70 ? '#039866' : 'red'}}>{lesson.score}</strong>/{lesson.scores} {scoreText}</span>
             ) : (
             <span key="scores">{lesson.scores} {scoreText}</span>
             )) :
             (lesson.completed ? (
-            <strong key="scores" style={{color: 'var(--primary-color)'}}>{lesson.score} {scoreText}</strong>
+            <strong key="scores" style={{color: '#039866'}}>{lesson.score} {scoreText}</strong>
             ) : (
             <span key="scores">{lesson.scores} {scoreText}</span>
             ));

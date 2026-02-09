@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, NavLink, useLocation } from 'react-router-dom';
 import AuthModal from '../../AuthModal/AuthModal';
 import ProfileModal from '../../ProfileModal/ProfileModal';
+import FeedbackModal from '../../FeedbackModal/FeedbackModal';
 import './Header.css';
 
 const Header = () => {
@@ -9,9 +10,12 @@ const Header = () => {
   const location = useLocation();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [remainingDays, setRemainingDays] = useState(null);
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const profileDropdownRef = useRef(null);
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
@@ -58,10 +62,19 @@ const Header = () => {
 
   const openProfileModal = () => {
     setIsProfileModalOpen(true);
+    setIsProfileDropdownOpen(false);
   };
 
   const closeProfileModal = () => {
     setIsProfileModalOpen(false);
+  };
+
+  const toggleProfileDropdown = () => {
+    setIsProfileDropdownOpen(!isProfileDropdownOpen);
+  };
+
+  const closeProfileDropdown = () => {
+    setIsProfileDropdownOpen(false);
   };
 
   const handleLogout = () => {
@@ -69,6 +82,7 @@ const Header = () => {
     localStorage.removeItem('token');
     setUser(null);
     setUserProfile(null);
+    closeProfileDropdown();
     window.location.reload();
   };
 
@@ -81,6 +95,21 @@ const Header = () => {
   const handleOpenBot = () => {
     // ссылка на Telegram бота
     window.open('https://t.me/avtokratiya_club_bot', '_blank');
+  };
+
+  const handleOpenSupportChat = () => {
+    // Открытие чата поддержки
+    window.open('https://t.me/help_academy_avtokratiya', '_blank');
+    closeProfileDropdown();
+  };
+
+  const openFeedbackModal = () => {
+    setIsFeedbackModalOpen(true);
+    setIsProfileDropdownOpen(false);
+  };
+
+  const closeFeedbackModal = () => {
+    setIsFeedbackModalOpen(false);
   };
 
   const getRemainingDays = (dateStr) => {
@@ -167,12 +196,26 @@ const Header = () => {
     return days !== null && days <= 3;
   };
 
+  // Закрытие выпадающего меню при клике вне его области
+  const handleClickOutside = useCallback((event) => {
+    if (profileDropdownRef.current && !profileDropdownRef.current.contains(event.target)) {
+      setIsProfileDropdownOpen(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [handleClickOutside]);
+
   return (
     <>
-    <header className="header">
-      <div className="container">
-        <div className="header-content">
-          {/* Логотип */}
+      <header className="header">
+        <div className="container">
+          <div className="header-content">
+            {/* Логотип */}
             <img 
               src="/images/logo.png" 
               alt="Автократия" 
@@ -217,17 +260,59 @@ const Header = () => {
             {user ? (
               <div className="user-menu">
                 <div className="subscription-info">
-                  <span className={getSubscriptionClass(userProfile)} onClick={isSubscriptionClickable() ? handleOpenBot : undefined} style={{cursor: 'pointer'}}>
+                  <span 
+                    className={getSubscriptionClass(userProfile)} 
+                    onClick={isSubscriptionClickable() ? handleOpenBot : undefined} 
+                    style={{cursor: isSubscriptionClickable() ? 'pointer' : 'default'}}
+                  >
                     {formatSubscriptionText(userProfile)}
                   </span>
                 </div>
-                <button className="button button-white" onClick={openProfileModal}>
-                  <svg className="profile-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                    <circle cx="12" cy="7" r="4"/>
-                  </svg>
-                  <span className="button-text">Профиль</span>
-                </button>
+                
+                <div className="profile-dropdown-container" ref={profileDropdownRef}>
+                  <button className="button button-white" onClick={toggleProfileDropdown}>
+                    <svg className="profile-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                      <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span className="button-text">{user.name}</span>
+                  </button>
+                  
+                  <div className={`profile-dropdown ${isProfileDropdownOpen ? 'profile-dropdown-open' : ''}`}>
+                    <div className="profile-dropdown-item" onClick={openProfileModal}>
+                      <svg className="profile-dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                      </svg>
+                      <span>Мой профиль</span>
+                    </div>
+                    
+                    <div className="profile-dropdown-item" onClick={handleOpenSupportChat}>
+                      <svg className="profile-dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                      </svg>
+                      <span>Чат поддержки</span>
+                    </div>
+                    
+                    <div className="profile-dropdown-item" onClick={openFeedbackModal}>
+                      <svg className="profile-dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                      </svg>
+                      <span>Обратная связь</span>
+                    </div>
+                    
+                    <div className="profile-dropdown-divider"></div>
+                    
+                    <div className="profile-dropdown-item profile-dropdown-item-logout" onClick={handleLogout}>
+                      <svg className="profile-dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                      </svg>
+                      <span>Выход</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             ) : (
               <button className="button button-primary" onClick={openAuthModal}>
@@ -239,20 +324,25 @@ const Header = () => {
                 <span className="button-text">Войти</span>
               </button>
             )}
+          </div>
         </div>
-      </div>
-    </header>
-    <AuthModal 
+      </header>
+      <AuthModal 
         isOpen={isAuthModalOpen} 
         onClose={closeAuthModal}
         onLoginSuccess={handleLoginSuccess}
-    />
-    <ProfileModal 
-      isOpen={isProfileModalOpen} 
-      onClose={closeProfileModal}
-      user={user}
-      onLogout={handleLogout}
-    />
+      />
+      <ProfileModal 
+        isOpen={isProfileModalOpen} 
+        onClose={closeProfileModal}
+        user={user}
+        onLogout={handleLogout}
+      />
+      <FeedbackModal 
+        isOpen={isFeedbackModalOpen} 
+        onClose={closeFeedbackModal}
+        userId={user?.id}
+      />
     </>
   );
 };

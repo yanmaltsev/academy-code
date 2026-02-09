@@ -26,6 +26,7 @@ const getCourses = async (req, res) => {
           c.id,
           c.name,
           c.description,
+          c.year,
           (
             SELECT COUNT(*) 
             FROM lessons l 
@@ -113,7 +114,7 @@ const getCourses = async (req, res) => {
         paramCounter++;
       }
   
-      coursesQuery += ` ORDER BY c.id`;
+      coursesQuery += ` ORDER BY c.year DESC, c.id DESC`;
     } else {
       // Для обычного пользователя показываем только назначенные курсы
       coursesQuery = `
@@ -121,6 +122,7 @@ const getCourses = async (req, res) => {
           c.id,
           c.name,
           c.description,
+          c.year,
           (
             SELECT COUNT(*) 
             FROM lessons l 
@@ -208,7 +210,7 @@ const getCourses = async (req, res) => {
         paramCounter++;
       }
       
-      coursesQuery += ` ORDER BY c.id`;
+      coursesQuery += ` ORDER BY c.year DESC, c.id DESC`;
     }
 
     const coursesResult = await pool.query(coursesQuery, queryParams);

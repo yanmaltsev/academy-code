@@ -1,0 +1,44 @@
+.feedback-content {
+  padding: 0px 24px 24px 24px;
+}
+
+.feedback-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  resize: vertical;
+  transition: border-color 0.2s;
+  font-family: var(--font-family);
+}
+
+.feedback-textarea:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.feedback-textarea:disabled {
+  background-color: #f9fafb;
+  cursor: not-allowed;
+}
+
+.textarea-counter {
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-gray);
+  margin-top: 4px;
+}
+
+.feedback-message {
+  padding: 12px;
+  border-radius: 8px;
+  margin: 16px 0;
+  font-size: 14px;
+}
+
+.feedback-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}

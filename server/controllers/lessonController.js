@@ -2,6 +2,7 @@ const pool = require('../config/database');
 
 const getLesson = async (req, res) => {
     const { lessonId } = req.params;
+    const userId = req.user.id;
 
     try {
         const query = `
@@ -11,13 +12,18 @@ const getLesson = async (req, res) => {
             l.type,
             l.link,
             l.id_course,
-            tl.ru_name as type_name
+            tl.ru_name as type_name,
+            CASE 
+                WHEN ul.id_lesson IS NULL THEN false 
+                ELSE true 
+            END AS is_lesson_completed
         FROM lessons l
         LEFT JOIN types_lessons tl ON l.type = tl.id
+        LEFT JOIN users_lessons ul ON ul.id_lesson = l.id AND ul.id_user = $2
         WHERE l.id = $1
         `;
 
-        const result = await pool.query(query, [lessonId]);
+        const result = await pool.query(query, [lessonId, userId]);
 
         if (result.rows.length === 0) {
             return res.status(404).json({

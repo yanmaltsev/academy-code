@@ -18,7 +18,7 @@
 }
 
 .logo-image {
-  height: 40px;
+  height: 32px;
   width: auto;
   object-fit: contain;
   cursor: pointer;
@@ -71,9 +71,69 @@
   color: red;
 }
 
+.profile-dropdown-container {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-arrow {
+  margin-left: 8px;
+  transition: transform 0.2s ease;
+}
+
+.dropdown-arrow-open {
+  transform: rotate(180deg);
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.2s ease;
+}
+
+.profile-dropdown-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.profile-dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--text-dark);
+  font-size: 14px;
+  font-weight: var(--font-weight-normal);
+}
+
+.profile-dropdown-icon {
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+.profile-dropdown-divider {
+  height: 1px;
+  background-color: #e5e7eb;
+  margin: 4px 0;
+}
+
+.profile-dropdown-item-logout {
+  color: #ef4444;
+}
+
 @media (max-width: 768px) {
   .logo-image {
-    height: 25px;
+    height: 20px;
   }
 
   .login-icon {

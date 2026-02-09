@@ -347,12 +347,6 @@ const CoursesPage = () => {
     setAssignModalOpen(true);
   };
 
-  // Назначить все курсы
-  // const handleAssignAll = () => {
-  //   setSelectedCourse(filteredCourses);
-  //   setAssignModalOpen(true);
-  // };
-
   // Закрыть модальное окно
   const handleCloseAssignModal = () => {
     setAssignModalOpen(false);
@@ -598,7 +592,7 @@ const CoursesPage = () => {
                   >
                     <div className="course-header">
                       <div className="course-title-row">
-                        <h2 className="h2" style={{marginBottom:'0px', flex: 1}}>{course.name}</h2>
+                        <h2 className="h2" style={{marginBottom:'0px', flex: 1}}>{course.name} ({course.year})</h2>
                         <FavoriteHeart courseId={course.id} />
                       </div>
                       <div className="courses-stats">

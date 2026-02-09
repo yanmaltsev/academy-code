@@ -248,7 +248,6 @@ const TestPage = () => {
                                 >
                                     <button
                                         className="button button-primary"
-                                        // title={getRetryButtonTitle()}
                                         onClick={handleRetry}
                                         disabled={previousAttempt.attempt === 3}
                                         style={{ position: 'relative' }}>

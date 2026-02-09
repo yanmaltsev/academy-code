@@ -10,6 +10,7 @@ const courseRoutes = require('./routes/courses');
 const employeeRoutes = require('./routes/employees');
 const lessonRoutes = require('./routes/lessons');
 const testRoutes = require('./routes/tests');
+const platformRoutes = require('./routes/platform');
 
 // Telegram бот
 let telegramBot = null;
@@ -74,6 +75,7 @@ app.use('/api/courses', courseRoutes);
 app.use('/api/employees', employeeRoutes);
 app.use('/api/lessons', lessonRoutes);
 app.use('/api/tests', testRoutes);
+app.use('/api/platform', platformRoutes);
 
 // Обслуживание статических файлов
 if (process.env.NODE_ENV === 'production') {
