@@ -122,9 +122,6 @@ const EmployeesPage = () => {
 
   // Загружаем детали сотрудника (курсы и активность)
   const loadEmployeeDetails = async (employeeId) => {
-    if (employeeDetails[employeeId]) {
-      return;
-    }
     setLoadingDetails(prev => ({ ...prev, [employeeId]: true }));
     try {
       const token = localStorage.getItem('token');
@@ -279,6 +276,7 @@ const EmployeesPage = () => {
 
       if (data.success) {
         // Обновляем данные сотрудника
+        await loadEmployees();
         await loadEmployeeDetails(employeeId);
       } else {
         console.error('Ошибка обновления назначения курсов');
