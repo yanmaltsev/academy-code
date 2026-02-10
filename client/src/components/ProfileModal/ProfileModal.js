@@ -388,7 +388,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                 // Основная информация профиля
                 <>
                   <div className="profile-fields-grid">
-                    {/* <div className="profile-field">
+                    <div className="profile-field">
                       <label className="input-label">Фотография</label>
                       <div className="profile-photo-upload">
                         <div className="profile-photo-preview">
@@ -431,7 +431,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                           )}
                         </div>
                       </div>
-                    </div> */}
+                    </div>
 
                     <div className="profile-field">
                       <label className="input-label">
