@@ -27,8 +27,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     verificationCode: ''
   });
   const [showTgModal, setShowTgModal] = useState(false);
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState('');
 
   // Проверяем является ли пользователь LPR
   const isLPR = user?.positions?.some(position => position?.name === 'lpr');
@@ -37,27 +35,8 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     if (isOpen && user) {
       loadUserProfile();
       setMessage('');
-      if (user?.id) {
-        loadProfilePhoto(user.id);
-      }
     }
   }, [isOpen, user]);
-
-  const loadProfilePhoto = (userId) => {
-    // Загружаем фото из public/images/profile
-    const photoUrl = `/images/profile/${userId}.jpg`;
-    
-    // Создаем изображение для проверки существования
-    const img = new Image();
-    img.onload = () => {
-      setPreviewUrl(photoUrl + '?t=' + new Date().getTime()); // Добавляем timestamp для избежания кеширования
-    };
-    img.onerror = () => {
-      // Если фото не существует, используем заглушку
-      setPreviewUrl('/images/profile/default.jpg');
-    };
-    img.src = photoUrl;
-  };
 
   const loadUserProfile = async () => {
     setLoading(true);
@@ -79,13 +58,13 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
           surname: data.user.surname || '',
           company_name: data.user.company?.name || '',
           login: data.user.login || '',
-          birthday: data.user.birthday || '',
+          birthday: data.user.birthday ? data.user.birthday.split('T')[0] : '',
           tg: data.user.tg || '',
           nickname: data.user.nickname || '',
           positions: data.user.positions || [],
           unsubscription_until: (data.user.unsubscription_until === '31.12.3000' ? ' навсегда' : 'до ' + data.user.unsubscription_until) || 'Не активна'
         });
-        setTg(data.user.tg);
+        setTg(data.user.tg || '');
       } else {
         setMessage('Ошибка загрузки профиля');
       }
@@ -113,32 +92,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     }));
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    // Проверяем тип файла
-    if (!file.type.match('image.*')) {
-      setMessage('Пожалуйста, выберите изображение');
-      return;
-    }
-
-    // Проверяем размер файла (макс 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      setMessage('Размер файла не должен превышать 5MB');
-      return;
-    }
-
-    setSelectedFile(file);
-
-    // Создаем превью
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setPreviewUrl(reader.result);
-    };
-    reader.readAsDataURL(file);
-  };
-
   const handleSave = async () => {
     setSaving(true);
     setMessage('');
@@ -146,33 +99,56 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     try {
       const token = localStorage.getItem('token');
       
-      // Формируем FormData для отправки файла
-      const formData = new FormData();
-      formData.append('name', profileData.name);
-      formData.append('surname', profileData.surname);
-      formData.append('tg', profileData.tg);
-      formData.append('nickname', profileData.nickname);
-      formData.append('birthday', profileData.birthday);
-      formData.append('company_name', profileData.company_name);
-      
-      // Если выбран файл, добавляем его
-      if (selectedFile) {
-        formData.append('profilePhoto', selectedFile);
-      }
+      // Формируем данные для отправки в формате JSON
+      const updateData = {
+        name: profileData.name,
+        surname: profileData.surname,
+        tg: profileData.tg,
+        nickname: profileData.nickname,
+        birthday: profileData.birthday,
+        company_name: profileData.company_name
+      };
+
+      console.log('Отправляемые данные:', updateData);
 
       const response = await fetch('http://localhost:5000/api/user/profile', {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
         },
-        body: formData
+        body: JSON.stringify(updateData)
       });
 
       const data = await response.json();
+      console.log('Ответ сервера:', data);
 
       if (data.success) {
         setMessage('Профиль успешно обновлен');
-        setSelectedFile(null);
+        // Обновляем локальное состояние
+        if (data.user) {
+          setProfileData(prev => ({
+            ...prev,
+            name: data.user.name || prev.name,
+            surname: data.user.surname || prev.surname,
+            tg: data.user.tg || prev.tg,
+            nickname: data.user.nickname || prev.nickname,
+            birthday: data.user.birthday ? data.user.birthday.split('T')[0] : prev.birthday,
+            company_name: data.user.company?.name || data.user.company_name || prev.company_name
+          }));
+        }
+
+        // Обновляем только поле name в localStorage
+        try {
+          const userDataStr = localStorage.getItem('user');
+          if (userDataStr) {
+            const userData = JSON.parse(userDataStr);
+            userData.name = data.user?.name || profileData.name;
+            localStorage.setItem('user', JSON.stringify(userData));
+          }
+        } catch (localStorageError) {
+          console.error('Ошибка обновления localStorage:', localStorageError);
+        }
         setTimeout(() => {
           window.location.reload();
         }, 1000);
@@ -388,52 +364,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                 // Основная информация профиля
                 <>
                   <div className="profile-fields-grid">
-                    <div className="profile-field">
-                      <label className="input-label">Фотография</label>
-                      <div className="profile-photo-upload">
-                        <div className="profile-photo-preview">
-                          <img 
-                            src={previewUrl} 
-                            alt="Фото профиля" 
-                            className="profile-photo-img"
-                            onError={(e) => {
-                              e.target.src = '/images/profile/default.jpg';
-                            }}
-                          />
-                        </div>
-                        <div className="profile-photo-controls">
-                          <label htmlFor="profile-photo-input" className="button button-white">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                            </svg>
-                            Загрузить
-                          </label>
-                          <input
-                            id="profile-photo-input"
-                            type="file"
-                            accept="image/*"
-                            onChange={handleFileChange}
-                            className="visually-hidden"
-                          />
-                          {selectedFile && (
-                            <div className="profile-photo-info">
-                              <span>{selectedFile.name}</span>
-                              <button 
-                                className="button-remove"
-                                onClick={() => {
-                                  setSelectedFile(null);
-                                  loadProfilePhoto(user?.id);
-                                }}
-                              >
-                                ×
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="profile-field">
+                    <div className="profile-field full-field">
                       <label className="input-label">
                         Имя на сайте
                         <CustomTooltip 
@@ -441,8 +372,9 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                           position="top"
                           width="280px"
                           delay={200}
-                        > <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="16" height="16" viewBox="0 0 24 24">
-                              <path fill='#666666' d="M 12 2 C 6.4889971 2 2 6.4889971 2 12 C 2 17.511003 6.4889971 22 12 22 C 17.511003 22 22 17.511003 22 12 C 22 6.4889971 17.511003 2 12 2 z M 12 4 C 16.430123 4 20 7.5698774 20 12 C 20 16.430123 16.430123 20 12 20 C 7.5698774 20 4 16.430123 4 12 C 4 7.5698774 7.5698774 4 12 4 z M 11 7 L 11 9 L 13 9 L 13 7 L 11 7 z M 11 11 L 11 17 L 13 17 L 13 11 L 11 11 z"></path>
+                        > 
+                          <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="16" height="16" viewBox="0 0 24 24">
+                            <path fill='#666666' d="M 12 2 C 6.4889971 2 2 6.4889971 2 12 C 2 17.511003 6.4889971 22 12 22 C 17.511003 22 22 17.511003 22 12 C 22 6.4889971 17.511003 2 12 2 z M 12 4 C 16.430123 4 20 7.5698774 20 12 C 20 16.430123 16.430123 20 12 20 C 7.5698774 20 4 16.430123 4 12 C 4 7.5698774 7.5698774 4 12 4 z M 11 7 L 11 9 L 13 9 L 13 7 L 11 7 z M 11 11 L 11 17 L 13 17 L 13 11 L 11 11 z"></path>
                           </svg>
                         </CustomTooltip>
                       </label>
@@ -489,9 +421,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
                     <div className="profile-field">
                       <label className="input-label">
-                        {isLPR ?
-                          'Роль' : 'Должность'
-                        }
+                        {isLPR ? 'Роль' : 'Должность'}
                       </label>
                       
                       {profileData.positions && profileData.positions.length === 1 ? (
@@ -543,7 +473,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                       <input
                         type="date"
                         name="birthday"
-                        value={profileData.birthday.split('T')[0]}
+                        value={profileData.birthday}
                         className="form-input"
                         onChange={handleInputChange}
                         placeholder="Выберите дату рождения"
@@ -566,8 +496,8 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                       />
                     </div>
                     
-                    {isLPR &&
-                      (<div className="profile-field">
+                    {isLPR && (
+                      <div className="profile-field">
                         <label className="input-label">Пароль</label>
                         <button 
                           className="button button-white"
@@ -578,11 +508,11 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                           </svg>
                           Сменить пароль
                         </button>
-                      </div>)
-                    }
+                      </div>
+                    )}
 
-                    {isLPR &&
-                      (<div className="profile-field full-field">
+                    {isLPR && (
+                      <div className="profile-field full-field">
                         <label className="input-label">Telegram</label>
                         <div className="telegram-input-wrapper">
                           <span className="telegram-prefix">@</span>
@@ -597,8 +527,8 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                             required
                           />
                         </div>
-                      </div>)
-                    }
+                      </div>
+                    )}
                   </div>
 
                   {message && (
@@ -626,7 +556,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
               ) : (
                 // Форма смены пароля (шаг 1 или 2)
                 <div>
-                  
                   {passwordStep === 1 ? (
                     // Шаг 1: Ввод нового пароля
                     <div className="password-step-1">

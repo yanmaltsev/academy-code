@@ -1,5 +1,4 @@
 const express = require('express');
-const multer = require('multer');
 const { getUserProfile,
         updateUserProfile,
         getUserProgress,
@@ -16,25 +15,8 @@ const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Настройка Multer для временного хранения файлов
-const upload = multer({ 
-  dest: 'uploads/temp/',
-  limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB
-  },
-  fileFilter: function (req, file, cb) {
-    // Проверяем тип файла
-    const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-    if (allowedMimes.includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error('Разрешены только изображения (JPEG, PNG, GIF)'), false);
-    }
-  }
-});
-
 router.get('/profile', authenticateToken, getUserProfile);
-router.put('/profile', authenticateToken, upload.single('profilePhoto'), updateUserProfile);
+router.put('/profile', authenticateToken, updateUserProfile);
 router.get('/progress', authenticateToken, getUserProgress);
 router.put('/subscription', updateSubscriptionDate);
 router.get('/positions', authenticateToken, getPositions);
