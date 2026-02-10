@@ -54,7 +54,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     };
     img.onerror = () => {
       // Если фото не существует, используем заглушку
-      setPreviewUrl('/images/profile/default.jpeg');
+      setPreviewUrl('/images/profile/default.jpg');
     };
     img.src = photoUrl;
   };
@@ -63,7 +63,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/profile', {
+      const response = await fetch('http://localhost:5000/api/user/profile', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -160,7 +160,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
         formData.append('profilePhoto', selectedFile);
       }
 
-      const response = await fetch('/api/user/profile', {
+      const response = await fetch('http://localhost:5000/api/user/profile', {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -196,7 +196,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     try {
       // Проверяем, есть ли у пользователя chat_id
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/check-telegram-chat', {
+      const response = await fetch('http://localhost:5000/api/user/check-telegram-chat', {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -240,7 +240,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/password/request-change', {
+      const response = await fetch('http://localhost:5000/api/user/password/request-change', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -279,7 +279,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/password/confirm-change', {
+      const response = await fetch('http://localhost:5000/api/user/password/confirm-change', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -388,7 +388,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                 // Основная информация профиля
                 <>
                   <div className="profile-fields-grid">
-                    <div className="profile-field">
+                    {/* <div className="profile-field">
                       <label className="input-label">Фотография</label>
                       <div className="profile-photo-upload">
                         <div className="profile-photo-preview">
@@ -431,7 +431,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                           )}
                         </div>
                       </div>
-                    </div>
+                    </div> */}
 
                     <div className="profile-field">
                       <label className="input-label">
