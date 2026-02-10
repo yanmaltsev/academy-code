@@ -383,22 +383,20 @@ const HomePage = () => {
                     </div>
                     <div className="video-container">
                       <div>
-                        <iframe
-                          src="https://player.vimeo.com/video/1144901535?badge=0&autopause=0&player_id=0&app_id=58479"
-                          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-                          referrerPolicy="strict-origin-when-cross-origin"
-                          style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            width: '100%',
-                            height: '100%',
-                            border: '1px solid white'
-                          }}
-                          title="Как жить с НДС в 2026 году?"
+                        <iframe 
+                          src={`https://kinescope.io/embed/4n7Jz1JY6XKUQHdCu1SFy6`}
+                          allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock;"
                           allowFullScreen
-                          className="video"
-                        ></iframe>
+                          style={{
+                            position: "absolute", 
+                            width: "100%", 
+                            height: "100%", 
+                            top: "0", 
+                            left: "0",
+                            borderWidth: "0px"
+                          }}
+                          title="Превью"
+                        />
                       </div>
                     </div>
                 </div>
