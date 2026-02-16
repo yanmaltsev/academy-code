@@ -217,7 +217,7 @@ const Header = () => {
           <div className="header-content">
             {/* Логотип */}
             <img 
-              src="/images/logo.png" 
+              src="/images/logo1.png" 
               alt="Автократия" 
               className="logo-image"
               onClick={openMainPage}
