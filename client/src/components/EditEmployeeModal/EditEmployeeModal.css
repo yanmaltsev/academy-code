@@ -3,3 +3,41 @@
 .form-edit{
     padding: 24px;
 }
+
+.access-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.access-table th {
+    padding: 8px;
+    text-align: center;
+    font-weight: var(--font-weight-bold);
+    color: var(--text-dark);
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.access-table td {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+.access-table tr:last-child td {
+    border-bottom: none;
+}
+
+.radio-cell {
+    text-align: center;
+}
+
+.radio-input {
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+    accent-color: var(--primary-color)
+}
+
+.radio-input:hover {
+    transform: scale(1.1);
+}

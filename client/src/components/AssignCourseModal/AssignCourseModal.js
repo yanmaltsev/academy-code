@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './AssignCourseModal.css';
+import CustomTooltip from '../UI/CustomTooltip/CustomTooltip';
 
 const AssignCourseModal = ({ 
   isOpen, 
@@ -9,7 +10,6 @@ const AssignCourseModal = ({
   const [employees, setEmployees] = useState([]);
   const [selectedEmployees, setSelectedEmployees] = useState([]);
   const [initialSelected, setInitialSelected] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -23,7 +23,6 @@ const AssignCourseModal = ({
   }, [isOpen, JSON.stringify(courseIds)]);
 
   const loadEmployees = async () => {
-    setLoading(true);
     try {
       const token = localStorage.getItem('token');
       
@@ -60,8 +59,6 @@ const AssignCourseModal = ({
     } catch (error) {
       console.error('Ошибка загрузки сотрудников:', error);
       setMessage('Ошибка подключения к серверу');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -75,11 +72,23 @@ const AssignCourseModal = ({
     });
   };
 
-  const handleSelectAll = () => {
-    if (selectedEmployees.length === employees.length) {
-      setSelectedEmployees([]);
+  const handleSelectAllInGroup = (groupEmployeeIds, checked) => {
+    if (checked) {
+      // Добавляем всех сотрудников группы к выбранным
+      setSelectedEmployees(prev => {
+        const newSelection = [...prev];
+        groupEmployeeIds.forEach(id => {
+          if (!newSelection.includes(id)) {
+            newSelection.push(id);
+          }
+        });
+        return newSelection;
+      });
     } else {
-      setSelectedEmployees(employees.map(emp => emp.id));
+      // Удаляем всех сотрудников группы из выбранных
+      setSelectedEmployees(prev => 
+        prev.filter(id => !groupEmployeeIds.includes(id))
+      );
     }
   };
 
@@ -157,8 +166,34 @@ const AssignCourseModal = ({
   if (!isOpen) return null;
 
   const hasUnsavedChanges = hasChanges();
-  const allSelected = employees.length > 0 && selectedEmployees.length === employees.length;
-  const someSelected = selectedEmployees.length > 0 && selectedEmployees.length < employees.length;
+
+  // Разделяем сотрудников на группы для режима одного курса
+  const getGroupedEmployees = () => {
+    if (isMultipleCourses) {
+      // Для множественного выбора все сотрудники в одной группе
+      return {
+        unassigned: employees,
+        assigned: []
+      };
+    } else {
+      const unassigned = employees.filter(emp => !emp.is_assigned);
+      const assigned = employees.filter(emp => emp.is_assigned);
+      return { unassigned, assigned };
+    }
+  };
+
+  const { unassigned, assigned } = getGroupedEmployees();
+
+  // Проверяем, выбраны ли все сотрудники в группе
+  const areAllSelectedInGroup = (groupEmployeeIds) => {
+    return groupEmployeeIds.length > 0 && groupEmployeeIds.every(id => selectedEmployees.includes(id));
+  };
+
+  // Проверяем, выбран ли хотя бы один сотрудник в группе
+  const areSomeSelectedInGroup = (groupEmployeeIds) => {
+    return groupEmployeeIds.some(id => selectedEmployees.includes(id)) &&
+           !groupEmployeeIds.every(id => selectedEmployees.includes(id));
+  };
 
   return (
     <div className="modal-overlay" onMouseDown={onClose}>
@@ -166,7 +201,7 @@ const AssignCourseModal = ({
         
         <div className="modal-header">
           <h2 className="modal-title">
-            {isMultipleCourses ? 'Назначить все курсы (' + courses.length + ')' : 'Назначить курс "'+ courses[0].name + '"'}
+            {isMultipleCourses ? 'Назначить все курсы (' + courses.length + ')' : courses[0]?.name}
           </h2>
           <button className="close-button" onClick={onClose}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -177,52 +212,96 @@ const AssignCourseModal = ({
 
         <div className="modal-body">
           <div className="employees-section">
-            <div className="section-header">
-              <h4 className="section-title">
-                Сотрудники
-              </h4>
-            </div>
-
-            {/* Общий чекбокс "Выбрать всех" */}
-            {employees.length > 0 && (
-              <div className="select-all-checkbox">
-                <label className="select-all-label">
-                  <input
-                    type="checkbox"
-                    className="employee-checkbox"
-                    checked={allSelected}
-                    ref={(input) => {
-                      if (input) {
-                        input.indeterminate = someSelected;
-                      }
-                    }}
-                    onChange={handleSelectAll}
-                  />
-                  <span className="select-all-text">Выбрать всех</span>
-                </label>
+            
+            {/* Группа неназначенных сотрудников */}
+            {unassigned.length > 0 && (
+              <div className="employee-group">
+                <div className="group-header">
+                  <label className="group-header-label">
+                    <h3>Назначить материал</h3>
+                    <input
+                      type="checkbox"
+                      className="select-all-checkbox"
+                      checked={areAllSelectedInGroup(unassigned.map(emp => emp.id))}
+                      ref={(input) => {
+                        if (input) {
+                          input.indeterminate = areSomeSelectedInGroup(unassigned.map(emp => emp.id));
+                        }
+                      }}
+                      onChange={(e) => handleSelectAllInGroup(
+                        unassigned.map(emp => emp.id),
+                        e.target.checked
+                      )}
+                    />Выбрать всех
+                  </label>
+                </div>
+                <div className="employees-list">
+                  {unassigned.map((employee) => (
+                    <label key={`unassigned-${employee.id}`} className="employee-item">
+                      <input
+                        type="checkbox"
+                        checked={selectedEmployees.includes(employee.id)}
+                        onChange={() => handleEmployeeSelect(employee.id)}
+                        className="employee-checkbox"
+                      />
+                      <div className="employee-info">
+                        <span className="employee-name">
+                          {employee.name} {employee.surname}
+                        </span>
+                        <span className="employee-position">
+                          {employee.position}
+                        </span>
+                      </div>
+                    </label>
+                  ))}
+                </div>
               </div>
             )}
 
-            <div className="employees-list">
-              {employees.map((employee) => (
-                <label key={employee.id} className="employee-item">
-                  <input
-                    type="checkbox"
-                    checked={selectedEmployees.includes(employee.id)}
-                    onChange={() => handleEmployeeSelect(employee.id)}
-                    className="employee-checkbox"
-                  />
-                  <div className="employee-info">
-                    <span className="employee-name">
-                      {employee.name} {employee.surname}
-                    </span>
-                    <span className="employee-position">
-                      {employee.position}
-                    </span>
-                  </div>
-                </label>
-              ))}
-            </div>
+            {/* Группа назначенных сотрудников */}
+            {assigned.length > 0 && (
+              <div className="employee-group">
+                <div className="group-header">
+                  <label className="group-header-label">
+                    <h3>Снять материал</h3>
+                    <input
+                      type="checkbox"
+                      className="select-all-checkbox"
+                      checked={areAllSelectedInGroup(assigned.map(emp => emp.id))}
+                      ref={(input) => {
+                        if (input) {
+                          input.indeterminate = areSomeSelectedInGroup(assigned.map(emp => emp.id));
+                        }
+                      }}
+                      onChange={(e) => handleSelectAllInGroup(
+                        assigned.map(emp => emp.id),
+                        e.target.checked
+                      )}
+                    />Выбрать всех
+                  </label>
+                </div>
+                <div className="employees-list">
+                  {assigned.map((employee) => (
+                    <label key={`assigned-${employee.id}`} className="employee-item">
+                      <input
+                        type="checkbox"
+                        checked={selectedEmployees.includes(employee.id)}
+                        onChange={() => handleEmployeeSelect(employee.id)}
+                        className="employee-checkbox"
+                      />
+                      <div className="employee-info">
+                        <span className="employee-name">
+                          {employee.name} {employee.surname}
+                        </span>
+                        <span className="employee-position">
+                          {employee.position}
+                        </span>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {employees.length === 0 && (
               <div className="not-found">
@@ -245,13 +324,20 @@ const AssignCourseModal = ({
               >
                 Отмена
               </button>
-              <button 
-                className="button button-primary"
-                onClick={handleAssign}
-                disabled={submitting || !hasUnsavedChanges}
-              >
-                {submitting ? 'Сохранение...' : 'Сохранить'}
-              </button>
+              <CustomTooltip 
+                text={!hasUnsavedChanges ? "Внесите изменения" : ""}
+                position="top"
+                width="158px"
+                delay={200}
+              > 
+                <button 
+                  className="button button-primary"
+                  onClick={handleAssign}
+                  disabled={submitting || !hasUnsavedChanges}
+                >
+                  {submitting ? 'Сохранение...' : 'Сохранить'}
+                </button>
+              </CustomTooltip>
             </div>
           )}
         </div>

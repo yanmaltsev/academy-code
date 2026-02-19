@@ -398,6 +398,12 @@ body {
   background-position: center;
 }
 
+/* Вид */
+.view-mode-buttons {
+  display: flex;
+  gap: 4px;
+}
+
 /* Уведомление об ошибке */
 .error-message {
   background: #fee;

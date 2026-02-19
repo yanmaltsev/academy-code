@@ -15,6 +15,7 @@ const Header = () => {
   const [userProfile, setUserProfile] = useState(null);
   const [remainingDays, setRemainingDays] = useState(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [pageAccess, setPageAccess] = useState({}); // Права доступа к страницам
   const profileDropdownRef = useRef(null);
 
   useEffect(() => {
@@ -23,6 +24,7 @@ const Header = () => {
       const parsedUser = JSON.parse(userData);
       setUser(parsedUser);
       loadUserProfile(parsedUser);
+      loadUserAccess(parsedUser.id);
     }
   }, []);
 
@@ -48,8 +50,63 @@ const Header = () => {
     }
   };
 
+  // Загрузка прав доступа пользователя
+  const loadUserAccess = async (userId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`/api/user/access`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        // Преобразуем массив доступа в объект для удобства
+        const accessMap = {};
+        data.access.forEach(item => {
+          accessMap[item.id_page] = item.id_access;
+        });
+        setPageAccess(accessMap);
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки прав доступа:', error);
+    }
+  };
+
+  // Проверка доступа к странице
+  const hasPageAccess = (pageName, requiredAccess = 1) => {
+    // Если пользователь LPR или директор, даем полный доступ
+    if (user?.positions?.some(position => 
+      position?.name === 'lpr' || position?.name === 'director'
+    )) {
+      return true;
+    }
+
+    // Ищем ID страницы по имени
+    const pageIds = {
+      'employees': 2,
+      'disk': 1
+    };
+
+    const pageId = pageIds[pageName];
+    if (!pageId) return false;
+
+    // Проверяем наличие доступа в таблице access
+    const access = pageAccess[pageId];
+    return access !== undefined && access >= requiredAccess;
+  };
+
   const openMainPage = () => {
-    navigate(`/`);
+    // Если мы уже на главной, делаем reload
+    if (location.pathname === '/') {
+      window.location.reload();
+    } else {
+      // Если не на главной, переходим на главную и делаем reload
+      window.location.href = '/';
+    }
   };
 
   const openAuthModal = () => {
@@ -82,6 +139,7 @@ const Header = () => {
     localStorage.removeItem('token');
     setUser(null);
     setUserProfile(null);
+    setPageAccess({});
     closeProfileDropdown();
     window.location.reload();
   };
@@ -89,6 +147,7 @@ const Header = () => {
   const handleLoginSuccess = (userData) => {
     setUser(userData);
     loadUserProfile(userData);
+    loadUserAccess(userData.id);
     closeAuthModal();
   };
 
@@ -187,6 +246,12 @@ const Header = () => {
     return isActive || path.includes('/employee');
   };
 
+  // Функция для проверки активного состояния ссылки "Диск"
+  const isDiskActive = (isActive) => {
+    const path = location.pathname;
+    return isActive || path.includes('/disk');
+  };
+
   const isSubscriptionClickable = () => {
     if (!userProfile || !userProfile.unsubscription_until) return false;
     
@@ -243,8 +308,21 @@ const Header = () => {
                 >
                   Обучение
                 </NavLink>
+
+                {/* Показываем ссылку на Диск если есть доступ */}
+                {hasPageAccess('disk', 1) && (
+                  <NavLink 
+                    to="/disk" 
+                    className={({ isActive }) => 
+                      `nav-link ${isDiskActive(isActive) ? 'nav-link-active' : ''}`
+                    }
+                  >
+                    Диск
+                  </NavLink>
+                )}
                 
-                {user?.positions?.some(position => position?.name === 'lpr' || position?.name === 'director') && (
+                {/* Показываем ссылку на Сотрудников если есть доступ */}
+                {hasPageAccess('employees', 1) && (
                   <NavLink 
                     to="/employees" 
                     className={({ isActive }) => 

@@ -14,6 +14,7 @@ import TestPage from './pages/TestPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import AdditionalMaterialsPage from './pages/AdditionalMaterialsPage';
 import AdditionalFilePage from './pages/AdditionalFilePage';
+import DiskPage from './pages/DiskPage';
 import './styles/globals.css';
 
 function App() {
@@ -80,6 +81,8 @@ function App() {
           <Route path="/additional-materials/:courseId" element={<Layout><AdditionalMaterialsPage /></Layout>} />
           <Route path="/course/:courseId/test/:lessonId" element={<Layout><TestPage /></Layout>} />
           <Route path="/course/:courseId/report" element={<Layout><CourseReportPage /></Layout>} />
+          <Route path="/disk" element={<Layout><DiskPage /></Layout>} />
+          <Route path="/disk/folder/:folderId" element={<Layout><DiskPage /></Layout>} />
         </Routes>
       </div>
     </Router>

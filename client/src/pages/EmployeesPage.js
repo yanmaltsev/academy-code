@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AddEmployeeModal from '../components/AddEmployeeModal/AddEmployeeModal';
 import EditEmployeeModal from '../components/EditEmployeeModal/EditEmployeeModal';
+import CustomTooltip from '../components/UI/CustomTooltip/CustomTooltip';
 import './EmployeesPage.css';
 
 const EmployeesPage = () => {
   document.title = `Сотрудники | Академия Автократии`;
+  const navigate = useNavigate();
   const [employees, setEmployees] = useState([]);
   const [filteredEmployees, setFilteredEmployees] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -16,10 +18,14 @@ const EmployeesPage = () => {
   const [expandedEmployeeId, setExpandedEmployeeId] = useState(null);
   const [employeeDetails, setEmployeeDetails] = useState({});
   const [loadingDetails, setLoadingDetails] = useState({});
+  const [userAccess, setUserAccess] = useState(null);
+  const [isLprOrDirector, setIsLprOrDirector] = useState(false);
+  const [accessChecked, setAccessChecked] = useState(false);
 
   const userData = localStorage.getItem('user');
   const token = localStorage.getItem('token');
   
+  // Проверка авторизации
   useEffect(() => {
     if (!userData || !token) {
       localStorage.removeItem('token');
@@ -48,9 +54,71 @@ const EmployeesPage = () => {
     }
   }, [userData, token]);
 
+  // Проверка должностей пользователя
+  const checkUserPositions = () => {
+    try {
+      const user = JSON.parse(userData);
+      const hasLprOrDirector = user?.positions?.some(position => 
+        position?.name === 'lpr'
+      );
+      setIsLprOrDirector(hasLprOrDirector);
+      return hasLprOrDirector;
+    } catch (error) {
+      console.error('Ошибка проверки должностей:', error);
+      return false;
+    }
+  };
+
+  // Загрузка прав доступа пользователя
+  const loadUserAccess = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('/api/user/access', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        const employeesAccess = data.access.find(item => item.id_page === 2);
+        setUserAccess(employeesAccess?.id_access || null);
+        
+        const hasLprDir = checkUserPositions();
+        
+        // Проверяем доступ после получения всех данных
+        if (!employeesAccess && !hasLprDir) {
+          navigate('/');
+        }
+      }
+      setAccessChecked(true);
+    } catch (error) {
+      console.error('Ошибка загрузки прав доступа:', error);
+      setAccessChecked(true);
+    }
+  };
+
   useEffect(() => {
-    loadEmployees();
+    loadUserAccess();
   }, []);
+
+  // Проверка, есть ли доступ на изменение
+  const hasEditAccess = () => {
+    return isLprOrDirector || userAccess === 2;
+  };
+
+  // Проверка, есть ли доступ на просмотр
+  const hasViewAccess = () => {
+    return isLprOrDirector || userAccess === 1 || userAccess === 2;
+  };
+
+  useEffect(() => {
+    if (accessChecked && hasViewAccess()) {
+      loadEmployees();
+    }
+  }, [accessChecked, userAccess, isLprOrDirector]);
 
   useEffect(() => {
     if (searchQuery.trim() === '') {
@@ -177,6 +245,8 @@ const EmployeesPage = () => {
 
   // Обработчик клика по карточке сотрудника
   const handleEmployeeClick = async (employee) => {
+    if (!hasViewAccess()) return;
+    
     if (expandedEmployeeId === employee.id) {
       // Сворачиваем, если уже развернут
       setExpandedEmployeeId(null);
@@ -189,6 +259,7 @@ const EmployeesPage = () => {
 
   // Открываем модальное окно для добавления сотрудника
   const handleAddEmployee = () => {
+    if (!hasEditAccess()) return;
     setIsAddModalOpen(true);
   };
 
@@ -209,6 +280,7 @@ const EmployeesPage = () => {
 
   const handleEditEmployee = (employee, e) => {
     e.stopPropagation();
+    if (!hasEditAccess()) return;
     setSelectedEmployee(employee);
     setIsEditModalOpen(true);
   };
@@ -224,6 +296,8 @@ const EmployeesPage = () => {
 
   // Сбросить прогресс сотрудника
   const handleResetProgress = async (employeeId) => {
+    if (!hasEditAccess()) return;
+    
     if (!window.confirm('Вы уверены, что хотите сбросить прогресс сотрудника? Это действие нельзя отменить.')) {
       return;
     }
@@ -255,6 +329,8 @@ const EmployeesPage = () => {
 
   // Назначить курс сотруднику
   const handleAssignCourse = async (employeeId, courseId) => {
+    if (!hasEditAccess()) return;
+    
     try {
       const token = localStorage.getItem('token');
       
@@ -276,6 +352,7 @@ const EmployeesPage = () => {
 
       if (data.success) {
         // Обновляем данные сотрудника
+        alert('Курс успешно назначен');
         await loadEmployees();
         await loadEmployeeDetails(employeeId);
       } else {
@@ -434,6 +511,24 @@ const EmployeesPage = () => {
     );
   };
 
+  // Показываем загрузку пока проверяется доступ
+  if (!accessChecked) {
+    return (
+      <div className="page">
+        <div className="container">
+          <div className="loading">Проверка доступа...</div>
+        </div>
+      </div>
+    );
+  }
+
+  // Если нет доступа к просмотру, не рендерим страницу
+  if (!hasViewAccess()) {
+    return null;
+  }
+
+  const canEdit = hasEditAccess();
+
   return (
     <div className="page">
       <div className="container">
@@ -453,7 +548,17 @@ const EmployeesPage = () => {
                 className="form-input"
               />
             </div>
-            <button className="button button-primary" onClick={handleAddEmployee}>
+            <CustomTooltip 
+              text={!canEdit ? 'Недостаточно прав' : ''}
+              position="top"
+              width="180px"
+              delay={200}
+            >
+              <button 
+              className="button button-primary"
+              onClick={handleAddEmployee}
+              disabled={!canEdit}
+            >
               <svg className="add-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 <circle cx="8.5" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -461,6 +566,7 @@ const EmployeesPage = () => {
               </svg>
               <span className="add-text">Добавить</span>
             </button>
+            </CustomTooltip>
           </div>
         </div>
 
@@ -502,19 +608,47 @@ const EmployeesPage = () => {
                       <div className="employee-card-hidden">
                         <div className='employee-card-hidden-button'>
                           <div className="type-toggle">
-                            <button className={`toggle-option ${details?.activeTab === 'courses' ? 'active' : ''}`} onClick={(e) => {e.stopPropagation(); handleTabChange(employee.id, 'courses');}}>
+                            <button 
+                              className={`toggle-option ${details?.activeTab === 'courses' ? 'active' : ''}`} 
+                              onClick={(e) => {e.stopPropagation(); handleTabChange(employee.id, 'courses');}}
+                            >
                               Курсы
                             </button>
-                            <button className={`toggle-option ${details?.activeTab === 'activity' ? 'active' : ''}`} onClick={(e) => {e.stopPropagation(); handleTabChange(employee.id, 'activity');}}>
+                            <button 
+                              className={`toggle-option ${details?.activeTab === 'activity' ? 'active' : ''}`} 
+                              onClick={(e) => {e.stopPropagation(); handleTabChange(employee.id, 'activity');}}
+                            >
                               Активность
                             </button>
                           </div>
-                          <button className="edit-button button button-white" onClick={(e) => handleEditEmployee(employee, e)}>
-                            Редактировать
-                          </button>
-                          <button className="button button-white reset-progress-btn" onClick={(e) => {e.stopPropagation(); handleResetProgress(employee.id);}}>
-                            Сбросить прогресс
-                          </button>
+                          <CustomTooltip 
+                            text={!canEdit ? 'Недостаточно прав' : ''}
+                            position="top"
+                            width="180px"
+                            delay={200}
+                          >
+                            <button 
+                              className="edit-button button button-white"
+                              onClick={(e) => handleEditEmployee(employee, e)}
+                              disabled={!canEdit}
+                            >
+                              Редактировать
+                            </button>
+                          </CustomTooltip>
+                          <CustomTooltip 
+                            text={!canEdit ? 'Недостаточно прав' : ''}
+                            position="top"
+                            width="180px"
+                            delay={200}
+                          >
+                            <button 
+                              className="button button-white reset-progress-btn"
+                              onClick={(e) => {e.stopPropagation(); handleResetProgress(employee.id);}}
+                              disabled={!canEdit}
+                            >
+                              Сбросить прогресс
+                            </button>
+                          </CustomTooltip>
                         </div>
                         <div className="employee-details-section">
                           {loadingDetails[employee.id] ? (
@@ -556,7 +690,7 @@ const EmployeesPage = () => {
                                                 <div className="progress-label">Изучено уроков</div>
                                               </div>
                                             </div>
-                                            {course.total_lessons_test != 0 &&
+                                            {course.total_lessons_test !== 0 &&
                                               (<div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                                 <CircularProgress 
                                                   progress={testProgress} 
@@ -569,7 +703,7 @@ const EmployeesPage = () => {
                                                 </div>
                                               </div>)
                                             }
-                                            {course.avg_test_score_percentage != 0 &&
+                                            {course.avg_test_score_percentage !== 0 &&
                                               (<div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                                 <CircularProgress 
                                                   progress={course.avg_test_score_percentage} 
@@ -611,18 +745,24 @@ const EmployeesPage = () => {
                                             <span className="lessons-count">{unassignedCourse.ru_name}</span>
                                           </div>
                                         </div>
-                                        <div style={{
-                                              display: 'flex',
-                                              alignItems: 'center'}}>
-                                          <button 
-                                            className="button button-primary"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              handleAssignCourse(employee.id, unassignedCourse.id);
-                                            }}
+                                        <div style={{display: 'flex', alignItems: 'center'}}>
+                                          <CustomTooltip 
+                                            text={!canEdit ? 'Недостаточно прав' : ''}
+                                            position="top"
+                                            width="180px"
+                                            delay={200}
                                           >
-                                            Назначить
-                                          </button>
+                                            <button 
+                                              className="button button-primary"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleAssignCourse(employee.id, unassignedCourse.id);
+                                              }}
+                                              disabled={!canEdit}
+                                            >
+                                              Назначить
+                                            </button>
+                                          </CustomTooltip>
                                         </div>
                                       </div>
                                     ))}
@@ -674,13 +814,13 @@ const EmployeesPage = () => {
       </div>
       
       <AddEmployeeModal 
-        isOpen={isAddModalOpen}
+        isOpen={isAddModalOpen && canEdit}
         onClose={handleCloseAddModal}
         onEmployeeAdded={handleEmployeeAdded}
       />
 
       <EditEmployeeModal 
-        isOpen={isEditModalOpen}
+        isOpen={isEditModalOpen && canEdit}
         onClose={handleCloseEditModal}
         employee={selectedEmployee}
         onEmployeeUpdated={handleEmployeeUpdated}

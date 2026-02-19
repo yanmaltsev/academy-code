@@ -51,8 +51,34 @@ const sendFeedback = async (req, res) => {
             message: 'Ошибка сервера при сохранении обратной связи'
         });
     }
-}
+};
+
+// Получаем страницы
+const getPages = async (req, res) => {
+  try {
+    const query = `
+      SELECT id, name 
+      FROM pages 
+      ORDER BY id
+    `;
+
+    const result = await pool.query(query);
+
+    res.json({
+      success: true,
+      pages: result.rows
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения страниц:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении страниц'
+    });
+  }
+};
 
 module.exports = {
-    sendFeedback
+    sendFeedback,
+    getPages
 };

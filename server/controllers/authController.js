@@ -129,6 +129,7 @@ const authUser = async (req, res) => {
             { 
                 id: user.id, 
                 login: user.login,
+                company_id: user.id_company,
                 positions: userPositions.map(p => p.id),
             },
             process.env.JWT_SECRET,

@@ -1,16 +1,7 @@
 @import '../../styles/variables.css';
 
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 16px 0px;
-}
-
-.section-title {
-  margin: 0;
-  font-size: 20px;
-  color: var(--text-dark);
+.employees-section{
+  margin-top: 24px;
 }
 
 .employees-list {
@@ -73,11 +64,7 @@
   color: var(--text-primary);
 }
 
-.select-all-label{
-  align-items: center;
-  display: flex;
-}
-
 .select-all-checkbox{
-  padding: 0px 0px 12px 12px;
+  margin: 0px 12px 12px 0px;
+  accent-color: var(--primary-color);
 }

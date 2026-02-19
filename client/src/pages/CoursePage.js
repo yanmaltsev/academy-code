@@ -367,47 +367,58 @@ const CoursePage = () => {
                     </div>
 
                     <div className="lessons-list">
-                        {sortedModuleIds.map((moduleId, index) => (
+                        {sortedModuleIds.map((moduleId, moduleIndex) => (
                             <div key={moduleId} className="module-section">
                                 {/* Заголовок модуля */}
                                 <div className="module-info">
-                                    {getModuleName(moduleId, index+1)}
+                                    {getModuleName(moduleId, moduleIndex+1)}
                                     {getModuleDescription(moduleId) && (
                                         getModuleDescription(moduleId)
                                     )}
                                 </div>
                                 
-                                {/* Уроки модуля */}
-                                {lessonsByModule[moduleId].map((lesson, index) => (
-                                    <div key={lesson.id} className="card" onClick={() => handleLessonAction(lesson)}>
-                                        <div className="lesson-left">
-                                            <div className="lesson-icon">
-                                                {getLessonIcon(lesson.type)}
-                                            </div>
-                                            <div className="lesson-info">
-                                                <h3 className="h3" style={{marginBottom:'4px'}}>
-                                                    {index+1}. {lesson.name}
-                                                </h3>
-                                                <div className="lesson-details">
-                                                    <span className="lesson-type">
-                                                        {lesson.type_name}
-                                                    </span>
-                                                    {getLessonAdditionalInfo(lesson) && (
-                                                        <>
-                                                            <span className="lesson-separator"> · </span>
-                                                            <span className="lesson-additional">
-                                                                {getLessonAdditionalInfo(lesson)}
+                                {/* Уроки модуля с правильной нумерацией (тесты без номера, но счетчик продолжается) */}
+                                {(() => {
+                                    let lessonCounter = 1;
+                                    return lessonsByModule[moduleId].map((lesson) => {
+                                        const isLesson = lesson.type === 1 || lesson.type === 2; // видео или файл
+                                        const currentNumber = isLesson ? lessonCounter : null;
+                                        if (isLesson) {
+                                            lessonCounter++;
+                                        }
+                                        
+                                        return (
+                                            <div key={lesson.id} className="card" onClick={() => handleLessonAction(lesson)}>
+                                                <div className="lesson-left">
+                                                    <div className="lesson-icon">
+                                                        {getLessonIcon(lesson.type)}
+                                                    </div>
+                                                    <div className="lesson-info">
+                                                        <h3 className="h3" style={{marginBottom:'4px'}}>
+                                                            {currentNumber ? `${currentNumber}. ` : ''}{lesson.name}
+                                                        </h3>
+                                                        <div className="lesson-details">
+                                                            <span className="lesson-type">
+                                                                {lesson.type_name}
                                                             </span>
-                                                        </>
-                                                    )}
+                                                            {getLessonAdditionalInfo(lesson) && (
+                                                                <>
+                                                                    <span className="lesson-separator"> · </span>
+                                                                    <span className="lesson-additional">
+                                                                        {getLessonAdditionalInfo(lesson)}
+                                                                    </span>
+                                                                </>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="lesson-right">
+                                                    {getActionButton(lesson)}
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div className="lesson-right">
-                                            {getActionButton(lesson)}
-                                        </div>
-                                    </div>
-                                ))}
+                                        );
+                                    });
+                                })()}
                             </div>
                         ))}
 

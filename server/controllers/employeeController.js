@@ -232,6 +232,31 @@ const addEmployee = async (req, res) => {
       );
     }
 
+    // Определяем, является ли сотрудник руководителем
+    const isDirector = positions.some(posId => [4, 5].includes(posId));
+
+    // Добавляем права доступа в таблицу access
+    if (isDirector) {
+      // Для руководителей:
+      // - Страница "Сотрудники" (id_page=2) - доступ на изменение (id_access=2)
+      // - Страница "Диск" (id_page=1) - доступ на просмотр (id_access=1)
+      await pool.query(
+        'INSERT INTO access (id_user, id_page, id_access) VALUES ($1, $2, $3)',
+        [newUserId, 2, 2] // Сотрудники - изменение
+      );
+      await pool.query(
+        'INSERT INTO access (id_user, id_page, id_access) VALUES ($1, $2, $3)',
+        [newUserId, 1, 1] // Диск - просмотр
+      );
+    } else {
+      // Для обычных сотрудников:
+      // - Только доступ к диску на просмотр (id_page=1, id_access=1)
+      await pool.query(
+        'INSERT INTO access (id_user, id_page, id_access) VALUES ($1, $2, $3)',
+        [newUserId, 1, 1] // Диск - просмотр
+      );
+    }
+
     // Завершаем транзакцию
     await pool.query('COMMIT');
 
@@ -390,24 +415,6 @@ const resetEmployeeProgress = async (req, res) => {
   const userId = req.user.id;
 
   try {
-    // Проверяем, является ли пользователь LPR
-    const checkLPRQuery = `
-      SELECT EXISTS(
-        SELECT 1 FROM users_positions up
-        JOIN positions p ON up.id_position = p.id
-        WHERE up.id_user = $1 AND p.name = 'lpr'
-      ) as is_lpr
-    `;
-    
-    const lprResult = await pool.query(checkLPRQuery, [userId]);
-
-    if (!lprResult.rows[0].is_lpr) {
-      return res.status(403).json({
-        success: false,
-        message: 'Доступ запрещен. Только LPR может сбрасывать прогресс'
-      });
-    }
-
     // Проверяем, что сотрудник существует и принадлежит той же компании
     const companyQuery = 'SELECT id_company FROM users WHERE id = $1';
     const companyResult = await pool.query(companyQuery, [userId]);
@@ -475,24 +482,6 @@ const deleteEmployee = async (req, res) => {
   const userId = req.user.id;
 
   try {
-    // Проверяем, является ли пользователь LPR
-    const checkLPRQuery = `
-      SELECT EXISTS(
-        SELECT 1 FROM users_positions up
-        JOIN positions p ON up.id_position = p.id
-        WHERE up.id_user = $1 AND (p.name = 'lpr' OR p.name = 'director')
-      ) as is_lpr
-    `;
-    
-    const lprResult = await pool.query(checkLPRQuery, [userId]);
-
-    if (!lprResult.rows[0].is_lpr) {
-      return res.status(403).json({
-        success: false,
-        message: 'Доступ запрещен. Только собственник или директор может удалять сотрудников'
-      });
-    }
-
     // Проверяем, что сотрудник существует и принадлежит той же компании
     const companyQuery = 'SELECT id_company FROM users WHERE id = $1';
     const companyResult = await pool.query(companyQuery, [userId]);
@@ -540,8 +529,11 @@ const deleteEmployee = async (req, res) => {
     
     // 3. users_positions (должности)
     await pool.query('DELETE FROM users_positions WHERE id_user = $1', [employeeId]);
+
+    // 4. access (доступы)
+    await pool.query('DELETE FROM access WHERE id_user = $1', [employeeId]);
     
-    // 4. users (сам пользователь)
+    // 5. users (сам пользователь)
     await pool.query('DELETE FROM users WHERE id = $1', [employeeId]);
 
     // Завершаем транзакцию
@@ -680,7 +672,7 @@ const getEmployeeUnassignedCourses = async (req, res) => {
 
 const updateEmployee = async (req, res) => {
   const { employeeId } = req.params;
-  const { name, surname, login, positions, password } = req.body;
+  const { name, surname, login, positions, password, pageAccess } = req.body;
   const userId = req.user.id;
 
   try {
@@ -795,6 +787,20 @@ const updateEmployee = async (req, res) => {
         'INSERT INTO users_positions (id_user, id_position) VALUES ($1, $2)',
         [employeeId, positionId]
       );
+    }
+
+    // Обновляем права доступа к страницам
+    // 1. Удаляем все существующие права доступа для сотрудника
+    await pool.query('DELETE FROM access WHERE id_user = $1', [employeeId]);
+    
+    // 2. Добавляем новые права доступа из pageAccess
+    if (pageAccess && Object.keys(pageAccess).length > 0) {
+      for (const [pageId, accessId] of Object.entries(pageAccess)) {
+        await pool.query(
+          'INSERT INTO access (id_user, id_page, id_access) VALUES ($1, $2, $3)',
+          [employeeId, pageId, accessId]
+        );
+      }
     }
 
     // Завершаем транзакцию
@@ -923,6 +929,66 @@ const getEmployeeRating = async (req, res) => {
   }); 
 }
 
+
+const getEmployeeAccess = async (req, res) => {
+  const { employeeId } = req.params;
+  const userId = req.user.id;
+
+  try {
+    // Проверяем права доступа
+    const checkAccessQuery = `
+      SELECT u1.id_company 
+      FROM users u1
+      WHERE u1.id = $1
+    `;
+    const checkAccessResult = await pool.query(checkAccessQuery, [userId]);
+
+    if (checkAccessResult.rows.length === 0) {
+      return res.status(403).json({
+        success: false,
+        message: 'Доступ запрещен'
+      });
+    }
+
+    const companyId = checkAccessResult.rows[0].id_company;
+
+    // Проверяем, что сотрудник существует и принадлежит той же компании
+    const employeeQuery = `
+      SELECT id FROM users 
+      WHERE id = $1 AND id_company = $2
+    `;
+    const employeeResult = await pool.query(employeeQuery, [employeeId, companyId]);
+
+    if (employeeResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Сотрудник не найден или доступ запрещен'
+      });
+    }
+
+    // Получаем права доступа сотрудника
+    const accessQuery = `
+      SELECT id, id_page, id_access
+      FROM access
+      WHERE id_user = $1
+    `;
+    
+    const accessResult = await pool.query(accessQuery, [employeeId]);
+
+    res.json({
+      success: true,
+      access: accessResult.rows
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения прав доступа:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении прав доступа'
+    });
+  }
+};
+
 module.exports = {
   getEmployees,
   getPositions,
@@ -936,5 +1002,6 @@ module.exports = {
   getEmployeeUnassignedCourses,
   getQuantityEmployees,
   getEmployeeBirthdays,
-  getEmployeeRating
+  getEmployeeRating,
+  getEmployeeAccess
 };

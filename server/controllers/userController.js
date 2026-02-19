@@ -731,6 +731,33 @@ const removeFavoriteCourse = async (req, res) => {
   }
 };
 
+const getUserAccess = async (req, res) => {
+  const userId = req.user.id;
+
+  try {
+    const accessQuery = `
+      SELECT id, id_page, id_access
+      FROM access
+      WHERE id_user = $1
+    `;
+    
+    const accessResult = await pool.query(accessQuery, [userId]);
+
+    res.json({
+      success: true,
+      access: accessResult.rows
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения прав доступа:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении прав доступа'
+    });
+  }
+};
+
+// Добавьте в module.exports
 module.exports = {
   getUserProfile,
   updateUserProfile,
@@ -743,5 +770,6 @@ module.exports = {
   getPositions,
   getFavoriteCourses,
   addFavoriteCourse,
-  removeFavoriteCourse
+  removeFavoriteCourse,
+  getUserAccess
 };

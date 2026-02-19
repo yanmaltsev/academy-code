@@ -1,7 +1,7 @@
 # Dependencies
 /node_modules
 /client/node_modules
-# /client/public/images/profile
+/client/public/images/profile
 /server/node_modules
 
 # Build output

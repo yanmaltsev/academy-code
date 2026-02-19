@@ -7,9 +7,11 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
         surname: '',
         login: '',
         selectedPositions: [],
-        newPassword: ''
+        newPassword: '',
+        pageAccess: {} // Объект для хранения прав доступа к страницам { pageId: accessId }
     });
     const [positions, setPositions] = useState([]);
+    const [pages, setPages] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
@@ -17,19 +19,23 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
     useEffect(() => {
         if (isOpen) {
             loadPositions();
+            loadPages();
             if (employee) {
+                loadEmployeeAccess(employee.id);
+                
                 // Извлекаем ID должностей из массива positions сотрудника
                 const employeePositionIds = employee.positions 
                     ? employee.positions.map(p => p.id).filter(id => id !== null)
                     : [];
                 
-                setFormData({
+                setFormData(prev => ({
+                    ...prev,
                     name: employee.name || '',
                     surname: employee.surname || '',
                     login: employee.login || '',
                     selectedPositions: employeePositionIds,
                     newPassword: ''
-                });
+                }));
             }
             setError('');
             setSuccess('');
@@ -58,6 +64,55 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
         }
     };
 
+    const loadPages = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/platform/pages', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                setPages(data.pages);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки страниц:', error);
+        }
+    };
+
+    const loadEmployeeAccess = async (employeeId) => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/employees/${employeeId}/access`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                // Преобразуем массив доступа в объект для удобства
+                const accessMap = {};
+                data.access.forEach(item => {
+                    accessMap[item.id_page] = item.id_access;
+                });
+                
+                setFormData(prev => ({
+                    ...prev,
+                    pageAccess: accessMap
+                }));
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки прав доступа:', error);
+        }
+    };
+
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({
@@ -75,6 +130,25 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
             return {
                 ...prev,
                 selectedPositions: newSelectedPositions
+            };
+        });
+    };
+
+    const handleAccessChange = (pageId, accessId) => {
+        setFormData(prev => {
+            const newPageAccess = { ...prev.pageAccess };
+            
+            if (accessId === null) {
+                // Если выбрано "Нет доступа", удаляем запись
+                delete newPageAccess[pageId];
+            } else {
+                // Устанавливаем выбранный уровень доступа
+                newPageAccess[pageId] = accessId;
+            }
+            
+            return {
+                ...prev,
+                pageAccess: newPageAccess
             };
         });
     };
@@ -111,8 +185,9 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                     name: formData.name,
                     surname: formData.surname,
                     login: formData.login,
-                    positions: formData.selectedPositions, // Массив ID должностей
-                    password: formData.newPassword || null // Отправляем пароль только если он указан
+                    positions: formData.selectedPositions,
+                    password: formData.newPassword || null,
+                    pageAccess: formData.pageAccess // Отправляем права доступа
                 })
             });
 
@@ -143,7 +218,8 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
             surname: '',
             login: '',
             selectedPositions: [],
-            newPassword: ''
+            newPassword: '',
+            pageAccess: {}
         });
         setError('');
         setSuccess('');
@@ -189,7 +265,7 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
 
     return (
         <div className="modal-overlay" onMouseDown={handleClose}>
-            <div className="modal-content" onMouseDown={(e) => e.stopPropagation()} style={{maxWidth: '500px'}}>
+            <div className="modal-content" onMouseDown={(e) => e.stopPropagation()} style={{maxWidth: '600px'}}>
                 <div className="modal-header">
                     <h2 className="modal-title">Редактирование сотрудника</h2>
                     <button className="close-button" onClick={handleClose}>
@@ -272,6 +348,63 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                             </div>
 
                             <div className="form-group">
+                                <label className="input-label">Доступ до страниц</label>
+                                <table className="access-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Страница</th>
+                                            <th>Нет доступа</th>
+                                            <th>Просмотр</th>
+                                            <th>Изменение</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {pages.length === 0 ? (
+                                            <tr>
+                                                <td colSpan="4" className="no-data">Страницы не найдены</td>
+                                            </tr>
+                                        ) : (
+                                            pages.map((page) => (
+                                                <tr key={page.id}>
+                                                    <td className="page-name">{page.name}</td>
+                                                    <td className="radio-cell">
+                                                        <input
+                                                            type="radio"
+                                                            name={`page-${page.id}`}
+                                                            id={`page-${page.id}-none`}
+                                                            checked={!formData.pageAccess[page.id]}
+                                                            onChange={() => handleAccessChange(page.id, null)}
+                                                            className="radio-input"
+                                                        />
+                                                    </td>
+                                                    <td className="radio-cell">
+                                                        <input
+                                                            type="radio"
+                                                            name={`page-${page.id}`}
+                                                            id={`page-${page.id}-view`}
+                                                            checked={formData.pageAccess[page.id] === 1}
+                                                            onChange={() => handleAccessChange(page.id, 1)}
+                                                            className="radio-input"
+                                                        />
+                                                    </td>
+                                                    <td className="radio-cell">
+                                                        <input
+                                                            type="radio"
+                                                            name={`page-${page.id}`}
+                                                            id={`page-${page.id}-edit`}
+                                                            checked={formData.pageAccess[page.id] === 2}
+                                                            onChange={() => handleAccessChange(page.id, 2)}
+                                                            className="radio-input"
+                                                        />
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className="form-group">
                                 <label className="input-label">Новый пароль</label>
                                 <div className="password-input-wrapper">
                                     <input
@@ -313,6 +446,7 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                                 <button
                                     type="submit"
                                     className="button button-primary"
+                                    disabled={loading}
                                 >
                                     {loading ? 'Сохранение...' : 'Сохранить'}
                                 </button>
