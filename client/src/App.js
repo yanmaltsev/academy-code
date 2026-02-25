@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Layout from './components/common/Layout/Layout';
+import AdminLayout from './components/common/AdminLayout/AdminLayout';
 import HomePage from './pages/HomePage';
 import TermsPage from './pages/TermsPage';
 import JoinCommunityPage from './pages/JoinCommunityPage';
@@ -15,7 +16,11 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import AdditionalMaterialsPage from './pages/AdditionalMaterialsPage';
 import AdditionalFilePage from './pages/AdditionalFilePage';
 import DiskPage from './pages/DiskPage';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import Feedback from './pages/admin/Feedback';
+import AdminLogin from './pages/admin/AdminLogin';
 import './styles/globals.css';
+import './styles/admin.css';
 
 function App() {
   useEffect(() => {
@@ -83,6 +88,9 @@ function App() {
           <Route path="/course/:courseId/report" element={<Layout><CourseReportPage /></Layout>} />
           <Route path="/disk" element={<Layout><DiskPage /></Layout>} />
           <Route path="/disk/folder/:folderId" element={<Layout><DiskPage /></Layout>} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
+          <Route path="/admin/feedback" element={<AdminLayout><Feedback /></AdminLayout>} />
         </Routes>
       </div>
     </Router>

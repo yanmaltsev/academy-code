@@ -1,0 +1,35 @@
+.layout-admin {
+    width: 100%;
+    display: flex;
+    padding: 20px;
+    gap: 1%;
+    background-color: #171918;
+    min-height: 100vh;
+}
+
+.admin-main-content {
+    width: 87%;
+}
+
+@media (max-width: 1550px) {
+    .admin-main-content {
+        width: 83%;
+    }
+}
+
+@media (max-width: 1170px) {
+    .admin-main-content {
+        width: 75%;
+    }
+}
+
+@media (max-width: 790px) {
+    .layout-admin {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .admin-main-content {
+        width: 100%;
+    }
+}

@@ -1,0 +1,35 @@
+.admin-card {
+    color: #FFFFFF;
+    background: #2E2E2E;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.admin-card strong {
+    text-align: center;
+    width: 100%;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.body-admin-card {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.inner-admin-card {
+    width: 235px;
+    background-color: #171918;
+    border-radius: 6px;
+    padding: 10px;
+    border: 1px solid #D72638;
+    height: fit-content;
+}
+
+.inner-admin-card p {
+    color: #D72638;
+    margin-top: 5px;
+}
