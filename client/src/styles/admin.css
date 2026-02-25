@@ -1,0 +1,19 @@
+.adminTable {
+    width: 100%;
+    color: #FFFFFF;
+    border: 1px solid #2E2E2E;
+    border-collapse: collapse;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.adminTable td,
+.adminTable th {
+    padding: 10px;
+    border: 1px solid #2E2E2E;
+}
+
+.adminLoading {
+    color: #FFFFFF;
+    margin-top: 25px;
+}
