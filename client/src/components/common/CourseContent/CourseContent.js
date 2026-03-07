@@ -31,7 +31,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
         try {
             const token = localStorage.getItem('token');
             // Загружаем курс с уроками
-            const courseResponse = await fetch(`http://localhost:5000/api/courses/${id}/lessons`, {
+            const courseResponse = await fetch(`/api/courses/${id}/lessons`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -47,7 +47,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                 document.title = `${courseData.course.name} | Академия Автократии`;
                 
                 // Загружаем прогресс пользователя по урокам
-                const progressResponse = await fetch(`http://localhost:5000/api/user/progress`, {
+                const progressResponse = await fetch(`/api/user/progress`, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,
