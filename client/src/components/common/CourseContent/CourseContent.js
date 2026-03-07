@@ -139,7 +139,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
     const getActionButton = (lesson) => {
         if (lesson.type === 3) {
             return (
-                <button className="button button-primary">
+                <button key={`btn-${lesson.id}`} className="button button-primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" strokeWidth="2"/>
                         <polyline points="14 2 14 8 20 8" stroke="currentColor" strokeWidth="2"/>
@@ -152,7 +152,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
             );
         } else {
             return (
-                <button className="open-button">
+                <button key={`btn-${lesson.id}`} className="open-button">
                     <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                         <polygon points="4,5 4,19 15,12" fill="none" strokeLinejoin="round"/>
                     </svg>
@@ -180,18 +180,21 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
             const scoreElement = lesson.type === 3 ?
             (lesson.completed &&
                 (
-                    <span key="scores">
+                    <span key={`score-${lesson.id}`}>
                         {lesson.score}/{lesson.scores} {scoreText}
                     </span>
                 )
             ) :
-            (<span key="scores">{lesson.scores} {scoreText}</span>)
+            (<span key={`score-${lesson.id}`}>{lesson.scores} {scoreText}</span>)
             parts.push(scoreElement);
         }
     
         return parts.reduce((acc, part, index) => {
             if (index === 0) return [part];
-            return [...acc, <Icon key={`separator-${index}`} url='/images/icons/point.svg' width={3} height={3}/>, part];
+            return [...acc, 
+                <Icon key={`separator-${lesson.id}-${index}`} url='/images/icons/point.svg' width={3} height={3}/>, 
+                part
+            ];
         }, []);
     };
 
@@ -283,7 +286,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
             <div className="lessons-list">
                 {/* Показываем только активный модуль */}
                 {activeModule && lessonsByModule[activeModule] && (
-                    <div key={activeModule} className="module-section">
+                    <div key={`module-${activeModule}`} className="module-section">
                         {(() => {
                             let lessonCounter = 1;
                             return lessonsByModule[activeModule].map((lesson) => {
@@ -334,6 +337,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
 
                 {materials.length !== 0 && (
                     <div 
+                        key="additional-materials"
                         className={`additional-materials lesson-item ${isAdditionalMaterialsActive() ? 'active-material' : ''}`} 
                         onClick={() => handleAdditionalMaterials(courseId)}
                     >
@@ -352,13 +356,6 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                                 </div>
                             </div>
                         </div>
-                    </div>
-                )}
-        
-                {/* Сообщение если нет уроков */}
-                {Object.keys(lessonsByModule).length === 0 && (
-                    <div className="no-lessons">
-                        В этом курсе пока нет уроков
                     </div>
                 )}
             </div>
