@@ -723,6 +723,7 @@ const DiskPage = () => {
                                                 <div 
                                                     key={folder.id}
                                                     className="disk-item folder"
+                                                    style={{display: "flex"}}
                                                     onClick={() => openFolder(folder.id)}
                                                 >
                                                     <div className='disk-item-icon'>
@@ -751,6 +752,7 @@ const DiskPage = () => {
                                                 <div 
                                                     key={file.id} 
                                                     className="disk-item file"
+                                                     style={{display: "flex"}}
                                                 >
                                                     <div className='disk-item-icon'>
                                                         <Icon url='/images/icons/file_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
@@ -807,6 +809,7 @@ const DiskPage = () => {
                                                 <div 
                                                     key={folder.id}
                                                     className="disk-item folder"
+                                                    style={{display: "flex"}}
                                                     onClick={() => openFolder(folder.id)}
                                                 >
                                                     <div className='disk-item-icon'>
@@ -826,7 +829,7 @@ const DiskPage = () => {
                                     {sharedFiles.length > 0 && (
                                         <>
                                             {sharedFiles.map(file => (
-                                                <div key={file.id} className="disk-item file">
+                                                <div key={file.id} className="disk-item file" style={{display: "flex"}}>
                                                     <div className='disk-item-icon' onClick={() => downloadFile(file.id, file.original_name)}>
                                                         <Icon url='/images/icons/file_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
                                                         <div className="disk-item-icon-actions">
@@ -942,6 +945,7 @@ const DiskPage = () => {
                                                         setDragOverId(folder.id);
                                                     }}
                                                     onDragLeave={() => setDragOverId(null)}
+                                                    style={{display: "flex"}}
                                                     className={`disk-item folder ${dragOverId === folder.id ? 'drag-over' : ''}`}
                                                 >
                                                     <div className='disk-item-icon'>
@@ -1004,6 +1008,7 @@ const DiskPage = () => {
                                                 <div 
                                                     key={file.id}
                                                     className="disk-item file"
+                                                    style={{display: "flex"}}
                                                     draggable={canEdit}
                                                     onDragStart={(e) => {
                                                         if (!canEdit) return;

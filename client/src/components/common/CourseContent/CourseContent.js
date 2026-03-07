@@ -302,7 +302,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                                         className={`lesson-item ${isLessonActive(lesson) ? 'active-lesson' : ''}`} 
                                         onClick={() => handleLessonAction(lesson)}
                                     >
-                                        <div className="lesson-left">
+                                        <div className="lesson-left" style={{display: "flex"}}>
                                             <Icon 
                                                 url={
                                                     lesson.type === 1 
