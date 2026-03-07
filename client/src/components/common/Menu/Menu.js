@@ -14,7 +14,7 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
         const loadUserAccess = async () => {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch('http://localhost:5000/api/user/access', {
+                const response = await fetch('/api/user/access', {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,
