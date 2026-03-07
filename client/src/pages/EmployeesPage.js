@@ -389,11 +389,11 @@ const EmployeesPage = () => {
                   <span className='employee-name'>{formatEmployeeName(employee)}</span>
                   <span className='employee-position'>{formatEmployeePositions(employee)}</span>
                   <div className='employee-courses'>
-                    <div className='employee-course' style={{display: "flex"}}>
+                    <div className='employee-course' style={{display: "flex", flexDirection: "column"}}>
                       <span>Курсов назначено</span>
                       <span>{employee.user_courses_count}</span>
                     </div>
-                    <div className='employee-course' style={{display: "flex"}}>
+                    <div className='employee-course' style={{display: "flex", flexDirection: "column"}}>
                       <span>Курсов пройдено</span>
                       <span>{employee.completed_courses_count}</span>
                     </div>
