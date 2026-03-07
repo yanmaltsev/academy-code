@@ -398,18 +398,20 @@ const EmployeesPage = () => {
                       <span>{employee.completed_courses_count}</span>
                     </div>
                   </div>
-                  <div className='employee-actions' style={{display: "flex"}}>
-                    <span
-                      onClick={(e) => handleDeleteEmployee(employee, e)}
-                    >
-                      Уволить
-                    </span>
-                    <span
-                      onClick={(e) => handleEditEmployee(employee, e)}
-                    >
-                      <Icon url='/images/icons/pencil.svg' width={13} height={13} />
-                    </span>
-                  </div>
+                  {canEdit &&
+                    <div className='employee-actions' style={{display: "flex"}}>
+                      <span
+                        onClick={(e) => handleDeleteEmployee(employee, e)}
+                      >
+                        Уволить
+                      </span>
+                      <span
+                        onClick={(e) => handleEditEmployee(employee, e)}
+                      >
+                        <Icon url='/images/icons/pencil.svg' width={13} height={13} />
+                      </span>
+                    </div>
+                  }
                 </div>
               ))}
               </div>
