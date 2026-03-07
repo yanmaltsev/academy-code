@@ -381,7 +381,7 @@ const EmployeesPage = () => {
             </div>
           )
         ) : (
-          <div className='employees-section'>
+          <div className='employees-section' style={{display: "flex"}}>
             {isMobile ?
               <div className='employees-cards'>
               {filteredEmployees.map((employee) => (
@@ -389,16 +389,16 @@ const EmployeesPage = () => {
                   <span className='employee-name'>{formatEmployeeName(employee)}</span>
                   <span className='employee-position'>{formatEmployeePositions(employee)}</span>
                   <div className='employee-courses'>
-                    <div className='employee-course'>
+                    <div className='employee-course' style={{display: "flex"}}>
                       <span>Курсов назначено</span>
                       <span>{employee.user_courses_count}</span>
                     </div>
-                    <div className='employee-course'>
+                    <div className='employee-course' style={{display: "flex"}}>
                       <span>Курсов пройдено</span>
                       <span>{employee.completed_courses_count}</span>
                     </div>
                   </div>
-                  <div className='employee-actions'>
+                  <div className='employee-actions' style={{display: "flex"}}>
                     <span
                       onClick={(e) => handleDeleteEmployee(employee, e)}
                     >

@@ -314,7 +314,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                                             />
                                             <div className="lesson-info">
                                                 <span>{currentNumber ? `${currentNumber}. ` : ''}{lesson.name}</span>
-                                                <div className="lesson-details">
+                                                <div className="lesson-details" style={{display: "flex"}}>
                                                     {getLessonAdditionalInfo(lesson) && (
                                                         <>
                                                             {getLessonAdditionalInfo(lesson)}
@@ -341,7 +341,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                         className={`additional-materials lesson-item ${isAdditionalMaterialsActive() ? 'active-material' : ''}`} 
                         onClick={() => handleAdditionalMaterials(courseId)}
                     >
-                        <div className="lesson-left">
+                        <div className="lesson-left" style={{display: "flex"}}>
                             <Icon 
                                 url={isAdditionalMaterialsActive() ? '/images/icons/lesson_materials_yellow.svg' : '/images/icons/lesson_materials.svg'}
                                 width="32" 
@@ -350,7 +350,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                             <div className="lesson-info">
                                 <div className="lesson-info">
                                     <span>Доп.материалы к курсу</span>
-                                    <div className="lesson-details">
+                                    <div className="lesson-details" style={{display: "flex"}}>
                                         {materials.length} шт.
                                     </div>
                                 </div>
