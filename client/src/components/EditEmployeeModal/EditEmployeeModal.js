@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './EditEmployeeModal.css';
+import Icon from '../UI/Icon/Icon';
 
 const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => {
     const [formData, setFormData] = useState({
@@ -226,57 +227,24 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
         onClose();
     };
 
-    const handleDelete = async () => {
-        if (window.confirm('Вы уверены, что хотите уволить этого сотрудника? Информация о сотруднике и весь его прогресс будет удален. Это действие нельзя отменить.')) {
-            setLoading(true);
-            try {
-                const token = localStorage.getItem('token');
-                const response = await fetch(`/api/employees/${employee.id}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    setSuccess('Сотрудник успешно удален');
-                    setTimeout(() => {
-                        onClose();
-                        if (onEmployeeUpdated) {
-                            onEmployeeUpdated();
-                        }
-                    }, 1000);
-                } else {
-                    setError(data.message || 'Ошибка удаления сотрудника');
-                }
-            } catch (error) {
-                console.error('Ошибка удаления сотрудника:', error);
-                setError('Ошибка подключения к серверу');
-            } finally {
-                setLoading(false);
-            }
-        }
-    };
-
     if (!isOpen || !employee) return null;
 
     return (
         <div className="modal-overlay" onMouseDown={handleClose}>
-            <div className="modal-content" onMouseDown={(e) => e.stopPropagation()} style={{maxWidth: '600px'}}>
+            <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
                 <div className="modal-header">
                     <h2 className="modal-title">Редактирование сотрудника</h2>
-                    <button className="close-button" onClick={handleClose}>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
+                    <button 
+                        className="close-button" 
+                        onClick={handleClose}
+                    >
+                        <Icon width="30px" height="30px" url='/images/icons/close.svg'/>
                     </button>
                 </div>
 
-                <div className='form-edit'>
-                    <form onSubmit={handleSubmit}>
+                <div className='modal-body'>
+                    <form onSubmit={handleSubmit} className='form-edit'>
+                        <span className='section-title'>Личные данные</span>
                         <div className="form-grid">
                             <div className="form-group">
                                 <label className="input-label">Имя</label>
@@ -317,8 +285,24 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                                 />
                             </div>
 
-                            <div className="form-group">
-                                <label className="input-label">Должности</label>
+                            <div className="form-group" style={{marginBottom:"0px"}}>
+                                <label className="input-label">Новый пароль</label>
+                                <div className="password-input-wrapper">
+                                    <input
+                                        type="text"
+                                        name="newPassword"
+                                        value={formData.newPassword}
+                                        onChange={handleInputChange}
+                                        className="form-input"
+                                        placeholder="Оставьте пустым, если не меняется"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <span className='section-title'>Должности</span>
+                        <div className="form-grid">
+                            <div className="form-group" style={{marginBottom:"0px"}}>
                                 <div className="positions-checkbox-group">
                                     {positions.length === 0 ? (
                                         <div className="no-positions">Должности не найдены</div>
@@ -346,9 +330,11 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                                     )}
                                 </div>
                             </div>
+                        </div>
 
-                            <div className="form-group">
-                                <label className="input-label">Доступ до страниц</label>
+                        <span className='section-title'>Доступы</span>
+                        <div className="form-grid">
+                            <div className="form-group" style={{marginBottom:"0px"}}>
                                 <table className="access-table">
                                     <thead>
                                         <tr>
@@ -403,20 +389,6 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                                     </tbody>
                                 </table>
                             </div>
-
-                            <div className="form-group">
-                                <label className="input-label">Новый пароль</label>
-                                <div className="password-input-wrapper">
-                                    <input
-                                        type="text"
-                                        name="newPassword"
-                                        value={formData.newPassword}
-                                        onChange={handleInputChange}
-                                        className="form-input"
-                                        placeholder="Оставьте пустым, если не меняется"
-                                    />
-                                </div>
-                            </div>
                         </div>
 
                         {error && (
@@ -431,29 +403,16 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                             </div>
                         )}
 
-                        <div style={{display: 'flex', justifyContent: 'space-between', paddingTop: '20px'}}>
-                            <div>
-                                <button
-                                    type="button"
-                                    className="button button-red"
-                                    onClick={handleDelete}
-                                    disabled={loading}
-                                >
-                                    Уволить
-                                </button>
-                            </div>
-                            <div>
-                                <button
-                                    type="submit"
-                                    className="button button-primary"
-                                    disabled={loading}
-                                >
-                                    {loading ? 'Сохранение...' : 'Сохранить'}
-                                </button>
-                            </div>
-                        </div>
+
+                        <button
+                            type="submit"
+                            className="button button-primary-gradient button-normal"
+                            disabled={loading}
+                        >
+                            {loading ? 'Сохранение...' : 'Сохранить'}
+                        </button>
                     </form>
-                </div>
+                </div>  
             </div>
         </div>
     );

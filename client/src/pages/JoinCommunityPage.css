@@ -1,40 +1,77 @@
 @import '../styles/variables.css';
 
 .join-community-page {
+  padding-top: calc(var(--header-height) + var(--spacing-xl));
+  padding-bottom: calc(var(--footer-height) + var(--spacing-xl));
   min-height: 100vh;
   display: flex;
   align-items: center;
+  background-image: url('../../public/images/background/background_access.svg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .join-community-content {
-  max-width: 600px;
-  margin: 0 auto;
-  text-align: center;
-  margin-top: -40px;
-}
-
-.shield-icon-large {
-  color: var(--text-dark);
-  margin-bottom: var(--spacing-lg);
+  width: 50%;
 }
 
 .join-community-title {
-  font-size: 38px;
+  font-size: 60px;
   font-weight: var(--font-weight-bold);
-  color: var(--text-dark);
-  line-height: 1.2;
-  margin-bottom: var(--spacing-md);
+  color: var(--text-white);
+  line-height: 80px;
+  margin-bottom: 40px;
 }
 
 .join-community-description {
   font-size: 20px;
-  color: var(--text-gray);
-  line-height: 1.6;
-  margin-bottom: var(--spacing-md);
+  color: var(--text-light-white);
+  line-height: 30px;
+  margin-bottom: 60px;
 }
 
 .join-community-buttons {
   display: flex;
-  gap: 16px;
-  justify-content: center;
+  gap: 20px;
+  justify-content: flex-start;
+}
+
+.join-community-title-highlighting{
+  background: linear-gradient(
+    135deg, 
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(251, 196, 1, 0.2) 30%,
+    rgba(251, 196, 1, 0.2) 70%,
+    rgba(255, 255, 255, 0.2) 100%
+  );
+  border-radius: 50px;
+  padding: 0px 30px 5px 30px;
+}
+
+@media (max-width: 1024px) {
+  .join-community-page {
+    display: block;
+    background-image: url('../../public/images/background/background_access_mobile.svg');
+  }
+
+  .join-community-title {
+    font-size: 32px;
+    line-height: 48px;
+    margin-bottom: 20px;
+  }
+
+  .join-community-description{
+    font-size: 16px;
+    line-height: 22px;
+    margin-bottom: 20px;
+  }
+
+  .join-community-content {
+    width: 100%;
+  }
+
+  .join-community-buttons{
+    flex-direction: column;
+  }
 }

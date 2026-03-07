@@ -12,15 +12,31 @@ const getLesson = async (req, res) => {
             l.type,
             l.link,
             l.id_course,
+            m.description as module_description,
             tl.ru_name as type_name,
+            (
+                SELECT COUNT(*) 
+                FROM modules m2 
+                WHERE m2.id_course = l.id_course 
+                AND m2.id < m.id
+            ) + 1 as module_number,
+            (
+                SELECT COUNT(*) 
+                FROM lessons l2 
+                WHERE l2.id_course = l.id_course 
+                AND l2.type = 1 
+                AND l2.id_module = l.id_module 
+                AND l2.number < l.number
+            ) + 1 as lesson_in_module_number,
             CASE 
                 WHEN ul.id_lesson IS NULL THEN false 
                 ELSE true 
             END AS is_lesson_completed
-        FROM lessons l
-        LEFT JOIN types_lessons tl ON l.type = tl.id
-        LEFT JOIN users_lessons ul ON ul.id_lesson = l.id AND ul.id_user = $2
-        WHERE l.id = $1
+            FROM lessons l
+            LEFT JOIN types_lessons tl ON l.type = tl.id
+            LEFT JOIN users_lessons ul ON ul.id_lesson = l.id AND ul.id_user = $2
+            LEFT JOIN modules m ON m.id = l.id_module
+            WHERE l.id = $1
         `;
 
         const result = await pool.query(query, [lessonId, userId]);

@@ -1,11 +1,12 @@
 import React from 'react';
 import './TermsPage.css';
+import Icon from '../components/UI/Icon/Icon';
 
 const TermsPage = () => {
     document.title = `Пользовательское соглашение | Академия Автократии`;
     return (
-        <div className="page">
-            <div className="container">
+        <div className="page-unauthorized">
+            <div className="container-unauthorized">
                 <div className="terms-content">
         
                     <h1 className="terms-title">
@@ -121,12 +122,12 @@ const TermsPage = () => {
                         <h3 className="terms-subtitle">
                             10. Контакты
                         </h3>
-                        <p>
-                            ИП Волков Константин Геннадьевич
-                            <br></br>
-                            E-mail: pr_volkovauto@mail.ru
-                            <br></br>
-                            Tg: https://t.me/asist_volkov
+                        <p style={{paddingBottom: "0px"}}>
+                            <div style={{marginBottom: "15px"}}>ИП Волков Константин Геннадьевич</div>
+                            <div className='div-terms-contacts'>
+                                <div className='terms-contacts'><Icon url='/images/icons/email.svg' className="terms-icon" width="40px" height="40px"/><a href='mailto:pr_volkovauto@mail.ru'>pr_volkovauto@mail.ru</a></div>
+                                <div className='terms-contacts'><Icon url='/images/icons/tg.svg' className="terms-icon" width="40px" height="40px"/><a href='https://t.me/asist_volkov'>https://t.me/asist_volkov</a></div>
+                            </div>
                         </p>
                     </div>
                 </div>

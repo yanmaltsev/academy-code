@@ -22,7 +22,8 @@ const authUser = async (req, res) => {
                 SELECT 
                     u.*,
                     p.name as position_name,
-                    p.id as position_id
+                    p.id as position_id,
+                    TO_CHAR(u.birthday, 'YYYY-MM-DD') as birthday_formatted
                 FROM users u
                 LEFT JOIN users_positions up ON u.id = up.id_user
                 LEFT JOIN positions p ON up.id_position = p.id
@@ -36,7 +37,8 @@ const authUser = async (req, res) => {
                 SELECT 
                     u.*,
                     p.name as position_name,
-                    p.id as position_id
+                    p.id as position_id,
+                    TO_CHAR(u.birthday, 'YYYY-MM-DD') as birthday_formatted
                 FROM users u
                 LEFT JOIN users_positions up ON u.id = up.id_user
                 LEFT JOIN positions p ON up.id_position = p.id
@@ -147,7 +149,8 @@ const authUser = async (req, res) => {
                 surname: user.surname,
                 positions: userPositions,
                 company_id: user.id_company,
-                date_subscription: user.date_subscription
+                date_subscription: user.date_subscription,
+                birthday: user.birthday_formatted
             }
         });
 

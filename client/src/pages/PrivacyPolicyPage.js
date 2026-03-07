@@ -4,12 +4,12 @@ import './PrivacyPolicyPage.css';
 const PrivacyPolicyPage = () => {
     document.title = `Согласие на обработку персональных данных | Академия Автократии`;
     return (
-        <div className="page">
-            <div className="container">
+        <div className="page-unauthorized">
+            <div className="container-unauthorized">
                 <div className="privacy-content">
         
                     <h1 className="privacy-title">
-                        Согласие на обработку<br></br>персональных данных
+                        Согласие на обработку персональных данных
                     </h1>
         
                     <div className="privacy-text">
@@ -56,7 +56,7 @@ const PrivacyPolicyPage = () => {
                         <p>Я вправе в любой момент отозвать согласие, направив письменное заявление<br></br>на адрес: Россия, Пермский край, г. Пермь, ул. Бульвар Гагарина, 46, офис 601 или<br></br>на e-mail: pr_volkovauto@mail.ru.</p>
                     </div>
 
-                    <div className="privacy-text">
+                    <div className="privacy-text" style={{paddingBottom: "0px"}}>
                         <p>Настоящее согласие является добровольным и действует до момента его отзыва.</p>
                     </div>
                 </div>

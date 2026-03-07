@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './FeedbackModal.css';
+import Icon from '../UI/Icon/Icon';
 
 const FeedbackModal = ({ isOpen, onClose, userId }) => {
   const [feedbackType, setFeedbackType] = useState(1); // 1 для обратной связи, 2 для тем курсов
@@ -83,74 +84,74 @@ const FeedbackModal = ({ isOpen, onClose, userId }) => {
         
         <div className="modal-header">
           <h2 className="modal-title">Обратная связь</h2>
-          <button className="close-button" onClick={handleClose}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+          <button 
+            className="close-button" 
+            onClick={handleClose}
+          >
+            <Icon width="30px" height="30px" url='/images/icons/close.svg'/>
           </button>
         </div>
 
-        <div className="type-toggle">
-          <button 
-            type="button"
-            className={`toggle-option ${feedbackType === 1 ? 'active' : ''}`}
-            onClick={() => {
-              setFeedbackType(1);
-              setFeedback('');
-              setMessage('');
-            }}
-          >
-            Обратная связь
-          </button>
-          <button 
-            type="button"
-            className={`toggle-option ${feedbackType === 2 ? 'active' : ''}`}
-            onClick={() => {
-              setFeedbackType(2);
-              setFeedback('');
-              setMessage('');
-            }}
-          >
-            Темы курсов
-          </button>
-        </div>
-
-        <div className="feedback-content">
-          <div className="form-group">
-            <label className="input-label">
-              {getLabelText()}
-            </label>
-            <textarea
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
-              className="form-textarea feedback-textarea"
-              placeholder={getPlaceholderText()}
-              rows={8}
-              maxLength={2000}
-              disabled={loading}
-            />
-            <div className="textarea-counter">
-              {feedback.length}/2000 символов
-            </div>
+        <div className='modal-body'>
+          <div className="type-toggle">
+            <button 
+              type="button"
+              className={`toggle-option ${feedbackType === 1 ? 'active' : ''}`}
+              onClick={() => {
+                setFeedbackType(1);
+                setFeedback('');
+                setMessage('');
+              }}
+            >
+              О портале
+            </button>
+            <button 
+              type="button"
+              className={`toggle-option ${feedbackType === 2 ? 'active' : ''}`}
+              onClick={() => {
+                setFeedbackType(2);
+                setFeedback('');
+                setMessage('');
+              }}
+            >
+              Темы курсов
+            </button>
           </div>
-
-          {message && (
-            <div style={{marginBottom:"20px"}} className={`${message.includes('Спасибо') ? 'success-message' : 'error-message'}`}>
-              {message}
+          <div className="feedback-content">
+            <div className="form-group">
+              <label className="input-label">
+                {getLabelText()}
+              </label>
+              <textarea
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                className="form-textarea feedback-textarea"
+                placeholder={getPlaceholderText()}
+                rows={6}
+                maxLength={2000}
+                disabled={loading}
+              />
+              <div className="textarea-counter">
+                {feedback.length}/2000 символов
+              </div>
             </div>
-          )}
 
-          <div className="feedback-footer">            
-            <div className="feedback-actions">
+            {message && (
+              <div style={{marginBottom:"20px"}} className={`${message.includes('Спасибо') ? 'success-message' : 'error-message'}`}>
+                {message}
+              </div>
+            )}
+
+            <div className="feedback-footer">            
               <button 
-                className="button button-white"
+                className="button button-white button-normal"
                 onClick={handleClose}
                 disabled={loading}
               >
                 Отмена
               </button>
               <button 
-                className="button button-primary"
+                className="button button-primary-gradient button-normal"
                 onClick={handleSubmit}
                 disabled={loading || !feedback.trim()}
               >

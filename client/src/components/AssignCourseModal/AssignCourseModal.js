@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './AssignCourseModal.css';
 import CustomTooltip from '../UI/CustomTooltip/CustomTooltip';
+import Icon from '../UI/Icon/Icon';
 
 const AssignCourseModal = ({ 
   isOpen, 
@@ -201,27 +202,28 @@ const AssignCourseModal = ({
         
         <div className="modal-header">
           <h2 className="modal-title">
-            {isMultipleCourses ? 'Назначить все курсы (' + courses.length + ')' : courses[0]?.name}
+              {courses[0]?.name}
           </h2>
-          <button className="close-button" onClick={onClose}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+          <button 
+              className="close-button" 
+              onClick={onClose}
+          >
+              <Icon width="30px" height="30px" url='/images/icons/close.svg'/>
           </button>
         </div>
 
         <div className="modal-body">
-          <div className="employees-section">
+          <div className="modal-employees-section">
             
             {/* Группа неназначенных сотрудников */}
             {unassigned.length > 0 && (
               <div className="employee-group">
                 <div className="group-header">
-                  <label className="group-header-label">
-                    <h3>Назначить материал</h3>
+                  <div className="group-header-label">Назначить материал</div>
+                  <div className='checkbox-group'>
                     <input
                       type="checkbox"
-                      className="select-all-checkbox"
+                      className="checkbox-input"
                       checked={areAllSelectedInGroup(unassigned.map(emp => emp.id))}
                       ref={(input) => {
                         if (input) {
@@ -232,27 +234,28 @@ const AssignCourseModal = ({
                         unassigned.map(emp => emp.id),
                         e.target.checked
                       )}
-                    />Выбрать всех
-                  </label>
+                    />
+                    <label className='checkbox-label'>Выбрать всех</label>
+                  </div>
                 </div>
                 <div className="employees-list">
                   {unassigned.map((employee) => (
-                    <label key={`unassigned-${employee.id}`} className="employee-item">
+                    <div className='checkbox-group'>
                       <input
                         type="checkbox"
                         checked={selectedEmployees.includes(employee.id)}
                         onChange={() => handleEmployeeSelect(employee.id)}
-                        className="employee-checkbox"
+                        className="checkbox-input"
                       />
-                      <div className="employee-info">
+                      <label className="employee-info checkbox-label">
                         <span className="employee-name">
                           {employee.name} {employee.surname}
                         </span>
                         <span className="employee-position">
                           {employee.position}
                         </span>
-                      </div>
-                    </label>
+                      </label>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -262,11 +265,11 @@ const AssignCourseModal = ({
             {assigned.length > 0 && (
               <div className="employee-group">
                 <div className="group-header">
-                  <label className="group-header-label">
-                    <h3>Снять материал</h3>
+                  <div className="group-header-label">Снять материал</div>
+                  <div className='checkbox-group'>
                     <input
                       type="checkbox"
-                      className="select-all-checkbox"
+                      className="checkbox-input"
                       checked={areAllSelectedInGroup(assigned.map(emp => emp.id))}
                       ref={(input) => {
                         if (input) {
@@ -278,18 +281,18 @@ const AssignCourseModal = ({
                         e.target.checked
                       )}
                     />Выбрать всех
-                  </label>
+                  </div>
                 </div>
                 <div className="employees-list">
                   {assigned.map((employee) => (
-                    <label key={`assigned-${employee.id}`} className="employee-item">
+                    <div key={`assigned-${employee.id}`} className="checkbox-group">
                       <input
                         type="checkbox"
                         checked={selectedEmployees.includes(employee.id)}
                         onChange={() => handleEmployeeSelect(employee.id)}
-                        className="employee-checkbox"
+                        className="checkbox-input"
                       />
-                      <div className="employee-info">
+                      <div className="employee-info checkbox-label">
                         <span className="employee-name">
                           {employee.name} {employee.surname}
                         </span>
@@ -297,7 +300,7 @@ const AssignCourseModal = ({
                           {employee.position}
                         </span>
                       </div>
-                    </label>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -317,28 +320,20 @@ const AssignCourseModal = ({
           )}
 
           {employees.length !== 0 && (
-            <div className="modal-footer">
+            <CustomTooltip 
+              text={!hasUnsavedChanges ? "Внесите изменения" : ""}
+              position="top"
+              width="158px"
+              delay={200}
+            > 
               <button 
-                className="button button-white"
-                onClick={onClose}
+                className="button button-normal button-primary-gradient"
+                onClick={handleAssign}
+                disabled={submitting || !hasUnsavedChanges}
               >
-                Отмена
+                {submitting ? 'Сохранение...' : 'Сохранить'}
               </button>
-              <CustomTooltip 
-                text={!hasUnsavedChanges ? "Внесите изменения" : ""}
-                position="top"
-                width="158px"
-                delay={200}
-              > 
-                <button 
-                  className="button button-primary"
-                  onClick={handleAssign}
-                  disabled={submitting || !hasUnsavedChanges}
-                >
-                  {submitting ? 'Сохранение...' : 'Сохранить'}
-                </button>
-              </CustomTooltip>
-            </div>
+            </CustomTooltip>
           )}
         </div>
       </div>

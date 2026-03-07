@@ -1,16 +1,23 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import CustomTooltip from '../components/UI/CustomTooltip/CustomTooltip';
 import './LessonPage.css';
+import Icon from '../components/UI/Icon/Icon';
+import CourseContent from '../components/common/CourseContent/CourseContent';
+import ContentMenuModal from '../components/ContentMenuModal/ContentMenuModal';
 
 const LessonPage = () => {
     const navigate = useNavigate();
     const { lessonId } = useParams();
+    const [course, setCourse] = useState(null);
     const [lesson, setLesson] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [relatedFiles, setRelatedFiles] = useState([]);
+    const [presentationFiles, setPresentationFiles] = useState([]);
+    const [otherFiles, setOtherFiles] = useState([]);
     const [isLessonCompleted, setIsLessonCompleted] = useState(false);
-    const [canCompleteLesson, setCanCompleteLesson] = useState(false); // Новое состояние для доступности кнопки
+    const [canCompleteLesson, setCanCompleteLesson] = useState(false);
+    const [activeTab, setActiveTab] = useState('materials');
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+
     const progressRecordedRef = useRef(false);
     const playerRef = useRef(null);
     const playerInitializedRef = useRef(false);
@@ -25,6 +32,7 @@ const LessonPage = () => {
     const isPlayingRef = useRef(false);
     const lastPlayTimeRef = useRef(null);
 
+    const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
     if (!userData || !token) {
@@ -464,23 +472,6 @@ const LessonPage = () => {
         // console.log('✅ Обработчики событий настроены');
     };
 
-    // Функция для завершения урока
-    const handleCompleteLesson = async () => {
-        if (!canCompleteLesson || isLessonCompleted) return;
-        
-        try {;
-            // Отправляем финальный прогресс (100%)
-            await recordLessonProgress(lessonId, 1);
-            
-            // Обновляем состояние урока как завершенного
-            setIsLessonCompleted(true);
-            setCanCompleteLesson(false);
-            
-        } catch (error) {
-            console.error('❌ Ошибка при завершении урока:', error);
-        }
-    };
-
     // Эффект для обновления времени просмотра
     useEffect(() => {
         // Если урок уже завершен, не запускаем интервал
@@ -514,6 +505,8 @@ const LessonPage = () => {
                 const data = await response.json();
                 if (data.success) {
                     // console.log('✅ Урок загружен:', data.lesson.name);
+
+                    loadCourseData(data.lesson.id_course);
                     
                     // Проверяем статус завершения урока
                     const lessonCompleted = data.lesson.is_lesson_completed || false;
@@ -521,7 +514,17 @@ const LessonPage = () => {
                     
                     setLesson(data.lesson);
                     lessonRef.current = data.lesson;
-                    setRelatedFiles(data.lesson.files || []);
+                    const files = data.lesson.files || [];
+                    const presentations = files.filter(file => file.type === 1);
+                    const others = files.filter(file => file.type !== 1);
+
+                    setPresentationFiles(presentations);
+                    setOtherFiles(others);
+                    if (others.length === 0) {
+                        setActiveTab('author');
+                    } else {
+                        setActiveTab('materials');
+                    }
                     document.title = `${data.lesson.name} | Академия Автократии`;
                     
                     // Сбрасываем флаги прогресса и таймеры
@@ -594,129 +597,90 @@ const LessonPage = () => {
         }
     }, [lesson, initializeKinescopePlayer]);
 
+    // Загрузка информации о курсе
+    const loadCourseData = async (id) => {
+        try {
+            const token = localStorage.getItem('token');
+            // Загружаем курс с уроками
+            const courseResponse = await fetch(`/api/courses/${id}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            const courseData = await courseResponse.json();
+            
+            if (courseData.success) {
+                setCourse(courseData.course);
+            } else {
+                console.error('Ошибка загрузки курса:', courseData.message);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки курса:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const handleBack = () => {
         navigate(`/course/${lesson?.id_course}`);
     };
 
-    const handleFileClick = (fileId) => {
-        navigate(`/file/${fileId}`);
+    const handleOpenMenu = () => {
+        setIsMenuOpen(true);
     };
 
-    const getGoogleDocsEmbedUrl = (url) => {
-        if (!url) return '';
-        if (url.includes('/embed')) {
-            return url;
-        }
-        try {
-            const urlObj = new URL(url);
-            const pathParts = urlObj.pathname.split('/');
-            if (url.includes('docs.google.com')) {
-                if (url.includes('/document/')) {
-                    const docId = pathParts[3];
-                    return `https://docs.google.com/document/d/${docId}/preview`;
-                } else if (url.includes('/presentation/')) {
-                    const presId = pathParts[3];
-                    return `https://docs.google.com/presentation/d/${presId}/embed`;
-                } else if (url.includes('/spreadsheets/')) {
-                    const sheetId = pathParts[3];
-                    return `https://docs.google.com/spreadsheets/d/${sheetId}/preview`;
-                }
-            }
-            if (url.includes('drive.google.com') && url.includes('/file/d/')) {
-                const fileId = pathParts[3];
-                return `https://drive.google.com/file/d/${fileId}/preview`;
-            }
-            return url;
+    const handleCloseMenu = () => {
+        setIsMenuOpen(false);
+    };
+
+    // Функция для завершения урока
+    const handleCompleteLesson = async () => {
+        if (!canCompleteLesson || isLessonCompleted) return;
+        
+        try {;
+            // Отправляем финальный прогресс (100%)
+            await recordLessonProgress(lessonId, 1);
+            
+            // Обновляем состояние урока как завершенного
+            setIsLessonCompleted(true);
+            setCanCompleteLesson(false);
+            
         } catch (error) {
-            console.error('Ошибка преобразования ссылки:', error);
-            return url;
+            console.error('❌ Ошибка при завершении урока:', error);
         }
     };
 
     const renderLessonContent = () => {
         if (!lesson) return null;
         
-        switch (lesson.type) {
-            case 1: // Видео
-                const containerId = `kinescope-player-${lessonId}`;
+        const containerId = `kinescope-player-${lessonId}`;
                 
-                return (
-                    <div>
-                        <div className="lesson-container">
-                            <div style={{position: "relative", paddingTop: "56.25%", width: "100%"}}>
-                                <iframe 
-                                    // src={`https://kinescope.io/embed/${lesson.link}`}
-                                    allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock;"
-                                    allowFullScreen
-                                    style={{
-                                        position: "absolute", 
-                                        width: "100%", 
-                                        height: "100%", 
-                                        top: "0", 
-                                        left: "0",
-                                        borderWidth: "0px"
-                                    }}
-                                    title={`Видео: ${lesson.name}`}
-                                    id={containerId}
-                                />
-                            </div>
-                        </div>
-                        
-                        {relatedFiles.length > 0 && (
-                            <div className="lesson-files-section">
-                                <div className="lesson-files-grid">
-                                    {relatedFiles.map((file) => (
-                                        <div key={file.id} className="lesson-file-item">
-                                            <div className="lesson-file-header">
-                                                {file.type === 1 &&
-                                                (<p className="lesson-file-name">Презентация урока «{file.file_name}»</p>)
-                                                }
-                                                {file.type === 2 &&
-                                                (<p className="lesson-file-name">Файл «{file.file_name}»</p>)
-                                                } 
-                                                {file.type === 3 &&
-                                                (<p className="lesson-file-name">{file.file_name}</p>)
-                                                }
-                                            </div>
-                                            <button 
-                                                className="button button-primary"
-                                                onClick={() => file.type === 3 ? window.open(file.file_link, '_blank') : handleFileClick(file.id)}
-                                            >
-                                                {file.type === 3 ?
-                                                "Перейти"
-                                                :
-                                                "Открыть файл"
-                                                }
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                );
-                
-            case 2: // Файл (Google Docs)
-                return (
-                    <div className="lesson-container">
-                        <iframe
-                            src={getGoogleDocsEmbedUrl(lesson.link)}
-                            width="100%"
-                            height="600"
-                            style={{ border: 'none' }}
-                            title={lesson.name}
-                            className="lesson-document"
+        return (
+            <div>
+                <div className="lesson-container">
+                    <div style={{position: "relative", paddingTop: "56.25%", width: "100%"}}>
+                        <iframe 
+                            // src={`https://kinescope.io/embed/${lesson.link}`}
+                            allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock;"
+                            allowFullScreen
+                            style={{
+                                position: "absolute", 
+                                width: "100%", 
+                                height: "100%", 
+                                top: "0", 
+                                left: "0",
+                                borderWidth: "0px",
+                                borderRadius: "20px"
+                            }}
+                            title={`Видео: ${lesson.name}`}
+                            id={containerId}
                         />
                     </div>
-                );
-                
-            default:
-                return (
-                    <div className="unknown-type">
-                        Неизвестный тип урока
-                    </div>
-                );
-        }
+                </div>
+            </div>
+        );
     };
 
     if (loading) {
@@ -742,38 +706,167 @@ const LessonPage = () => {
     return (
         <div className="page">
             <div className="container">
+                <div className='back-section' onClick={handleBack}>
+                    <Icon url='/images/icons/arrow_back.svg' width="5" height="10"/>
+                    Назад к Описанию курса
+                </div>
                 <div className="header-page">
-                    <div className="header-left">
-                        <button className="button button-white" onClick={handleBack}>Назад</button>
-                        <h1 className="h1">{lesson.name}</h1>
-                    </div>
-                    <div className="header-right">
-                        {
-                            (lesson.type === 1 && !isLessonCompleted ?
-                                (<CustomTooltip 
-                                    text={!canCompleteLesson ? "Пожалуйста, досмотрите урок 😉" : ""}
-                                    position="top"
-                                    width="180px"
-                                    delay={200}
-                                >
-                                    <button
-                                        className="button button-primary"
-                                        onClick={handleCompleteLesson}
-                                        disabled={!canCompleteLesson || isLessonCompleted}
-                                        style={{ position: 'relative' }}>
-                                        Завершить
-                                    </button>
-                                </CustomTooltip>) :
-                                (<div className='badge'>Урок пройден</div>)
-                            )
-                        }
+                    <div className='header-top'>
+                        <div className='header-left'>
+                            <div className='course-description'>
+                                <h1 className='h1'>
+                                    {course?.name}
+                                </h1>
+                                <div className='course-info'>
+                                    <span>
+                                        <Icon url='/images/icons/time_video.svg' width="13px" height="13px"/>
+                                        {course?.duration} часа
+                                    </span>
+                                    <span>
+                                        <Icon url='/images/icons/video.svg' width="13px" height="13px"/>
+                                        {course?.lessons_count} уроков
+                                    </span>
+                                    <span>
+                                        <Icon url='/images/icons/calendar_gray.svg' width="13px" height="13px"/>
+                                        {course?.year} год
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className='header-right' onClick={handleOpenMenu}>
+                            <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
+                        </div>
                     </div>
                 </div>
+                <div className='content-lesson-course'>
+                    <div className='content-lesson'>
+                        {/* Видео */}
+                        {renderLessonContent()}
 
-                <div className="lesson-content">
-                    {renderLessonContent()}
+                        {/* Завершить / Урок пройден */}
+                        {!isLessonCompleted ? (
+                            canCompleteLesson && (
+                                <button
+                                    className="button button-normal button-primary-gradient"
+                                    onClick={handleCompleteLesson}
+                                >
+                                    Завершить
+                                </button>
+                            )
+                        ) : (
+                            <div className='badge-completed'>Урок пройден</div>
+                        )}
+
+                        {/* Модуль и название */}
+                        <div className='lesson-title'>
+                            {lesson.module_description && <span>Модуль {lesson.module_number}. {lesson.module_description}</span> }
+                            <span className='lesson-name'>{lesson.lesson_in_module_number}. {lesson.name}</span>
+                        </div>
+
+                        {/* Презентации к уроку */}
+                        {presentationFiles.length > 0 && (
+                            <div className="lesson-files">
+                                {presentationFiles.map((file) => (
+                                    <div key={file.id} className="lesson-file-item" onClick={() => window.open(file.file_link, '_blank')}>
+                                        <div className='lesson-file-left'>
+                                            <Icon 
+                                                url='/images/icons/presentation.svg'
+                                                width="40" 
+                                                height="40"
+                                            />
+                                            <p className="lesson-file-name">
+                                                {`Презентация «${file.file_name}»`}
+                                            </p> 
+                                        </div>
+                                        <div className='lesson-file-right'>
+                                            <Icon url='/images/icons/link.svg' width="20px" height="20px"/>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {/* Заголовки табов */}
+                        <div className="lesson-tabs">
+                            {otherFiles.length > 0 && (
+                                <button 
+                                    className={`tab-btn ${activeTab === 'materials' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('materials')}
+                                >
+                                    Материалы
+                                </button>
+                            )}
+                            <button 
+                                className={`tab-btn ${activeTab === 'author' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('author')}
+                            >
+                                Об авторе
+                            </button>
+                        </div>
+
+                        {/* Контент табов */}
+                        <div className="tab-content">
+                            {otherFiles.length > 0 && activeTab === 'materials' && (
+                                <div className="tab-pane">
+                                    <span className='tab-title'>Доп. материалы к уроку</span>
+                                    <div className="lesson-files">
+                                        {otherFiles.map((file) => (
+                                            <div key={file.id} className="lesson-file-item" onClick={() => window.open(file.file_link, '_blank')}>
+                                                <div className='lesson-file-left'>
+                                                    {(file.type === 2) && (
+                                                        <Icon 
+                                                            url='/images/icons/file.svg'
+                                                            width="40" 
+                                                            height="40"
+                                                        />
+                                                    )}
+                                                    <span className="lesson-file-name">
+                                                        {file.type === 2 ? `Файл «${file.file_name}»` : file.file_name}
+                                                    </span> 
+                                                </div>
+                                                <div className='lesson-file-right'>
+                                                    <Icon url='/images/icons/link.svg' width="20px" height="20px"/>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === 'author' && (
+                                <div className="tab-pane">
+                                    <span className='tab-title'>Об авторе</span>
+                                    <div className='author-section'>
+                                        <img 
+                                            src={`${imageBaseUrl}/users/${course?.author_id}.png`}
+                                            alt={course?.author}
+                                            className="author-image"
+                                            onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = `${imageBaseUrl}/users/profile_default.svg`;
+                                            }}
+                                        />
+                                        <div className='author-info'>
+                                            <span>{course?.author}</span>
+                                            <span>{course?.author_description}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                    <div className='content-course'>
+                        <CourseContent courseId={course?.id} lessonId={lessonId}/>
+                    </div>
                 </div>
             </div>
+            <ContentMenuModal 
+                isOpen={isMenuOpen}
+                onClose={handleCloseMenu}
+                courseId={course?.id}
+                lessonId={lessonId}
+                courseName={course?.name}
+            />
         </div>
     );
 };

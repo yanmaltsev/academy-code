@@ -1,0 +1,134 @@
+.sidebar {
+    width: 280px;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s ease;
+    height: calc(100vh - 40px);
+    position: sticky;
+    top: 0;
+    left: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex-shrink: 0;
+}
+
+.sidebar.collapsed {
+    width: 107px;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 29px 20px;
+    height: 90px;
+    border-radius: 20px;
+    background: var(--bg-white);
+    flex-shrink: 0;
+}
+
+.sidebar-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+}
+
+.sidebar-nav {
+    flex: 1;
+    margin-top: 10px;
+    background: var(--bg-white);
+    border-radius: 20px;
+    overflow-y: auto;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    color: var(--text-dark-gray);
+    text-decoration: none;
+    transition: all 0.3s;
+    margin-left: 20px;
+    margin-right: 20px;
+    border-radius: 70px;
+    margin-top: 5px;
+}
+
+.nav-item:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.sidebar .nav-item.active {
+    background: linear-gradient(90deg, #DDA00033 10%, rgba(221, 160, 0, 0) 100%);
+    position: relative;
+    border-radius: 70px;
+    z-index: 1;
+}
+
+.nav-icon {
+    text-align: center;
+    align-items: center;
+    display: flex;
+}
+
+.nav-label {
+    margin-left: 12px;
+    font-size: 16px;
+    line-height: 22px;
+}
+
+@media (max-width: 1024px) {
+    .sidebar.mobile {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 310px;
+        height: 100vh;
+        z-index: 1000;
+        transition: left 0.3s ease;
+        background: var(--bg-white);
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        border-top-right-radius: 20px;
+        border-bottom-right-radius: 20px;
+    }
+
+    .sidebar.mobile.mobile-open {
+        left: 0;
+    }
+
+    .sidebar.mobile .sidebar-header {
+        justify-content: space-between;
+        padding: 15px;
+        height: auto;
+        margin-bottom: 10px;
+    }
+
+    .sidebar.mobile .sidebar-nav {
+        margin-top: 0;
+    }
+
+    .sidebar-close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sidebar-close:hover {
+        background: rgba(0, 0, 0, 0.05);
+    }
+
+    .mobile-logo {
+        display: flex;
+        align-items: center;
+    }
+}

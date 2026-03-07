@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import './AdditionalMaterialsPage.css';
+import Icon from '../components/UI/Icon/Icon';
+import CourseContent from '../components/common/CourseContent/CourseContent';
+import ContentMenuModal from '../components/ContentMenuModal/ContentMenuModal';
 
 const AdditionalMaterialsPage = () => {
     document.title = `Дополнительные материалы | Академия Автократии`;
@@ -9,6 +12,7 @@ const AdditionalMaterialsPage = () => {
     const [files, setFiles] = useState([]);
     const [courseName, setCourseName] = useState('');
     const [loading, setLoading] = useState(true);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -63,11 +67,13 @@ const AdditionalMaterialsPage = () => {
         navigate(`/course/${courseId}`);
     };
 
-    const handleFileClick = (fileId) => {
-        navigate(`/additional-file/${fileId}`);
+    const handleOpenMenu = () => {
+        setIsMenuOpen(true);
     };
 
-    console.log(files);
+    const handleCloseMenu = () => {
+        setIsMenuOpen(false);
+    };
 
     if (loading) {
         return (
@@ -92,43 +98,55 @@ const AdditionalMaterialsPage = () => {
     return (
         <div className="page">
             <div className="container">
-                <div className="header-page">
-                    <div className="header-left">
-                        <button className="button button-white" onClick={handleBack}>Назад</button>
-                        <h1 className="h1">Доп. материалы к курсу «{courseName}»</h1>
-                    </div>
+                <div className='back-section' onClick={handleBack}>
+                    <Icon url='/images/icons/arrow_back.svg' width="5" height="10"/>
+                    Назад к Описанию курса
                 </div>
 
-                <div>
-                    <div className="files-list">
-                    {files.map((file) => (
-                        <div key={file.id} className="card" onClick={() => handleFileClick(file.id)}>
-                            <div className='files-left'>
-                                <div className="files-info" style={{alignItems: 'center', display: 'flex'}}>
-                                    <div className="files-icon">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="currentColor" strokeWidth="2"/>
-                                            <polyline points="13 2 13 9 20 9" stroke="currentColor" strokeWidth="2"/>
-                                        </svg>
-                                    </div>
-                                    <h3 className="h3" style={{marginBottom:'0px'}}>
-                                        Файл «{file.name}»
-                                    </h3>
-                                </div>
-                            </div>
-                            <div className='files-right'>
-                                <button 
-                                    className="button button-primary"
-                                    onClick={() => handleFileClick(file.id)}
-                                >
-                                    Открыть файл
-                                </button>
+                <div className='content-lesson-course'>
+                    <div className='content-lesson'>
+                        <div className='additional-materials-title'>
+                            <span>Доп.материалы к курсу<br></br>«{courseName}»</span>
+                            <div className='additional-materials-title-right' onClick={handleOpenMenu}>
+                                <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
                             </div>
                         </div>
-                    ))}
+                        <div className="lesson-files">
+                        {files.map((file) => (
+                            <div key={file.id} className="lesson-file-item" onClick={() => window.open(file.link, '_blank')}>
+                                <div className='lesson-file-left'>
+                                    <Icon 
+                                        url='/images/icons/file.svg'
+                                        width="40" 
+                                        height="40"
+                                    />
+                                    <span className="lesson-file-name">
+                                        Файл «{file.name}»
+                                    </span> 
+                                </div>
+                                <div className='lesson-file-right'>
+                                    <button 
+                                        className="button button-normal button-white"
+                                    >
+                                        <Icon url='/images/icons/link_yellow.svg' width={15} height={15} />
+                                        <span>Открыть файл</span>
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                        </div>
+                    </div>
+                    <div className='content-course'>
+                        <CourseContent courseId={courseId}/>
                     </div>
                 </div>
             </div>
+            <ContentMenuModal 
+                isOpen={isMenuOpen}
+                onClose={handleCloseMenu}
+                courseId={courseId}
+                courseName={courseName}
+            />
         </div>
     );
 };

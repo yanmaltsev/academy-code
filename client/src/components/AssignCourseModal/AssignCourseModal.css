@@ -1,70 +1,53 @@
 @import '../../styles/variables.css';
+.assign-modal{
+  .modal-body{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .modal-title{
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+  }
+  
+  .modal-employees-section{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 
-.employees-section{
-  margin-top: 24px;
-}
+    .employee-group{
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
 
-.employees-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 250px;
-  overflow-y: auto;
-  margin-bottom: 20px;
-}
+      .group-header{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
 
-.employee-item {
-  display: flex;
-  align-items: center;
-  padding: 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  cursor: pointer;
-}
+        .group-header-label{
+          font-size: 18px;
+          line-height: 26px;
+          color: var(--text-dark);
+          font-weight: var(--font-weight-bold);
+        }
+      }
 
-.employee-checkbox {
-  margin-right: 12px;
-  accent-color: var(--primary-color);
-}
+      .employees-list{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
 
-.employee-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0px;
-}
-
-.employee-name {
-  font-weight: var(--font-weight-bold);
-  color: var(--text-dark);
-}
-
-.employee-position {
-  font-size: 14px;
-  color: var(--text-gray);
-}
-
-.courses-count {
-  margin: 4px 0;
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-
-.courses-list {
-  margin-top: 8px;
-  max-height: 120px;
-  overflow-y: auto;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  padding: 8px;
-}
-
-.course-item {
-  padding: 4px 0;
-  font-size: 14px;
-  color: var(--text-primary);
-}
-
-.select-all-checkbox{
-  margin: 0px 12px 12px 0px;
-  accent-color: var(--primary-color);
+    .checkbox-group{
+      display: flex;
+      align-items: center;
+    }
+  }
 }

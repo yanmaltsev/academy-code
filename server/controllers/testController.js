@@ -5,7 +5,10 @@ const getTest = async (req, res) => {
     const userId = req.user.id; // Получаем ID пользователя из middleware аутентификации
 
     try {
-        const testQuery = 'SELECT id, name, id_course FROM lessons WHERE id = $1 AND type = 3';
+        const testQuery = `SELECT l.id, l.name, l.id_course, c.name as name_course
+                          FROM lessons l
+                          LEFT JOIN courses c ON c.id = l.id_course
+                          WHERE l.id = $1 AND l.type = 3`;
         const testResult = await pool.query(testQuery, [lessonId]);
 
         if (testResult.rows.length === 0) {

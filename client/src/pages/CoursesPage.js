@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AssignCourseModal from '../components/AssignCourseModal/AssignCourseModal';
+import Icon from '../components/UI/Icon/Icon';
+import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
 import './CoursesPage.css';
 
 const CoursesPage = () => {
@@ -23,9 +25,11 @@ const CoursesPage = () => {
   const [favoriteCourses, setFavoriteCourses] = useState([]);
   const [loadingFavorites, setLoadingFavorites] = useState(false);
   const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
+  const [viewMode, setViewMode] = useState('grid');
   const dropdownRef = useRef(null);
 
   const isLPR = JSON.parse(localStorage.getItem('user'))?.positions?.some(position => position?.name === 'lpr');
+  const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
@@ -385,39 +389,6 @@ const CoursesPage = () => {
     };
   }, [dropdownOpen, handleClickOutside]);
 
-  const ProgressBar = ({ progress, height = 10 }) => {
-    return (
-      <div className="progress-bar-container" style={{ height: `${height}px` }}>
-        <div 
-          className="progress-bar-fill"
-          style={{ width: `${progress}%` }}
-        ></div>
-      </div>
-    );
-  };
-
-  // Функция для правильного склонения слова "урок"
-  const getLessonText = (count) => {
-    if (count % 10 === 1 && count % 100 !== 11) {
-      return 'урок';
-    } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
-      return 'урока';
-    } else {
-      return 'уроков';
-    }
-  };
-
-  // Функция для правильного склонения слова "балл"
-  const getScoreText = (count) => {
-    if (count % 10 === 1 && count % 100 !== 11) {
-      return 'балл';
-    } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
-      return 'балла';
-    } else {
-      return 'баллов';
-    }
-  };
-
   // Добавить/удалить курс из избранного
   const toggleFavorite = useCallback(async (courseId, e) => {
     e.stopPropagation(); // Предотвращаем клик по карточке курса
@@ -458,23 +429,18 @@ const CoursesPage = () => {
     
     return (
       <button 
-        className='favorite-heart'
+        className={`favorite-heart ${isFavorite ? 'active' : ''}`}
         onClick={(e) => toggleFavorite(courseId, e)}
         disabled={loadingFavorites}
         aria-label={isFavorite ? 'Удалить из избранного' : 'Добавить в избранное'}
       >
-        <svg 
-          width="24" 
-          height="24" 
-          viewBox="0 0 24 24" 
-          fill={isFavorite ? "#ff4757" : "none"} 
-          stroke={isFavorite ? "#ff4757" : "#adb5bd"} 
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-        </svg>
+        <img 
+          src={`/images/icons/favorite${isFavorite ? '_active' : ''}.svg`}
+          alt={isFavorite ? 'В избранном' : 'Добавить в избранное'}
+          width="36"
+          height="36"
+          className="favorite-icon"
+        />
       </button>
     );
   };
@@ -483,44 +449,51 @@ const CoursesPage = () => {
     <div className="page">
       <div className="container">
         <div className="header-page">
-          <div className="header-left">
-            <h1 className="h1">
-              {(user?.positions.length > 1 || user?.positions[0].name === 'lpr')
-              ? "Курсы" :
-              user?.positions[0].ru_name
-              }
-            </h1>
-          </div>
-          <div className="header-right" style={{flexWrap: 'wrap'}}>
-            <div className="search-container">
-              <input
-                type="text"
-                placeholder="Поиск по курсам и урокам"
-                value={searchQuery}
-                onChange={handleSearchChange}
-                className="form-input"
-              />
+          <div className='header-top'>
+            <div className="header-left">
+              <Icon url='/images/icons/book.svg' width="48px" height="48px"/>
+              <h1 className="h1">
+                {(user?.positions.length > 1 || user?.positions[0].name === 'lpr')
+                ? "Курсы" :
+                user?.positions[0].ru_name
+                }
+              </h1>
             </div>
-
-            {(types_business.length > 0 || positions.length > 0) && (
+          </div>
+          <div className="header-bottom">
+            <div className="header-actions">
               <div className="filter-section">
-                {types_business.length > 0 && (
-                  <div className="business-type-filter">
-                    <select
-                      value={selectedBusinessType}
-                      onChange={handleBusinessTypeChange}
-                      className="form-select"
-                    >
-                      <option value="">Все типы бизнеса</option>
-                      {types_business.map((type, index) => (
-                        <option key={index} value={type.name}>
-                          {type.name}
-                        </option>
-                      ))}
-                    </select>
+                <div className='filter-seacrh-favorite'>
+                  <div className="search-input-wrapper">
+                    <span className="search-prefix"><Icon url='/images/icons/search.svg' width="20px" height="20px"/></span>
+                    <input
+                      type="text"
+                      placeholder="Поиск..."
+                      value={searchQuery}
+                      onChange={handleSearchChange}
+                      className="form-input"
+                    />
                   </div>
-                )}
-                
+
+                  {favoriteCourses.length > 0 && (
+                    <div className="favorite-filter">
+                      <button 
+                        className={`favorite-toggle-btn ${showOnlyFavorites ? 'active' : ''}`}
+                        onClick={() => setShowOnlyFavorites(!showOnlyFavorites)}
+                      >
+                        <img 
+                          src="/images/icons/heart_gray.svg" 
+                          alt="Избранное"
+                          className="heart-icon"
+                          width="20" 
+                          height="20"
+                        />
+                        <span>Избранные</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 {(positions.length > 0 && (user?.positions.length > 1 || user?.positions[0].name === 'lpr')) &&
                 (
                   <div className="positions-dropdown-filter" ref={dropdownRef}>
@@ -547,34 +520,64 @@ const CoursesPage = () => {
                   </div>
                 )}
               </div>
-            )}
+            </div>
 
-            {favoriteCourses.length > 0 && (
-              <div className="favorite-filter">
-                <label className="checkbox-label" style={{ display: 'flex', alignItems: 'center' }}>
-                  <input
-                    type="checkbox"
-                    className="checkbox-input"
-                    checked={showOnlyFavorites}
-                    onChange={handleFavoriteFilterChange}
-                  />
-                  <span className="checkbox-text" style={{ whiteSpace: 'nowrap' }}>
-                    Показать избранные
-                  </span>
-                </label>
-              </div>
-            )}
-
-            {/* {(isLPR) && (
-              <button className="button button-primary" onClick={handleAssignAll}>
-                Назначить все
+            <div className="view-toggle">
+              <button 
+                className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                onClick={() => setViewMode('grid')}
+              >
+                <img 
+                  src={`/images/icons/tile${viewMode === 'grid' ? '_active' : ''}.svg`}
+                  alt="Плитка"
+                  width="48"
+                  height="48"
+                />
               </button>
-            )} */}
+              <button 
+                className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
+                onClick={() => setViewMode('list')}
+              >
+                <img 
+                  src={`/images/icons/row${viewMode === 'list' ? '_active' : ''}.svg`}
+                  alt="Список"
+                  width="48"
+                  height="48"
+                />
+              </button>
+            </div>
           </div>
         </div>
 
+        {types_business.length > 0 && (
+        <div className="business-types-section">
+          <button 
+            className={`business-type-btn ${selectedBusinessType === '' ? 'active' : ''}`}
+            onClick={() => {
+              setSelectedBusinessType('');
+              applyAllFilters();
+            }}
+          >
+            Все
+          </button>
+          
+          {types_business.map((type, index) => (
+            <button
+              key={index}
+              className={`business-type-btn ${selectedBusinessType === type.name ? 'active' : ''}`}
+              onClick={() => {
+                setSelectedBusinessType(type.name);
+                applyAllFilters();
+              }}
+            >
+              {type.name}
+            </button>
+          ))}
+        </div>
+      )}
+
         <div>
-            <div className="courses-grid">
+            <div className={`courses-grid ${viewMode}`}>
               {filteredCourses.map((course) => {
                 const progress = userProgress[course.id] || {
                   earnedScores: 0,
@@ -587,47 +590,60 @@ const CoursesPage = () => {
                 return (
                   <div 
                     key={course.id} 
-                    className="card course-card"
+                    className="card"
                     onClick={() => handleCourseClick(course.id)}
                   >
-                    <div className="course-header">
-                      <div className="course-title-row">
-                        <h2 className="h2" style={{marginBottom:'0px', flex: 1}}>{course.name} ({course.year})</h2>
+                    <div className="course-image-container">
+                      <div className="course-type">{course.business_type}</div>
+                      <img 
+                        src={`${imageBaseUrl}/courses/${course.id}.png`}
+                        alt={course.name}
+                        className="course-image"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = `${imageBaseUrl}/courses/default.png`;
+                        }}
+                      />
+                      <div className="course-favorite">
                         <FavoriteHeart courseId={course.id} />
                       </div>
-                      <div className="courses-stats">
-                        <span className="lessons-count">
-                          {course.lessons_count} {getLessonText(course.lessons_count)}
-                        </span>
-                        <span className="stats-separator"> · </span>
-                        <span className="total-scores">
-                          {progress.earnedScores}/{progress.totalScores} {getScoreText(progress.totalScores)}
-                        </span>
-                      </div>
-                      <div className='course-description'>
-                        <span>{course.description || "Описание отсутствует"}</span>
-                      </div>
                     </div>
-                      
-                    <div className="course-progress-section">
-                      <div className="progress-header">
-                        <p className="progress-label">Прогресс: {progress.percentage}%</p>
+                    <div className="course-header">
+                      <div className='course-info'>
+                        <span>
+                          <Icon url='/images/icons/time_video.svg' width="13px" height="13px"/>
+                          {Math.round(course.total_hours * 10) / 10} часа
+                        </span>
+                        <span>
+                          <Icon url='/images/icons/video.svg' width="13px" height="13px"/>
+                          {course.lessons_count} уроков
+                        </span>
+                        <span>
+                          <Icon url='/images/icons/calendar_gray.svg' width="13px" height="13px"/>
+                          {course.year} год
+                        </span>
                       </div>
-                      <ProgressBar progress={progress.percentage} />
+                      <div className="course-title-row">{course.name}</div>
+                      <div className='course-description'>{course.description || "Описание отсутствует"}</div>
+
+                      <ProgressBar 
+                        progress={(progress.totalScores && progress.earnedScores) ? Math.round((progress.earnedScores / progress.totalScores * 100), 0) : 0}
+                        earned_scores = {progress.earnedScores ? progress.earnedScores : 0}
+                        total_scores = {progress.totalScores ? progress.totalScores : 0}
+                      />
                     </div>
 
                     <div className="courses-actions">
-                      <button className="open-button">
-                        <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                          <polygon points="4,5 4,19 15,12" fill="none" strokeLinejoin="round"/>
-                        </svg>
+                      <button className="button button-normal button-primary-gradient">
+                        <Icon url='/images/icons/play_white.svg' width="14" height="15"/>
                         Открыть
                       </button>
                       {(isLPR) && (
                         <button 
-                          className="button button-white"
+                          className="button button-normal button-white"
                           onClick={(e) => handleAssignCourse(course, e)}
                         >
+                          <Icon url='/images/icons/add_employee_yellow.svg' width="16" height="16"/>
                           Назначить
                         </button>
                       )}
@@ -635,16 +651,15 @@ const CoursesPage = () => {
                   </div>
                 );
               })}
+              {/* Сообщение если нет курсов */}
+              {filteredCourses.length === 0 && !loading && (
+                <div className="not-found">
+                  {searchQuery.trim() || selectedBusinessType || selectedPositionIds.length > 0
+                    ? `По вашему запросу ничего не найдено`
+                    : 'Курсы не найдены'}
+                </div>
+              )}
             </div>
-            
-            {/* Сообщение если нет курсов */}
-            {filteredCourses.length === 0 && !loading && (
-              <div className="not-found">
-                {searchQuery.trim() || selectedBusinessType || selectedPositionIds.length > 0
-                  ? `По вашему запросу ничего не найдено`
-                  : 'Курсы не найдены'}
-              </div>
-            )}
           </div>
       </div>
       {/* Модальное окно назначения курса */}
