@@ -143,7 +143,7 @@
 }
 
 @media (max-width: 1024px) {
-  .course-progress-section, .course-stats-section, .course-activity-section{
+  .course-progress-section, .course-activity-section{
     margin-right: -15px;
     margin-left: -15px;
   }
@@ -169,7 +169,7 @@
   }
 
   .course-stats-section{
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(1, 1fr);
 
     .stats-details{
       padding: 15px;

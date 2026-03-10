@@ -250,15 +250,15 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
             </div>
             
             <div className="user-menu">
-              {isMobile && (
-                <button className="mobile-menu-button" onClick={toggleSidebar}>
+              {/* {isMobile && (
+                <button className="mobile-menu-button">
                   <Icon 
                     url='/images/icons/star_circle.svg'
                     width="40px" 
                     height="40px"
                   />
                 </button>
-              )}
+              )} */}
               {!isMobile && (
                 <div className="subscription-info">
                   <Icon url={`/images/icons/${formatSubscriptionIcon(userProfile)}.svg`}/>

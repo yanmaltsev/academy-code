@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Header from '../Header/Header';
 import Menu from '../Menu/Menu';
 import HeaderUser from '../HeaderUser/HeaderUser';
+import FooterUser from '../FooterUser/FooterUser';
 import Footer from '../Footer/Footer';
 import './Layout.css';
 import Icon from '../../UI/Icon/Icon';
@@ -81,6 +82,8 @@ const Layout = ({ children }) => {
               {children}
             </main>
           </div>
+          
+          <FooterUser />
         </>
         :
         <>

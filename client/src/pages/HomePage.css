@@ -384,6 +384,7 @@
 
   .courses-section{
     flex-direction: column;
+    align-items: start;
   }
 
   .user-card-right{
