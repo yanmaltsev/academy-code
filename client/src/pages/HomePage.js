@@ -289,7 +289,7 @@ const HomePage = () => {
                 </p>
                 
                 <button className="button button-big button-primary-gradient" onClick={handleGetAccess}>
-                  Как получить доступ
+                  Как получить доступ?
                 </button>
             </div>
 

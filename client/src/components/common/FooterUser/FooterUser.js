@@ -108,7 +108,6 @@ const FooterUser = () => {
             <footer className="footer-navigation">
                 <div className="footer-container-navigation">
                     <div className='footer-content-navigation'>
-                        <div>Загрузка...</div>
                     </div>
                 </div>
             </footer>

@@ -577,8 +577,13 @@ body {
     max-height: calc(100vh - 100px - 30px - 74px - 35px)
   }
 
+  .modal-header{
+    padding: 20px;
+  }
+
   .modal-body{
     max-height: calc(90vh - 110px);
+    padding: 20px;
   }
 
   .right-panel{

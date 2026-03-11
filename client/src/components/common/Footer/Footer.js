@@ -23,7 +23,7 @@ const Footer = () => {
           {/* Копирайт */}
           <div className="footer-left">
             <span className="copyright">
-              ©. {currentYear} Автократия. Все права защищены.
+              © {currentYear} Автократия. Все права защищены.
             </span>
           </div>
           

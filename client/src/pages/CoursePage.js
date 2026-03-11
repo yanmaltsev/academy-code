@@ -163,8 +163,12 @@ const CoursePage = () => {
                             </div>
                             <div className='courses-buttons'>
                                 <button className='button button-normal button-primary-gradient' onClick={() => handleLessonAction(lesson)}>
-                                    <Icon url='/images/icons/play_circle.svg' width="28" height="28"/>
-                                    Продолжить
+                                    <Icon 
+                                        url={lesson?.number === 1 ? '/images/icons/play_white.svg' : '/images/icons/play_circle.svg'} 
+                                        width={lesson?.number === 1 ? "20" : "28"}
+                                        height={lesson?.number === 1 ? "20" : "28"}
+                                    />
+                                    {lesson?.number === 1 ? 'Начать' : 'Продолжить'}
                                 </button>
                                 <button className='button button-normal button-white' onClick={() => handleReport(courseId)}>
                                     <Icon url='/images/icons/report.svg' width="24" height="24"/>

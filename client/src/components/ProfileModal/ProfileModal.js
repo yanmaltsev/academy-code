@@ -388,7 +388,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                           placeholder="Придумайте никнейм"
                           required
                         />
-                        <span>Будет отображаться в Рейтингах и обсуждениях под уроками</span>
+                        <span style={{padding: "10px 0px 10px 20px"}}>Будет отображаться в Рейтингах и обсуждениях под уроками</span>
                       </div>
                     </div>
 

@@ -52,6 +52,7 @@
       font-size: 18px;
       line-height: 26px;
       color: #2E2E2E;
+      white-space: pre-line;
     }
 
     .course-actions{
