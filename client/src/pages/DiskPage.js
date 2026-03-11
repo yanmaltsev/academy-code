@@ -704,7 +704,7 @@ const DiskPage = () => {
                         {searchResults.folders.length === 0 && searchResults.files.length === 0 ? (
                             <div className="disk-section">
                                 <div className="disk-empty">
-                                    <div className='disk-empty-text'>
+                                    <div className='disk-empty-text' style={{display: "flex", flexDirection: "column"}}>
                                         <span>Ничего не найдено</span>
                                         <span>Попробуйте изменить поисковый запрос</span>
                                     </div>
