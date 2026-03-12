@@ -717,7 +717,7 @@ const LessonPage = () => {
                                 <h1 className='h1'>
                                     {course?.name}
                                 </h1>
-                                <div className='course-info'>
+                                {/* <div className='course-info'>
                                     <span>
                                         <Icon url='/images/icons/time_video.svg' width="13px" height="13px"/>
                                         {course?.duration} часа
@@ -730,7 +730,7 @@ const LessonPage = () => {
                                         <Icon url='/images/icons/calendar_gray.svg' width="13px" height="13px"/>
                                         {course?.year} год
                                     </span>
-                                </div>
+                                </div> */}
                             </div>
                         </div>
                         <div className='header-right' onClick={handleOpenMenu}>
@@ -856,6 +856,9 @@ const LessonPage = () => {
                         </div>
                     </div>
                     <div className='content-course'>
+                        <div className='course-name'>
+                            {course?.name}
+                        </div>
                         <CourseContent courseId={course?.id} lessonId={lessonId}/>
                     </div>
                 </div>

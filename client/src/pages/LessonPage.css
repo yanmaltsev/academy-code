@@ -1,5 +1,9 @@
 @import '../styles/variables.css';
 
+.header-page:has(.course-description){
+    display: none;
+}
+
 .header-right:has(.burger) {
     display: none;
 }
@@ -174,11 +178,28 @@
             }
         }
     }
+
+    .content-course{
+        .course-name{
+            background-color: var(--bg-white);
+            border-radius: 20px;
+            margin-bottom: 10px;
+            padding: 15px;
+            font-size: 24px;
+            line-height: 32px;
+            font-weight: var(--font-weight-bold);
+        }
+    }
 }
 
 @media (max-width: 1024px) {
+    .header-page:has(.course-description){
+        display: block;
+    }
+
     .header-right:has(.burger) {
         display: block;
+        height: 40px;
     }
 
     .header-right .burger{

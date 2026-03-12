@@ -5,7 +5,6 @@ import './TestPage.css';
 import Icon from '../components/UI/Icon/Icon';
 import CourseContent from '../components/common/CourseContent/CourseContent';
 import ContentMenuModal from '../components/ContentMenuModal/ContentMenuModal';
-import CircularProgress from '../components/UI/CircularProgress/CircularProgress';
 import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
 
 const TestPage = () => {
@@ -42,6 +41,8 @@ const TestPage = () => {
             window.location.href = "/";
         }
     }
+
+    const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
     useEffect(() => {
         if (lessonId) {
@@ -279,9 +280,12 @@ const TestPage = () => {
 
                                             {question.image && (
                                                 <img 
-                                                    src={question.image}
+                                                    src={`${imageBaseUrl}/questions/${question.id}.png`}
                                                     alt={question.question} 
                                                     className="question-img"
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                    }}
                                                 />
                                             )}
                                             
