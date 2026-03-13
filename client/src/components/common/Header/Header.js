@@ -39,7 +39,7 @@ const Header = () => {
           <div className={`header-unauthorized-content ${isDarkPageNoUser ? 'header-unauthorized-content-dark' : 'header-unauthorized-content-light'}`}>
             {/* Логотип */}
             <img 
-              src={isDarkPageNoUser ? ("/images/logo_dark.png") : ("/images/logo_light.png")}
+              src={isDarkPageNoUser ? ("/images/logo_dark1.png") : ("/images/logo_light.png")}
               alt="Автократия" 
               className="logo-image"
               onClick={openMainPage}
