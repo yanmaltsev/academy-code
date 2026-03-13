@@ -205,6 +205,7 @@ body {
   align-items: center;
   justify-content: center;
   z-index: 10000;
+  overflow-y: hidden;
 }
 
 .modal-content {
@@ -560,8 +561,8 @@ body {
   }
 
   .page{
-    margin-top: 10px;
-    margin-bottom: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
   }
 
   .header > .container{
@@ -582,7 +583,7 @@ body {
   }
 
   .modal-body{
-    max-height: calc(90vh - 110px);
+    max-height: calc(90vh - 160px);
     padding: 20px;
   }
 

@@ -135,67 +135,44 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
         window.location.href = `/additional-materials/${courseId}`;
     };
 
-    // Открыть тест или урок
-    const getActionButton = (lesson) => {
-        if (lesson.type === 3) {
-            return (
-                <button key={`btn-${lesson.id}`} className="button button-primary">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" strokeWidth="2"/>
-                        <polyline points="14 2 14 8 20 8" stroke="currentColor" strokeWidth="2"/>
-                        <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" strokeWidth="2"/>
-                        <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" strokeWidth="2"/>
-                        <polyline points="10 9 9 9 8 9" stroke="currentColor" strokeWidth="2"/>
-                    </svg>
-                    Пройти тест
-                </button>
-            );
-        } else {
-            return (
-                <button key={`btn-${lesson.id}`} className="open-button">
-                    <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                        <polygon points="4,5 4,19 15,12" fill="none" strokeLinejoin="round"/>
-                    </svg>
-                    Открыть
-                </button>
-            );
-        }
-    };
-
     // Функция для получения дополнительной информации об уроке
     const getLessonAdditionalInfo = (lesson) => {
         const parts = [];
+        
         // Для видео - продолжительность
         if (lesson.type === 1 && lesson.duration) {
             parts.push(formatDuration(lesson.duration));
         }
+        
         // Для теста - количество вопросов
         if (lesson.type === 3 && lesson.questions_count > 0) {
             const questionText = getQuestionText(lesson.questions_count);
             parts.push(`${lesson.questions_count} ${questionText}`);
         }
+        
         // Баллы
         if (lesson.scores > 0) {
             const scoreText = getScoreText(lesson.scores);
             const scoreElement = lesson.type === 3 ?
-            (lesson.completed &&
-                (
-                    <span key={`score-${lesson.id}`}>
-                        {lesson.score}/{lesson.scores} {scoreText}
-                    </span>
-                )
-            ) :
-            (<span key={`score-${lesson.id}`}>{lesson.scores} {scoreText}</span>)
-            parts.push(scoreElement);
+                (lesson.completed &&
+                    (
+                        <span key={`score-${lesson.id}`}>
+                            {lesson.score}/{lesson.scores} {scoreText}
+                        </span>
+                    )
+                ) :
+                (<span key={`score-${lesson.id}`}>{lesson.scores} {scoreText}</span>);
+            
+            if (scoreElement) {
+                parts.push(scoreElement);
+            }
         }
-    
-        return parts.reduce((acc, part, index) => {
-            if (index === 0) return [part];
-            return [...acc, 
-                <Icon key={`separator-${lesson.id}-${index}`} url='/images/icons/point.svg' width={3} height={3}/>, 
-                part
-            ];
-        }, []);
+
+        // Собираем результат с сепараторами между элементами
+        return parts.flatMap((part, index) => {
+            if (index === parts.length - 1) return [part];
+            return [part, <Icon key={`separator-${lesson.id}-${index}`} url='/images/icons/point.svg' width={3} height={3}/>];
+        });
     };
 
     // Функция для форматирования продолжительности видео из объекта interval

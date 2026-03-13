@@ -9,7 +9,6 @@
   .employee-search-prefix{
     position: absolute;
     left: 20px;
-    z-index: 2;
     pointer-events: none;
     display: flex;
     align-items: center;
