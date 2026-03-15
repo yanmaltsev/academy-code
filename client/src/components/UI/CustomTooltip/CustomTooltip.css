@@ -4,6 +4,7 @@
     vertical-align: middle;
     line-height: 16px;
     margin-left: 3px;
+    width: fit-content;
 }
 
 .custom-tooltip {
@@ -99,7 +100,7 @@
 }
 
 /* Адаптивность */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .custom-tooltip {
         max-width: 250px;
         font-size: 13px;

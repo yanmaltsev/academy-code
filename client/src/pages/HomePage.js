@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './HomePage.css';
+import Icon from '../components/UI/Icon/Icon';
+import CircularProgress from '../components/UI/CircularProgress/CircularProgress';
+import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
 
 const HomePage = () => {
   document.title = `Академия Автократии`;
@@ -8,10 +11,24 @@ const HomePage = () => {
   const [course, setCourse] = useState(null);
   const [birthdays, setBirthdays] = useState([]);
   const [rating, setRating] = useState([]);
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
+  const [stats, setStats] = useState([]);
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+  const [isUserBirthday, setIsUserBirthday] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
   const navigate = useNavigate();
+
+  const isLPR = user?.positions?.some(position => position?.name === 'lpr');
+  const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 1024);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
@@ -36,16 +53,29 @@ const HomePage = () => {
       }
       setUser(parsedUser);
       loadAllData();
+      checkUserBirthday(parsedUser);
     }
     else{
       setLoading(false);
     }
   }, []);
 
+  const checkUserBirthday = (userData) => {
+    if (!userData?.birthday) return;
+    
+    const today = new Date();
+    const currentMonth = today.getMonth() + 1;
+    const currentDay = today.getDate();
+    
+    const [birthYear, birthMonth, birthDay] = userData.birthday.split('-').map(Number);
+    
+    setIsUserBirthday(birthMonth === currentMonth && birthDay === currentDay);
+  };
+
   const loadBirthdays = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/employees/employee-birthdays`, {
+      const response = await fetch(`http://localhost:5000/api/employees/employee-birthdays`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -66,7 +96,7 @@ const HomePage = () => {
   const loadCourse = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/user/last-course`, {
+      const response = await fetch(`http://localhost:5000/api/user/last-course`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -84,10 +114,31 @@ const HomePage = () => {
     }
   };
 
+  const loadStats = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`http://localhost:5000/api/user/stats`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+      });
+      const data = await response.json();
+      if (data.success) {
+        setStats(data.stats);
+      } else {
+        console.error('Ошибка загрузки курса:', data.message);
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки курса:', error);
+    }
+  };
+
    const loadRating = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/employees/employee-rating`, {
+      const response = await fetch(`http://localhost:5000/api/employees/employee-rating`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -111,7 +162,8 @@ const HomePage = () => {
       await Promise.all([
         loadBirthdays(),
         loadCourse(),
-        loadRating()
+        loadRating(),
+        loadStats()
       ]);
     } catch (error) {
       console.error('Ошибка загрузки данных:', error);
@@ -120,107 +172,12 @@ const HomePage = () => {
     }
   };
 
-  // Функция для получения количества дней в месяце
-  const getDaysInMonth = (month, year) => {
-    return new Date(year, month + 1, 0).getDate();
-  };
-
-  // Функция для получения дня недели первого дня месяца
-  const getFirstDayOfMonth = (month, year) => {
-    const day = new Date(year, month, 1).getDay();
-    return day === 0 ? 6 : day - 1;
-  };
-
-  // Функция для проверки есть ли день рождения в конкретный день
-  const getBirthdaysForDay = (day) => {
-    const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    return birthdays.filter(b => b.birthday && b.birthday.slice(5) === dateStr.slice(5));
-  };
-
-  // Генерация дней месяца
-  const renderCalendarDays = () => {
-    const daysInMonth = getDaysInMonth(currentMonth, currentYear);
-    const firstDayOfMonth = getFirstDayOfMonth(currentMonth, currentYear);
-    const days = [];
-    
-    // Пустые ячейки для дней предыдущего месяца
-    for (let i = 0; i < firstDayOfMonth; i++) {
-      days.push(<div key={`empty-${i}`} className="calendar-day empty"></div>);
-    }
-    
-    // Дни текущего месяца
-    for (let day = 1; day <= daysInMonth; day++) {
-      const dayBirthdays = getBirthdaysForDay(day);
-      const hasBirthdays = dayBirthdays.length > 0;
-      
-      const today = new Date();
-      const isToday = day === today.getDate() && 
-                    currentMonth === today.getMonth() && 
-                    currentYear === today.getFullYear();
-      
-      const dayPosition = (firstDayOfMonth + day - 1) % 7;
-    
-      // Определяем где показывать тултип
-      let tooltipPosition = 'bottom';
-      if (dayPosition > 5) { // Если день в субботу или воскресенье
-        tooltipPosition = 'left';
-      } else if (dayPosition < 1) { // Если день в понедельник или вторник
-        tooltipPosition = 'right';
-      }
-      
-      days.push(
-        <div 
-          key={`day-${day}`} 
-          className={`calendar-day ${isToday ? 'today' : ''} ${hasBirthdays ? 'has-birthday' : ''}`}
-        >
-          <div className="day-number">{day}</div>
-          {hasBirthdays && (
-            <div className="birthday-indicator">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/>
-              </svg>
-              <div className={`birthday-tooltip tooltip-${tooltipPosition}`}>
-                <div className="tooltip-title">Дни рождения:</div>
-                {dayBirthdays.map((person, idx) => (
-                  <div key={idx} className="tooltip-person">
-                    {person.name} {person.surname}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      );
-    }
-    
-    return days;
-  };
-
   const monthNames = [
-    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
   ];
 
-  // Переключение месяцев
-  const handlePrevMonth = () => {
-    if (currentMonth === 0) {
-      setCurrentMonth(11);
-      setCurrentYear(currentYear - 1);
-    } else {
-      setCurrentMonth(currentMonth - 1);
-    }
-  };
-
-  const handleNextMonth = () => {
-    if (currentMonth === 11) {
-      setCurrentMonth(0);
-      setCurrentYear(currentYear + 1);
-    } else {
-      setCurrentMonth(currentMonth + 1);
-    }
-  };
-
-  const getUpcomingBirthdays = () => {
+  const getTodaysBirthdays = () => {
     const today = new Date();
     const currentMonthNum = today.getMonth() + 1;
     const currentDay = today.getDate();
@@ -230,10 +187,8 @@ const HomePage = () => {
         if (!b.birthday) return false;
         const [year, month, day] = b.birthday.split('-').map(Number);
         
-        // Ищем дни рождения в текущем месяце (начиная с сегодняшнего дня)
-        // или в следующем месяце (если в текущем уже прошли)
-        return (month === currentMonthNum && day >= currentDay) || 
-               (month === currentMonthNum + 1);
+        // Проверяем, совпадает ли месяц и день с сегодняшними
+        return month === currentMonthNum && day === currentDay;
       })
       .map(person => {
         // Вычисляем возраст
@@ -244,15 +199,7 @@ const HomePage = () => {
           ...person,
           age
         };
-      })
-      .sort((a, b) => {
-        const [aMonth, aDay] = a.birthday.split('-').slice(1).map(Number);
-        const [bMonth, bDay] = b.birthday.split('-').slice(1).map(Number);
-        
-        if (aMonth !== bMonth) return aMonth - bMonth;
-        return aDay - bDay;
-      })
-      .slice(0, 5);
+      });
   };
 
   // Переход на страницу подписки на тг
@@ -264,13 +211,12 @@ const HomePage = () => {
     navigate(`/course/${courseId}`);
   };
 
-  // Функция для форматирования имени и должности
-  const getUserInfoText = (user) => {
+  // Функция для форматирования имени
+  const getUserInfoName = (user) => {
     if (!user) return null;
 
     const name = user.name || '';
     const surname = user.surname || '';
-    const positions = user.positions || [];
   
     let result = '';
 
@@ -282,6 +228,17 @@ const HomePage = () => {
     if (surname) {
       result += ` ${surname}`;
     }
+
+    return result || null;
+  };
+
+  // Функция для форматирования позиций
+  const getUserInfoPositions = (user) => {
+    if (!user) return null;
+
+    const positions = user.positions || [];
+  
+    let result = '';
 
     // Добавляем должности через запятую
     if (positions.length > 0) {
@@ -307,99 +264,54 @@ const HomePage = () => {
     navigate(`/employees`);
   };
 
-  const LoadingSpinner = () => (
-    <div className="loading-overlay">
-      <div className="loading-spinner">
-        <div className="loading-text">Загрузка...</div>
-      </div>
-    </div>
-  );
-
   if (loading) {
-    return <LoadingSpinner />;
+    return (
+      <div className="page">
+        <div className="container">
+          <div className="loading">Загрузка...</div>
+        </div>
+      </div>
+    );
   }
 
   if (!user) {
     return (
       <div className="home-page">
-        <div className="container">
+        <div className="container-unauthorized">
           <div className="home-content">
             <div className="home-left">
                 <h1 className="main-title">
-                  Платформа обучения для автобизнеса
+                  Платформа обучения для <span className='title-highlighting'>автобизнеса</span>
                 </h1>
                 
                 <p className="subtitle">
-                  Курсы, тесты и полезные материалы для всех сотрудников автосервисов и магазинов запчастей. Доступ по подписке в клуб «Автократия»
+                  Сильная команда в СТО и магазине запчастей — это не удача. Это система обучения ваших сотрудников
                 </p>
                 
-                <button className="button button-white" onClick={handleGetAccess}>
-                    <svg className="shield-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        <path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    <span className="button-text">Как получить доступ</span>
+                <button className="button button-big button-primary-gradient" onClick={handleGetAccess}>
+                  Как получить доступ?
                 </button>
-
-                <div className="features-list">
-                    <div className="feature-item">
-                        <div className="check-circle">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
-                        </div>
-                        <span className="feature-text">Контроль прогресса команды</span>
-                    </div>
-                
-                    <div className="feature-item">
-                        <div className="check-circle">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
-                        </div>
-                        <span className="feature-text">Баллы и сертификаты</span>
-                    </div>
-                
-                    <div className="feature-item">
-                        <div className="check-circle">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
-                        </div>
-                        <span className="feature-text">Видео + файлы + тесты</span>
-                    </div>
-                </div>
             </div>
 
             <div className="home-right">
-                <div className="course-preview">
-                    <div className="preview-header">
-                        <svg className="video-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" strokeWidth="2"/>
-                        <path d="M10 8l6 4-6 4V8z" fill="currentColor"/>
-                        <line x1="14" y1="12" x2="14" y2="12" stroke="currentColor" strokeWidth="2"/>
-                        </svg>
-                        <span className="preview-title">Превью курса</span>
-                    </div>
-                    <div className="video-container">
-                      <div>
-                        <iframe 
-                          src={`https://kinescope.io/embed/4n7Jz1JY6XKUQHdCu1SFy6`}
-                          allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock;"
-                          allowFullScreen
-                          style={{
-                            position: "absolute", 
-                            width: "100%", 
-                            height: "100%", 
-                            top: "0", 
-                            left: "0",
-                            borderWidth: "0px"
-                          }}
-                          title="Превью"
-                        />
-                      </div>
-                    </div>
+              <div className="video-container">
+                <div>
+                  <iframe 
+                    src={`https://kinescope.io/embed/4n7Jz1JY6XKUQHdCu1SFy6`}
+                    allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock;"
+                    allowFullScreen
+                    style={{
+                      position: "absolute", 
+                      width: "100%", 
+                      height: "100%", 
+                      top: "0", 
+                      left: "0",
+                      borderWidth: "0px"
+                    }}
+                    title="Превью"
+                  />
                 </div>
+              </div>
             </div>
           </div>
         </div>
@@ -411,141 +323,158 @@ const HomePage = () => {
   return (
     <div className="page">
       <div className="container">
-        <div className="header-page">
-          <div className='header-left'><h1 className="h1">Главная</h1></div>
-        </div>
-
         <div className="home-layout">
-          {/* Левая колонка - информация пользователя и курс */}
           <div className="left-column">
-            <div className="info-card">
-              <div className="user-details">
-                <div className="user-name">{getUserInfoText(user)}</div>
+            {isUserBirthday && (
+              <div className='info-card happy-birthday-card'>
+                <Icon url='/images/icons/cake.svg' width="90px" height="90px"/>
+                <div className='happy-birthday-text'>
+                  <span>Поздравляем вас с Днем рождения. Желаем вам всего наилучшего! 🎉</span>
+                  <span>{new Date().getDate()} {monthNames[new Date().getMonth()]}</span>
+                </div>
+              </div>
+            )}
+            <div className="info-card user-card">
+              <div className='user-card-left'>
+                <div className='user-section'>
+                  <Icon url='/images/icons/profile_main_yellow.svg' width="48px" height="48px"/>
+                  <div className="user-details">
+                    <div className="user-name">{getUserInfoName(user)}</div>
+                    <div className="user-positions">{getUserInfoPositions(user)}</div>
+                  </div>
+                </div>
+                <div className='courses-section'>
+                  <div className='course-block'>
+                    <span>{stats.completed_courses_count}</span>
+                    <span>Пройдено курсов</span>
+                  </div>
+                  <div className='course-block'>
+                    <span>{stats.user_courses_count}</span>
+                    <span>{isLPR ? "Всего курсов" : "Назначено курсов"}</span>
+                  </div>
+                </div>
+              </div>
+              <div className='user-card-right'>
+                <CircularProgress 
+                  progress={stats.user_courses_count > 0 ? (stats.completed_courses_count / stats.user_courses_count * 100) : 0}
+                  size={isMobile ? 100 : 130} 
+                  strokeWidth={isMobile ? 15 : 20} 
+                  progressColor="linear-gradient(135deg, #FEC700, #BE7C00)"
+                  isGradient={true}
+                  fontSize={isMobile ? '24px' : '32px'}
+                />
               </div>
             </div>
 
             {course && (
               <div 
                 key={course.id} 
-                className="info-card"
+                className="info-card course-card"
                 onClick={() => handleCourseClick(course.id)}
               >
                 <div className="course-header">
-                  <h3 className="h3">{course.name}</h3>
-                  <div className='course-description'>
-                    <span>{course.description || "Описание отсутствует"}</span>
+                  <img 
+                    src={`${imageBaseUrl}/courses/${course.id}.png`}
+                    alt={course.name}
+                    className="course-image"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = `${imageBaseUrl}/courses/default.png`;
+                    }}
+                  />
+                  <div className="course-info">
+                    <span className='course-name'>{course.name}</span>
+                    <div className='course-description'>
+                      <span>
+                        <Icon url='/images/icons/time_video.svg' width="13px" height="13px"/>
+                        {course.duration} часа
+                      </span>
+                      <span>
+                        <Icon url='/images/icons/video.svg' width="13px" height="13px"/>
+                        {course.lessons_count} уроков
+                      </span>
+                    </div>
                   </div>
                 </div>
                   
-                <div className="courses-actions">
-                  <button className="open-button">
-                    <svg width="18" height="24" viewBox="0 0 15 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <polygon points="4,5 4,19 15,12" fill="none" strokeLinejoin="round"/>
-                    </svg>
+                <div className="course-footer">
+                  <ProgressBar 
+                    progress={course.total_scores ? (course.earned_scores / course.total_scores * 100) : 0}
+                  />
+                  <button className="button button-normal button-primary-gradient">
+                    <Icon url='/images/icons/play.svg' width="24px" height="24px"/>
                     Продолжить
                   </button>
                 </div>
               </div>
             )}
+          </div>
 
-            
+          {/* Правая колонка - календарь */}
+          <div className="right-column">
+            {getTodaysBirthdays().length > 0 && (
+              <div className="info-card birthday-card">              
+                <div className='birthday-card-header'>
+                  <div className='birthday-header'>
+                    <Icon url='/images/icons/calendar_birthday.svg' width="21px" height="21px"/>
+                    <span>Дни рождения</span>
+                  </div>
+                  <span>{new Date().getDate()} {monthNames[new Date().getMonth()]}</span>
+                </div>
+                <div className='hr'></div>
+                <div className="birthday-list">
+                  {getTodaysBirthdays().map((person, idx) => {
+                    return (
+                      <div key={idx} className="birthday-item">{person.name} {person.surname}</div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="info-card rating-card">
-              <h3 className="h3">Рейтинг сотрудников</h3>
+              <div className='rating-card-header'>
+                <div className='rating-header'>
+                  <Icon url='/images/icons/rating.svg' width="21px" height="21px"/>
+                  <span>Рейтинг сотрудников</span>
+                </div>
+                <span>Топ-5</span>
+              </div>
+              <div className='hr'></div>
               {rating && rating.length > 0 ? (
                 <div className="rating-list">
                   {rating.map((person, index) => (
                     <div key={person.id} className={`rating-item`}>
-                      <div className="rating-position">
-                        <span className="position-number">{index + 1}</span>
-                      </div>
                       <div className="rating-user-info">
-                        <div className="rating-name">
-                          {person.nickname || `${person.name} ${person.surname}`}
-                        </div>
-                        <div className="rating-score">
-                          {person.total_score} баллов
+                        <img 
+                          style={{borderRadius: "50px"}} 
+                          src={`${imageBaseUrl}/users/${person.id}.png`}
+                          width="40px" 
+                          height="40px"
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = `${imageBaseUrl}/users/profile_default.svg`;
+                          }}
+                        />
+                        <div className='rating-person'>
+                          <div className="rating-name">
+                            {person.nickname || `${person.name} ${person.surname}`}
+                          </div>
+                          <div className="person-position">
+                            {person.total_score}
+                          </div>
                         </div>
                       </div>
+                      <Icon width="36px" height="36px" url={`/images/icons/medal_${index+1}.svg`}/>
                     </div>
                   ))}
                 </div>
               ) :
               (<div>
-                <button className="button button-primary" onClick={handleEmployee}>
-                  <svg className="add-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    <circle cx="8.5" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    <path d="M20 8v6M23 11h-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
+                <button className="button button-normal button-primary-gradient" onClick={handleEmployee} style={{marginTop: "20px"}}>
                   <span className="add-text">Добавить</span>
                 </button>
               </div>)}
-            </div>
-          </div>
-
-          {/* Правая колонка - календарь */}
-          <div className="right-column">
-            <div className="birthday-calendar-section">
-              <div className="calendar-container">
-                <div className="calendar-header">
-                  <button className="calendar-nav-button" onClick={handlePrevMonth}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                      <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </button>
-                  
-                  <div className="calendar-month-year">
-                    {monthNames[currentMonth]} {currentYear}
-                  </div>
-                  
-                  <button className="calendar-nav-button" onClick={handleNextMonth}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                      <path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </button>
-                </div>
-                
-                <div className="calendar-weekdays">
-                  <div className="weekday">Пн</div>
-                  <div className="weekday">Вт</div>
-                  <div className="weekday">Ср</div>
-                  <div className="weekday">Чт</div>
-                  <div className="weekday">Пт</div>
-                  <div className="weekday">Сб</div>
-                  <div className="weekday">Вс</div>
-                </div>
-                
-                <div className="calendar-days">
-                  {renderCalendarDays()}
-                </div>
-              </div>
-              
-              {/* Список ближайших дней рождений */}
-              <div className="upcoming-birthdays">
-                <h3 className="upcoming-title">Ближайшие дни рождения</h3>
-                {getUpcomingBirthdays().length > 0 ? (
-                  <div className="birthday-list">
-                    {getUpcomingBirthdays().map((person, idx) => {
-                      const [year, month, day] = person.birthday.split('-').map(Number);
-                      const monthName = monthNames[month - 1].slice(0, 3);
-                      return (
-                        <div key={idx} className="birthday-item">
-                          <div className="birthday-date">
-                            <span className="birthday-day">{day}</span>
-                            <span className="birthday-month">{monthName}</span>
-                          </div>
-                          <div className="birthday-person">
-                            <div className="birthday-name">{person.name} {person.surname}</div>
-                            <span className="birthday-age">Исполняется {person.age}</span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="no-birthdays">Ближайших дней рождений нет</div>
-                )}
-              </div>
             </div>
           </div>
         </div>

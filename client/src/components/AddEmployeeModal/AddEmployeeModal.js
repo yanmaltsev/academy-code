@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './AddEmployeeModal.css';
+import Icon from '../UI/Icon/Icon';
 
 const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   const [formData, setFormData] = useState({
@@ -42,7 +43,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   const loadPositions = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees/positions', {
+      const response = await fetch('http://localhost:5000/api/employees/positions', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -68,7 +69,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   const loadQuantityEmployees = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees/quantity', {
+      const response = await fetch('http://localhost:5000/api/employees/quantity', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -136,7 +137,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees', {
+      const response = await fetch('http://localhost:5000/api/employees', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -177,22 +178,22 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
 
   return (
     <div className="modal-overlay" onMouseDown={onClose}>
-      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()} style={{maxWidth: '500px'}}>
+      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
         
-        {/* Заголовок модального окна */}
         <div className="modal-header">
-          <h2 className="modal-title add-employee-title">Добавление сотрудника</h2>
-          <button className="close-button" onClick={onClose}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+          <h2 className="modal-title">Добавление сотрудника</h2>
+          <button 
+              className="close-button" 
+              onClick={onClose}
+          >
+              <Icon width="30px" height="30px" url='/images/icons/close.svg'/>
           </button>
         </div>
 
-        {/* Форма добавления сотрудника */}
-        <form onSubmit={handleSubmit} className="add-employee-form">
-          <div className="add-employee-fields">
-            <div className="form-row">
+        <div className='modal-body'>
+          <form onSubmit={handleSubmit} className="add-employee-form">
+            <span className='section-title'>Личные данные</span>
+            <div className="add-employee-fields">
               <div className="form-group">
                 <label className="input-label">Имя</label>
                 <input
@@ -218,9 +219,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
                   required
                 />
               </div>
-            </div>
-            
-            <div className="form-row">
+              
               <div className="form-group">
                 <label className="input-label">Логин</label>
                 <input
@@ -234,7 +233,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
                 />
               </div>
 
-              <div className="form-group">
+              <div className="form-group" style={{marginBottom:"0px"}}>
                 <label className="input-label">Пароль</label>
                 <div className="password-input-wrapper">
                   <input
@@ -267,55 +266,56 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
               </div>
             </div>
 
-            <div className="form-group">
-              <label className="input-label">Должности</label>
-              <div className="positions-checkbox-group">
-                {positions.length === 0 ? (
-                  <div className="no-positions">Должности не найдены</div>
-                ) : (
-                  positions.map((position) => (
-                    <div key={position.id} className="checkbox-item">
-                      <input
-                        type="checkbox"
-                        id={`position-${position.id}`}
-                        checked={formData.selectedPositions.includes(position.id)}
-                        onChange={() => handlePositionChange(position.id)}
-                        className="checkbox-input"
-                      />
-                      <label 
-                        htmlFor={`position-${position.id}`}
-                        className="checkbox-label"
-                      >
-                        {position.ru_name}
-                      </label>
-                    </div>
-                  ))
-                )}
+            <span className='section-title'>Должности</span>
+            <div className="add-employee-fields">
+              <div className="form-group" style={{marginBottom:"0px"}}>
+                <div className="positions-checkbox-group">
+                  {positions.length === 0 ? (
+                    <div className="no-positions">Должности не найдены</div>
+                  ) : (
+                    positions.map((position) => (
+                      <div key={position.id} className="checkbox-item">
+                        <input
+                          type="checkbox"
+                          id={`position-${position.id}`}
+                          checked={formData.selectedPositions.includes(position.id)}
+                          onChange={() => handlePositionChange(position.id)}
+                          className="checkbox-input"
+                        />
+                        <label 
+                          htmlFor={`position-${position.id}`}
+                          className="checkbox-label"
+                        >
+                          {position.ru_name}
+                        </label>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Сообщение */}
-          {message && (
-            <div className={`add-employee-message ${message.includes('успешно') ? 'success-message' : 'error-message'}`}>
-              {message}
+            {/* Сообщение */}
+            {message && (
+              <div className={`add-employee-message ${message.includes('успешно') ? 'success-message' : 'error-message'}`}>
+                {message}
+              </div>
+            )}
+
+            {/* Кнопка добавления */}
+            <div className="add-employee-actions">
+              <div className="add-employee-text">
+                Добавлено {quantity} из 10 сотрудников
+              </div>
+              <button 
+                type="submit" 
+                className="button button-primary-gradient button-normal"
+              >
+                {loading ? 'Добавление...' : 'Добавить'}
+              </button>
             </div>
-          )}
-
-          {/* Кнопка добавления */}
-          <div className="add-employee-actions">
-            <div className="add-employee-text">
-              Добавлено {quantity} из 10 сотрудников
-            </div>
-            <button 
-              type="submit" 
-              className="button button-primary"
-            >
-              {loading ? 'Добавление...' : 'Добавить'}
-            </button>
-          </div>
-        </form>
-
+          </form>
+        </div>
       </div>
     </div>
   );

@@ -30,8 +30,18 @@ const getCourses = async (req, res) => {
           (
             SELECT COUNT(*) 
             FROM lessons l 
-            WHERE l.id_course = c.id
+            WHERE l.id_course = c.id AND l.type = 1
           ) as lessons_count,
+          (
+            SELECT COALESCE(
+              ROUND(
+                (SUM(EXTRACT(EPOCH FROM l.duration)) / 3600.0) * 2
+              ) / 2, 
+              0
+            )
+            FROM lessons l 
+            WHERE l.id_course = c.id
+          ) as total_hours,
           (
             SELECT COALESCE(SUM(scores), 0)
             FROM lessons l 
@@ -43,7 +53,8 @@ const getCourses = async (req, res) => {
                 json_build_object(
                   'id', id,
                   'name', name,
-                  'scores', scores
+                  'scores', scores,
+                  'duration', EXTRACT(EPOCH FROM duration)
                 )
               ),
               ARRAY[]::json[]
@@ -78,6 +89,29 @@ const getCourses = async (req, res) => {
             ),
             ARRAY[]::text[]
           ) as positions_names,
+          CASE 
+            WHEN (
+              SELECT COUNT(*) 
+              FROM courses_business 
+              WHERE id_course = c.id
+            ) = 1 THEN
+              CASE 
+                WHEN (
+                  SELECT id_business 
+                  FROM courses_business 
+                  WHERE id_course = c.id 
+                  LIMIT 1
+                ) = 1 THEN 'Магазин автозапчастей'
+                WHEN (
+                  SELECT id_business 
+                  FROM courses_business 
+                  WHERE id_course = c.id 
+                  LIMIT 1
+                ) = 2 THEN 'Автосервисы'
+                ELSE 'Другой тип бизнеса'
+              END
+            ELSE 'Все'
+          END as business_type,
           true as has_access
         FROM courses c
         WHERE 1=1
@@ -126,8 +160,23 @@ const getCourses = async (req, res) => {
           (
             SELECT COUNT(*) 
             FROM lessons l 
-            WHERE l.id_course = c.id
+            WHERE l.id_course = c.id AND l.type = 1
           ) as lessons_count,
+          (
+            SELECT COALESCE(
+              ROUND(
+                (SUM(EXTRACT(EPOCH FROM l.duration)) / 3600.0) * 2
+              ) / 2, 
+              0
+            )
+            FROM lessons l 
+            WHERE l.id_course = c.id
+          ) as total_hours,
+          (
+            SELECT COALESCE(SUM(scores), 0)
+            FROM lessons l 
+            WHERE l.id_course = c.id
+          ) as total_scores,
           (
             SELECT COALESCE(SUM(scores), 0)
             FROM lessons l 
@@ -137,14 +186,17 @@ const getCourses = async (req, res) => {
             SELECT COALESCE(
               ARRAY_AGG(
                 json_build_object(
-                  'id', id,
-                  'name', name,
-                  'scores', scores
+                  'id', l.id,
+                  'name', l.name,
+                  'scores', l.scores,
+                  'duration', EXTRACT(EPOCH FROM l.duration),
+                  'user_score', COALESCE(ul.score, 0)
                 )
               ),
               ARRAY[]::json[]
             )
             FROM lessons l 
+            LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $${paramCounter}
             WHERE l.id_course = c.id
           ) as lessons,
           COALESCE(
@@ -174,12 +226,38 @@ const getCourses = async (req, res) => {
             ),
             ARRAY[]::text[]
           ) as positions_names,
+          CASE 
+            WHEN (
+              SELECT COUNT(*) 
+              FROM courses_business 
+              WHERE id_course = c.id
+            ) = 1 THEN
+              CASE 
+                WHEN (
+                  SELECT id_business 
+                  FROM courses_business 
+                  WHERE id_course = c.id 
+                  LIMIT 1
+                ) = 1 THEN 'Магазин автозапчастей'
+                WHEN (
+                  SELECT id_business 
+                  FROM courses_business 
+                  WHERE id_course = c.id 
+                  LIMIT 1
+                ) = 2 THEN 'Автосервисы'
+                ELSE 'Другой тип бизнеса'
+              END
+            ELSE 'Все'
+          END as business_type,
           true as has_access
         FROM courses c
         INNER JOIN users_courses uc ON c.id = uc.id_course
-        WHERE uc.id_user = $${paramCounter++}
+        WHERE uc.id_user = $${paramCounter}
       `;
+      
+      const currentUserParamIndex = paramCounter;
       queryParams.push(userId);
+      paramCounter++;
       
       // Добавляем фильтр по массиву должностей
       if (positions && positions.length > 0) {
@@ -233,9 +311,31 @@ const getCourseWithLessons = async (req, res) => {
   const { courseId } = req.params;
   try {
     // Получаем данные курса
-    const courseQuery = `SELECT id, name, description
-                          FROM courses
-                          WHERE id = $1`;
+    const courseQuery = `SELECT c.id,
+                          c.name,
+                          c.description,
+                          c.year,
+                          u.id as id_author,
+                          u.name as name_author,
+                          u.surname as surname_author,
+                          u.description as description_author,
+                          COUNT(CASE WHEN l.type = 1 THEN 1 END) as lessons_count,
+                          COALESCE(SUM(EXTRACT(EPOCH FROM l.duration)), 0) as total_seconds,
+                          ARRAY(
+                            SELECT 
+                              CASE cb.id_business
+                                WHEN 1 THEN 'Магазин автозапчастей'
+                                WHEN 2 THEN 'Автосервисы'
+                                ELSE 'Другой тип бизнеса'
+                              END
+                            FROM courses_business cb
+                            WHERE cb.id_course = c.id
+                          ) as business_types
+                          FROM courses c
+                          LEFT JOIN lessons l ON c.id = l.id_course
+                          LEFT JOIN users u ON c.id_author = u.id
+                          WHERE c.id = $1
+                          GROUP BY c.id, u.id`;
     const courseResult = await pool.query(courseQuery, [courseId]);
 
     if (courseResult.rows.length === 0) {
@@ -246,6 +346,10 @@ const getCourseWithLessons = async (req, res) => {
     }
 
     const course = courseResult.rows[0];
+    const roundToHalfHour = (seconds) => {
+      const hours = seconds / 3600;
+      return Math.round(hours * 2) / 2;
+    };
 
     // Получаем дополнительные материалы
     const materialsQuery = `SELECT id
@@ -302,7 +406,19 @@ const getCourseWithLessons = async (req, res) => {
 
     res.json({
       success: true,
-      course: course,
+      course: {
+        id: course.id,
+        name: course.name,
+        description: course.description,
+        year: course.year,
+        image: course.image,
+        lessons_count: parseInt(course.lessons_count) || 0,
+        duration: roundToHalfHour(course.total_seconds),
+        business_types: course.business_types,
+        author_id: course.id_author,
+        author: course.name_author + ' ' + course.surname_author,
+        author_description: course.description_author
+      },
       materials: materialsResult.rows,
       modules: modules,
       lessonsByModule: lessonsByModule
@@ -316,6 +432,124 @@ const getCourseWithLessons = async (req, res) => {
     });
   }
 };
+
+const getCourseInfo = async (req, res) => {
+  const { courseId } = req.params;
+  const userId = req.user.id;
+
+  try {
+    // Получаем данные курса
+    const courseQuery = `SELECT c.id,
+                          c.name,
+                          c.description,
+                          c.year,
+                          u.id as id_author,
+                          u.name as name_author,
+                          u.surname as surname_author,
+                          u.description as description_author,
+                          COUNT(CASE WHEN l.type = 1 THEN 1 END) as lessons_count,
+                          COALESCE(SUM(EXTRACT(EPOCH FROM l.duration)), 0) as total_seconds,
+                          ARRAY(
+                            SELECT 
+                              CASE cb.id_business
+                                WHEN 1 THEN 'Магазин автозапчастей'
+                                WHEN 2 THEN 'Автосервисы'
+                                ELSE 'Другой тип бизнеса'
+                              END
+                            FROM courses_business cb
+                            WHERE cb.id_course = c.id
+                          ) as business_types,
+                          (
+                            SELECT COALESCE(SUM(scores), 0)
+                            FROM lessons l 
+                            WHERE l.id_course = c.id
+                          ) as total_scores,
+                          (
+                            SELECT COALESCE(SUM(ul.score), 0)
+                            FROM lessons l 
+                            LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $2
+                            WHERE l.id_course = c.id
+                          ) as earned_scores
+                          FROM courses c
+                          LEFT JOIN lessons l ON c.id = l.id_course
+                          LEFT JOIN users u ON c.id_author = u.id
+                          WHERE c.id = $1
+                          GROUP BY c.id, u.id`;
+    const courseResult = await pool.query(courseQuery, [courseId, userId]);
+
+    if (courseResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Курс не найден'
+      });
+    }
+
+    const course = courseResult.rows[0];
+    const roundToHalfHour = (seconds) => {
+      const hours = seconds / 3600;
+      return Math.round(hours * 2) / 2;
+    };
+
+    // Получаем последний пройденный урок
+    const lastLessonQuery = `
+      SELECT l.*
+      FROM lessons l
+      JOIN users_lessons ul ON l.id = ul.id_lesson
+      WHERE l.id_course = $1 AND ul.id_user = $2
+      ORDER BY ul.datetime DESC
+      LIMIT 1
+    `;
+
+    const lastLessonResult = await pool.query(lastLessonQuery, [courseId, userId]);
+    let currentLesson = null;
+
+    if (lastLessonResult.rows.length > 0) {
+      // Пользователь проходил уроки - берем последний пройденный
+      currentLesson = lastLessonResult.rows[0];
+    } else {
+      // Пользователь не проходил уроки - берем первый урок курса
+      const firstLessonQuery = `
+        SELECT *
+        FROM lessons
+        WHERE id_course = $1
+        ORDER BY number ASC
+        LIMIT 1
+      `;
+      
+      const firstLessonResult = await pool.query(firstLessonQuery, [courseId]);
+      if (firstLessonResult.rows.length > 0) {
+        currentLesson = firstLessonResult.rows[0];
+      }
+    }
+
+    res.json({
+      success: true,
+      course: {
+        id: course.id,
+        name: course.name,
+        description: course.description,
+        year: course.year,
+        image: course.image,
+        lessons_count: parseInt(course.lessons_count) || 0,
+        duration: roundToHalfHour(course.total_seconds),
+        business_types: course.business_types,
+        earned_scores: course.earned_scores,
+        total_scores: course.total_scores,
+        author_id: course.id_author,
+        author: course.name_author + ' ' + course.surname_author,
+        author_description: course.description_author
+      },
+      current_lesson: currentLesson || null
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения курса:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении курса'
+    });
+  }
+}
 
 const getAdditionalMaterials = async (req, res) => {
   const { courseId } = req.params;
@@ -461,7 +695,7 @@ const getCourseWithProgress = async (req, res) => {
       SELECT 
         c.id,
         c.name,
-        COUNT(DISTINCT l.id) as total_lessons,
+        COUNT(DISTINCT CASE WHEN l.type = 1 THEN l.id END) as total_lessons,
         SUM(l.scores) as total_scores
       FROM courses c
       LEFT JOIN lessons l ON c.id = l.id_course
@@ -483,7 +717,7 @@ const getCourseWithProgress = async (req, res) => {
     // Получаем прогресс пользователя по курсу
     const progressQuery = `
       SELECT 
-        COUNT(DISTINCT ul.id_lesson) as completed_lessons,
+        COUNT(DISTINCT CASE WHEN l.type = 1 THEN ul.id_lesson END) as completed_lessons,
         COALESCE(SUM(ul.score), 0) as earned_scores,
         MIN(ul.datetime) as start_date,
         MAX(ul.datetime) as last_activity
@@ -558,54 +792,6 @@ const getCourseActivity = async (req, res) => {
   }
 };
 
-// Получение статистики прогресса по курсу
-const getCourseProgressStats = async (req, res) => {
-  const { courseId } = req.params;
-  const userId = req.user.id;
-
-  try {
-    const query = `
-      SELECT 
-        COUNT(DISTINCT l.id) as total_lessons,
-        COUNT(DISTINCT ul.id_lesson) as completed_lessons,
-        COALESCE(SUM(l.scores), 0) as total_scores,
-        COALESCE(SUM(ul.score), 0) as earned_scores,
-        CASE 
-          WHEN SUM(l.scores) > 0 THEN ROUND((COALESCE(SUM(ul.score), 0) / SUM(l.scores)) * 100)
-          ELSE 0 
-        END as percentage,
-        MIN(ul.datetime) as start_date,
-        MAX(ul.datetime) as last_activity
-      FROM lessons l
-      LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $1
-      WHERE l.id_course = $2
-      GROUP BY l.id_course
-    `;
-
-    const result = await pool.query(query, [userId, courseId]);
-
-    res.json({
-      success: true,
-      progress: result.rows[0] || {
-        total_lessons: 0,
-        completed_lessons: 0,
-        total_scores: 0,
-        earned_scores: 0,
-        percentage: 0,
-        start_date: null,
-        last_activity: null
-      }
-    });
-
-  } catch (error) {
-    console.error('Ошибка получения статистики курса:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Ошибка сервера при получении статистики курса'
-    });
-  }
-};
-
 const getFile = async (req, res) => {
     const { fileId } = req.params;
 
@@ -675,10 +861,10 @@ module.exports = {
   getCourses,
   getCourseWithLessons,
   assignCourseToUsers,
-  getCourseProgressStats,
   getCourseWithProgress,
   getCourseActivity,
   getAdditionalMaterials,
   getFile,
-  getTypesBusiness
+  getTypesBusiness,
+  getCourseInfo
 };

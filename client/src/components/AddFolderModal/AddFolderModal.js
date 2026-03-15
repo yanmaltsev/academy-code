@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './AddFolderModal.css';
+import Icon from '../UI/Icon/Icon';
 
 const AddFolderModal = ({ isOpen, onClose, onFolderAdded, currentFolder }) => {
     const [newFolderName, setNewFolderName] = useState('');
@@ -26,7 +27,7 @@ const AddFolderModal = ({ isOpen, onClose, onFolderAdded, currentFolder }) => {
 
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/disk/folder`, {
+            const response = await fetch(`http://localhost:5000/api/disk/folder`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -70,16 +71,19 @@ const AddFolderModal = ({ isOpen, onClose, onFolderAdded, currentFolder }) => {
         <div className="modal-overlay" onClick={handleClose}>
             <div className="modal-content" onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
-                    <h2 className="modal-title">Создание новой папки</h2>
-                    <button className="close-button" onClick={onClose}>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
+                    <h2 className="modal-title">
+                        Создание папки
+                    </h2>
+                    <button 
+                        className="close-button" 
+                        onClick={handleClose}
+                    >
+                        <Icon width="30px" height="30px" url='/images/icons/close.svg'/>
                     </button>
                 </div>
 
                 <div className="modal-body">
-                    <div style={{marginTop: "24px"}}>
+                    <div>
                         <div className="form-group">
                             <label className="input-label">Название папки</label>
                             <input
@@ -102,29 +106,22 @@ const AddFolderModal = ({ isOpen, onClose, onFolderAdded, currentFolder }) => {
                             )}
                         </div>
                     </div>
-                    <div className="modal-footer">
-                        <button 
-                            className="button button-white"
-                            onClick={handleClose}
-                            disabled={loading}
-                        >
-                            Отмена
-                        </button>
-                        <button 
-                            className="button button-primary"
-                            onClick={createFolder}
-                            disabled={!newFolderName.trim() || loading}
-                        >
-                            {loading ? (
-                                <>
-                                    <span className="spinner"></span>
-                                    Создание...
-                                </>
-                            ) : (
-                                'Создать'
-                            )}
-                        </button>
-                    </div>
+                    
+                    <button 
+                        style={{marginTop:"20px"}}
+                        className="button button-primary-gradient button-normal"
+                        onClick={createFolder}
+                        disabled={!newFolderName.trim() || loading}
+                    >
+                        {loading ? (
+                            <>
+                                <span className="spinner"></span>
+                                Создание...
+                            </>
+                        ) : (
+                            'Создать'
+                        )}
+                    </button>
                 </div>
             </div>
         </div>

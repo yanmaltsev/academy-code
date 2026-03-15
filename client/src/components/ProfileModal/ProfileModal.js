@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './ProfileModal.css';
-import CustomTooltip from '../UI/CustomTooltip/CustomTooltip';
+import Icon from '../UI/Icon/Icon';
 
 const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   const navigate = useNavigate();
@@ -30,6 +30,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
   // Проверяем является ли пользователь LPR
   const isLPR = user?.positions?.some(position => position?.name === 'lpr');
+  const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
   useEffect(() => {
     if (isOpen && user) {
@@ -42,7 +43,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/profile', {
+      const response = await fetch('http://localhost:5000/api/user/profile', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -111,7 +112,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
       console.log('Отправляемые данные:', updateData);
 
-      const response = await fetch('/api/user/profile', {
+      const response = await fetch('http://localhost:5000/api/user/profile', {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -144,6 +145,8 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
           if (userDataStr) {
             const userData = JSON.parse(userDataStr);
             userData.name = data.user?.name || profileData.name;
+            userData.surname = data.user?.surname || profileData.surname;
+            userData.birthday = profileData.birthday || userData.birthday;
             localStorage.setItem('user', JSON.stringify(userData));
           }
         } catch (localStorageError) {
@@ -165,14 +168,14 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
   const handleStartPasswordChange = async () => {
     if (!tg || tg.trim() === '') {
-      setMessage('Заполните поле Telegram для смены пароля');
+      setMessage('Заполните поле Телеграм для смены пароля');
       return;
     }
 
     try {
       // Проверяем, есть ли у пользователя chat_id
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/check-telegram-chat', {
+      const response = await fetch('http://localhost:5000/api/user/check-telegram-chat', {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -197,8 +200,8 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
         setShowTgModal(true);
       }
     } catch (error) {
-      console.error('Ошибка проверки Telegram чата:', error);
-      setMessage('Ошибка проверки статуса Telegram');
+      console.error('Ошибка проверки Телеграм чата:', error);
+      setMessage('Ошибка проверки статуса Телеграм');
     } finally {
       setLoading(false);
     }
@@ -216,7 +219,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/password/request-change', {
+      const response = await fetch('http://localhost:5000/api/user/password/request-change', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -231,7 +234,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
       if (data.success) {
         setPasswordStep(2);
-        setMessage('Код подтверждения успешно отправлен в Telegram. Проверьте сообщения.');
+        setMessage('Код подтверждения успешно отправлен в Телеграм. Проверьте сообщения.');
       } else {
         setMessage(data.message || 'Ошибка отправки кода');
       }
@@ -246,7 +249,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   // Подтверждение пароля с кодом (шаг 2)
   const confirmPasswordChange = async () => {
     if (!passwordData.verificationCode || passwordData.verificationCode.length !== 6) {
-      setMessage('Введите 6-значный код из Telegram');
+      setMessage('Введите 6-значный код из Телеграм');
       return;
     }
 
@@ -255,7 +258,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/password/confirm-change', {
+      const response = await fetch('http://localhost:5000/api/user/password/confirm-change', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -307,55 +310,52 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay modal-overlay-profile" onMouseDown={handleClose}>
-      <div className="modal-content profile-modal" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="modal-overlay" onMouseDown={handleClose}>
+      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
         
         <div className="modal-header">
           <h2 className="modal-title">
             {showTgModal ? 'Начните диалог с ботом' : 'Профиль'}
           </h2>
-          <button className="close-button" onClick={handleClose}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+          <button 
+            className="close-button" 
+            onClick={handleClose}
+          >
+            <Icon width="30px" height="30px" url='/images/icons/close.svg'/>
           </button>
         </div>
 
-        <div className="profile-info">
+        <div className="modal-body">
           {showTgModal ? (
             <div>
               <div className="telegram-instructions">
-                <p>Для смены пароля необходимо начать диалог с Telegram-ботом Академии Автократии.</p>
+                <p>Для смены пароля необходимо начать диалог с Телеграм-ботом Академии Автократии.</p>
               </div>
               
               <div className="telegram-steps">
                 <strong>Инструкция:</strong>
                 <ol>
-                  <li>Перейдите к тг-боту @AcademyAvtokratiyaBot или нажмите «Открыть Telegram».</li>
+                  <li>Перейдите к тг-боту @AcademyAvtokratiyaBot или нажмите «Открыть Телеграм».</li>
                   <li>В боте нажмите кнопку «Старт» или введите команду /start.</li>
                   <li>Вернитесь на платформу и попробуйте снова.</li>
                 </ol>
               </div>
               
               <div className='profile-footer'>
-                <div className="profile-actions">
-                  <button 
-                    className="button button-white"
-                    onClick={() => setShowTgModal(false)}
-                  >
-                    Назад
-                  </button>
-                </div>
-                <div className="profile-actions">
-                  <button 
-                    className="button button-primary"
-                    onClick={() => {
-                      window.open('https://t.me/AcademyAvtokratiyaBot', '_blank');
-                    }}
-                  >
-                    Открыть Telegram
-                  </button>
-                </div>
+                <button 
+                  className="button button-normal button-white"
+                  onClick={() => setShowTgModal(false)}
+                >
+                  Назад
+                </button>
+                <button 
+                  className="button button-normal button-primary-gradient"
+                  onClick={() => {
+                    window.open('https://t.me/AcademyAvtokratiyaBot', '_blank');
+                  }}
+                >
+                  Открыть Телеграм
+                </button>
               </div>
             </div>
           ) : (
@@ -364,29 +364,32 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                 // Основная информация профиля
                 <>
                   <div className="profile-fields-grid">
-                    <div className="profile-field full-field">
-                      <label className="input-label">
-                        Имя на сайте
-                        <CustomTooltip 
-                          text="Будет отображаться в рейтингах и обсуждениях под уроками"
-                          position="top"
-                          width="280px"
-                          delay={200}
-                        > 
-                          <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="16" height="16" viewBox="0 0 24 24">
-                            <path fill='#666666' d="M 12 2 C 6.4889971 2 2 6.4889971 2 12 C 2 17.511003 6.4889971 22 12 22 C 17.511003 22 22 17.511003 22 12 C 22 6.4889971 17.511003 2 12 2 z M 12 4 C 16.430123 4 20 7.5698774 20 12 C 20 16.430123 16.430123 20 12 20 C 7.5698774 20 4 16.430123 4 12 C 4 7.5698774 7.5698774 4 12 4 z M 11 7 L 11 9 L 13 9 L 13 7 L 11 7 z M 11 11 L 11 17 L 13 17 L 13 11 L 11 11 z"></path>
-                          </svg>
-                        </CustomTooltip>
-                      </label>
-                      <input
-                        type="text"
-                        name="nickname"
-                        value={profileData.nickname}
-                        onChange={handleInputChange}
-                        className="form-input"
-                        placeholder="Придумайте никнейм"
-                        required
-                      />
+                    <div className='username-field'>
+                      <img 
+                          style={{borderRadius: "20px"}} 
+                          src={`${imageBaseUrl}/users/${profileData.id}.png`}
+                          width="60px" 
+                          height="60px"
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = `${imageBaseUrl}/users/profile_default.svg`;
+                          }}
+                        />
+                      <div className="profile-field">
+                        <label className="input-label">
+                          Имя на сайте
+                        </label>
+                        <input
+                          type="text"
+                          name="nickname"
+                          value={profileData.nickname}
+                          onChange={handleInputChange}
+                          className="form-input"
+                          placeholder="Придумайте никнейм"
+                          required
+                        />
+                        <span style={{padding: "10px 0px 10px 20px"}}>Будет отображаться в Рейтингах и обсуждениях под уроками</span>
+                      </div>
                     </div>
 
                     <div className='full-field section-title'>Личные данные</div>
@@ -499,13 +502,11 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                     {isLPR && (
                       <div className="profile-field">
                         <label className="input-label">Пароль</label>
-                        <button 
-                          className="button button-white"
+                        <button
+                          style={{width: "100%", display: "block"}}
+                          className="button button-normal button-white button-white"
                           onClick={handleStartPasswordChange}
                         >
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" fill="currentColor"/>
-                          </svg>
                           Сменить пароль
                         </button>
                       </div>
@@ -513,7 +514,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
                     {isLPR && (
                       <div className="profile-field full-field">
-                        <label className="input-label">Telegram</label>
+                        <label className="input-label">Телеграм</label>
                         <div className="telegram-input-wrapper">
                           <span className="telegram-prefix">@</span>
                           <input
@@ -522,7 +523,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                             value={profileData.tg}
                             className="form-input"
                             onChange={handleInputChange}
-                            placeholder="Введите свой ник в Telegram"
+                            placeholder="Введите свой ник в Телеграм"
                             readOnly={!isLPR}
                             required
                           />
@@ -539,18 +540,14 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
                   {/* Кнопки действий */}
                   <div className="profile-footer">
-                    <div className="subscription-info">
-                      Подписка активна {profileData.unsubscription_until}
-                    </div>
-                    <div className="profile-actions">                      
-                      <button 
-                        className="button button-primary"
-                        onClick={handleSave}
-                        disabled={saving}
-                      >
-                        {saving ? 'Сохранение...' : 'Сохранить'}
-                      </button>
-                    </div>
+                    <button 
+                      style={{padding: "13px 40px"}}
+                      className="button button-primary-gradient button-normal"
+                      onClick={handleSave}
+                      disabled={saving}
+                    >
+                      {saving ? 'Сохранение...' : 'Сохранить'}
+                    </button>
                   </div>
                 </>
               ) : (
@@ -587,7 +584,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                       </div>
 
                       <div style={{marginTop: "20px"}} className='profile-message warning-message'>
-                        После нажатия «Получить код» вы получите 6-значный код в Telegram.
+                        После нажатия «Получить код» вы получите 6-значный код в Телеграм.
                         Введите этот код на следующем шаге для подтверждения.
                       </div>
 
@@ -598,30 +595,27 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                       )}
 
                       <div className='profile-footer'>
-                        <div></div>
-                        <div className="profile-actions">
-                          <button 
-                            className="button button-white"
-                            onClick={cancelPasswordChange}
-                            disabled={loading}
-                          >
-                            Отмена
-                          </button>
-                          <button 
-                            className="button button-primary"
-                            onClick={requestPasswordCode}
-                            disabled={loading}
-                          >
-                            {loading ? 'Отправка...' : 'Получить код'}
-                          </button>
-                        </div>
+                        <button 
+                          className="button button-white button-normal"
+                          onClick={cancelPasswordChange}
+                          disabled={loading}
+                        >
+                          Отмена
+                        </button>
+                        <button 
+                          className="button button-primary-gradient button-normal"
+                          onClick={requestPasswordCode}
+                          disabled={loading}
+                        >
+                          {loading ? 'Отправка...' : 'Получить код'}
+                        </button>
                       </div>
                     </div>
                   ) : (
                     // Шаг 2: Ввод кода подтверждения
                     <div className="password-step-2">
                       <div className="form-group">
-                        <label className="input-label">Код из Telegram</label>
+                        <label className="input-label">Код из Телеграм</label>
                         <input
                           type="text"
                           name="verificationCode"
@@ -642,23 +636,20 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                       )}
 
                       <div className='profile-footer'>
-                        <div></div>
-                        <div className="profile-actions">
-                          <button 
-                            className="button button-white"
-                            onClick={() => {setPasswordStep(1); setMessage('')}}
-                            disabled={loading}
-                          >
-                            Назад
-                          </button>
-                          <button 
-                            className="button button-primary"
-                            onClick={confirmPasswordChange}
-                            disabled={loading}
-                          >
-                            {loading ? 'Подтверждение...' : 'Подтвердить'}
-                          </button>
-                        </div>
+                        <button 
+                          className="button button-normal button-white"
+                          onClick={() => {setPasswordStep(1); setMessage('')}}
+                          disabled={loading}
+                        >
+                          Назад
+                        </button>
+                        <button 
+                          className="button button-normal button-primary-gradient"
+                          onClick={confirmPasswordChange}
+                          disabled={loading}
+                        >
+                          {loading ? 'Подтверждение...' : 'Подтвердить'}
+                        </button>
                       </div>
                     </div>
                   )}

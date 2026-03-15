@@ -6,15 +6,14 @@ import HomePage from './pages/HomePage';
 import TermsPage from './pages/TermsPage';
 import JoinCommunityPage from './pages/JoinCommunityPage';
 import EmployeesPage from './pages/EmployeesPage';
+import EmployeePage from './pages/EmployeePage';
 import CoursesPage from './pages/CoursesPage';
 import CoursePage from './pages/CoursePage';
 import CourseReportPage from './pages/CourseReportPage';
 import LessonPage from './pages/LessonPage';
-import FileLessonPage from './pages/FileLessonPage';
 import TestPage from './pages/TestPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import AdditionalMaterialsPage from './pages/AdditionalMaterialsPage';
-import AdditionalFilePage from './pages/AdditionalFilePage';
 import DiskPage from './pages/DiskPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import Feedback from './pages/admin/Feedback';
@@ -79,11 +78,10 @@ function App() {
           <Route path="/privacy" element={<Layout><PrivacyPolicyPage /></Layout>} />
           <Route path="/join" element={<Layout><JoinCommunityPage /></Layout>} />
           <Route path="/employees" element={<Layout><EmployeesPage /></Layout>} />
+          <Route path="/employees/:employeeId" element={<Layout><EmployeePage /></Layout>} />
           <Route path="/courses" element={<Layout><CoursesPage /></Layout>} />
           <Route path="/course/:courseId" element={<Layout><CoursePage /></Layout>} />
           <Route path="/course/:courseId/lesson/:lessonId" element={<Layout><LessonPage /></Layout>} />
-          <Route path="/file/:fileId" element={<Layout><FileLessonPage /></Layout>} />
-          <Route path="/additional-file/:fileId" element={<Layout><AdditionalFilePage /></Layout>} />
           <Route path="/additional-materials/:courseId" element={<Layout><AdditionalMaterialsPage /></Layout>} />
           <Route path="/course/:courseId/test/:lessonId" element={<Layout><TestPage /></Layout>} />
           <Route path="/course/:courseId/report" element={<Layout><CourseReportPage /></Layout>} />

@@ -1,140 +1,194 @@
 @import '../styles/variables.css';
 
-.lessons-list > .card, .lessons-list > .module-section > .card {
-  justify-content: space-between;
-  flex-direction: row;
-  padding: 15px;
-}
-
-.content-card{
-  background: var(--bg-white);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  width: 80%;
-  margin: 0 auto;
-}
-
-.header-course{
-  margin-right: auto;
-  margin-left: auto;
-}
-
-.module-info{
-  margin-top: 20px;
-  font-size: 24px;
-  font-weight: var(--font-weight-bold);
-}
-
-.lessons-list, .lessons-list > .module-section {
+.course-description-section{
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
+  gap: 50px;
+  padding: 30px;
+  width: 100%;
+  background-color: var(--bg-white);
+  border-radius: 20px;
 
-.lesson-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex: 1;
-}
-
-.lesson-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-}
-
-.lesson-info {
-  flex: 1;
-}
-
-.lesson-type {
-  color: var(--text-gray);
-  font-size: 14px;
-  margin: 0;
-  line-height: 1.4;
-  font-weight: var(--font-weight-bold);
-}
-
-.lesson-right {
-  display: flex;
-  align-items: center;
-}
-
-.lesson-details {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.lesson-separator {
-  color: var(--text-gray);
-  font-size: 14px;
-}
-
-.lesson-additional {
-  color: var(--text-gray);
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.course-stats {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 8px;
-}
-
-@media (min-width: 769px) and (max-width: 1024px) {
-  .content-card, .header-course{
-    width: 100%;
-  }
-}
-
-@media (max-width: 768px) {
-  .content-card, .header-course{
-    width: 100%;
-  }
-
-  .lessons-list > .card, .lessons-list > .module-section > .card {
-    padding: 10px;
+  .course-description-left,
+  .course-description-right{
+    display: flex;
+    gap: 20px;
     flex-direction: column;
-    gap: 12px;
+    flex: 1;
+    min-width: 0;
   }
 
-  .lesson-left{
-    gap: 8px;
-    width: 100%;
-    justify-content: flex-start;
+  .course-description-left{
+    .course-header{
+      display: flex;
+      gap: 10px;
+      flex-direction: column;
+
+      .course-name{
+        font-size: 32px;
+        line-height: 40px;
+        font-weight: var(--font-weight-bold);
+      }
+
+      .course-info{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        span{
+          background: #EDEEF0;
+          padding: 6px 10px;
+          border-radius: 10px;
+          color: #2E2E2E;
+          font-size: 14px;
+          line-height: 20px;
+          display: flex;
+          align-items: center;
+          gap: 5px;
+        }
+      }
+    }
+
+    .course-description{
+      font-size: 18px;
+      line-height: 26px;
+      color: #2E2E2E;
+      white-space: pre-line;
+    }
+
+    .course-actions{
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px;
+      background-color: #F5F6F7;
+      border-radius: 20px;
+
+      .course-progress {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+
+        .course-stats{
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          white-space: nowrap;
+
+          span:nth-of-type(1) {
+            color: #616263;
+            font-size: 16px;
+            line-height: 22px;
+            font-weight: var(--font-weight-bold);
+          }
+
+          span:nth-of-type(2) {
+            color: #2E2E2E;
+            font-size: 14px;
+            line-height: 20px;
+          }
+        }
+      }
+
+      .courses-buttons{
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+    }
+
+    .course-image{
+      display: none;
+    }
   }
 
-  .lesson-right {
-    width: 100%;
-    justify-content: flex-start;
-  }
+  .course-description-right{
+    .course-author{
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
 
-  .lesson-icon {
-    width: 30px;
-    height: 30px;
-  }
+      .author-name{
+        font-size: 18px;
+        line-height: 26px;
+        color: var(--text-dark);
+        font-weight: var(--font-weight-bold);
+      }
 
-  .lesson-right > .button-primary{
-    font-size: 0px;
-  }
+      .author-description{
+        font-size: 16px;
+        line-height: 22px;
+        color: #2E2E2E;
+      }
+    }
 
-  .lesson-right > .button-primary::after {
-    content: "Пройти";
-    font-size: 12px;
+    .course-categories{
+      display: flex;
+      gap: 10px;
+      flex-direction: column;
+
+      .categories-title{
+        font-size: 16px;
+        line-height: 22px;
+        color: var(--text-dark);
+        font-weight: var(--font-weight-bold);
+      }
+
+      .categories-list{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        .category-tag{
+          border-radius: 50px;
+          background-color: #F4F5F7;
+          font-size: 14px;
+          color: #616263;
+          line-height: 20px;
+          padding: 10px 20px;
+        }
+      }
+    }
   }
-  
-  .course-stats {
-    gap: 2px;
+}
+
+.course-description-right > .course-image,
+.course-description-left .course-image{
+  width: 100%;
+  border-radius: 20px;
+}
+
+@media (max-width: 1024px) {
+  .course-description-section {
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 15px;
+    margin: 0px -15px 20px -15px;
+    width: fit-content;
+
+    .course-description-right > .course-image {
+      display: none;
+    }
+
+    .course-description-left {
+      .course-image {
+        display: block;
+        margin-top: 5px;
+      }
+
+      > .course-actions > .courses-buttons > .button img {
+        display: none;
+      }
+
+      > .course-header > .course-name {
+        font-size: 24px;
+        line-height: 32px;
+      }
+
+      > .course-description {
+        font-size: 16px;
+        line-height: 22px;
+      }
+    }
   }
 }

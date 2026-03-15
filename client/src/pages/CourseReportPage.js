@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import './CourseReportPage.css';
+import Icon from '../components/UI/Icon/Icon';
+import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
+import CircularProgress from '../components/UI/CircularProgress/CircularProgress';
 
 const CourseReportPage = () => {
   document.title = `Отчет по курсу | Академия Автократии`;
@@ -34,14 +37,13 @@ const CourseReportPage = () => {
     if (courseId) {
       loadCourseData(courseId);
       loadCourseActivity(courseId);
-      loadCourseProgress(courseId);
     }
   }, [courseId]);
 
   const loadCourseData = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/courses/${id}/with-progress`, {
+      const response = await fetch(`http://localhost:5000/api/courses/${id}/with-progress`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -65,7 +67,7 @@ const CourseReportPage = () => {
   const loadCourseActivity = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/courses/${id}/activity`, {
+      const response = await fetch(`http://localhost:5000/api/courses/${id}/activity`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -82,27 +84,6 @@ const CourseReportPage = () => {
       console.error('Ошибка загрузки активности:', error);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const loadCourseProgress = async (id) => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`/api/courses/${id}/progress-stats`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      const data = await response.json();
-      
-      if (data.success) {
-        setCourseProgress(data.progress);
-      }
-    } catch (error) {
-      console.error('Ошибка загрузки прогресса:', error);
     }
   };
 
@@ -157,7 +138,7 @@ const CourseReportPage = () => {
       // Для теста
       const totalQuestions = item.total_questions || 10;
       const score = item.score || 0;
-      return `Сдан тест «${item.lesson_name}» (${score}/${totalQuestions})`;
+      return `Пройден тест «${item.lesson_name}» (${score}/${totalQuestions})`;
     } else if (item.lesson_type === 1) {
       // Для видео (type = 1)
       return `Просмотрено видео «${item.lesson_name}»`;
@@ -168,18 +149,6 @@ const CourseReportPage = () => {
       // Для других типов уроков
       return `Пройден урок «${item.lesson_name}»`;
     }
-  };
-
-  // Компонент прогресс-бара
-  const ProgressBar = ({ progress, height = 10 }) => {
-    return (
-      <div className="progress-bar-container" style={{ height: `${height}px` }}>
-        <div 
-          className="progress-bar-fill"
-          style={{ width: `${progress}%` }}
-        ></div>
-      </div>
-    );
   };
 
   if (loading) {
@@ -205,83 +174,118 @@ const CourseReportPage = () => {
   return (
     <div className="page">
       <div className="container">
-        
+        <div className='back-section' onClick={handleBack}>
+          <Icon url='/images/icons/arrow_back.svg' width="5" height="10"/>
+          Назад к Описанию курса
+        </div>
         <div className="header-page">
-          <div className="header-left">
-            <button className="button button-white" onClick={handleBack}>
-              Назад
-            </button>
-            <h1 className="h1">Отчет по курсу: {course.name}</h1>
+          <div className='header-top'>
+              <div className='header-left'>
+                  <h1 className='h1'>
+                    Отчет по курсу: {course.name}
+                  </h1>
+              </div>
           </div>
         </div>
 
-        {/* Статистика курса */}
-        <div className="course-stats-section">
-          <div className="card">
-            <div className="stats-header">
-              <h2 className="h2">Прогресс по курсу</h2>
-            </div>
-            
-            <div className="stats-progress">
-              <div className="progress-row">
-                <span className="progress-label">Прогресс: {course.total_scores ? Math.round(courseProgress?.earned_scores * 100 / course?.total_scores) : 0}%</span>
+        <div className='course-progress-section'>
+          <span className='course-progress-title'>Прогресс по курсу</span>
+          <div className='course-progress-percent'>
+            <span>{course.total_scores ? Math.round(courseProgress?.earned_scores * 100 / course?.total_scores) : 0} % курса пройдено</span>
+            <ProgressBar 
+              progress={course.total_scores ? Math.round(courseProgress?.earned_scores * 100 / course?.total_scores) : 0}
+            />
+          </div>
+        </div>
+
+        <div className='course-stats-section'>
+          <div className='stats-details'>
+            <CircularProgress 
+              progress={(courseProgress.completed_lessons || 0) / (course.total_lessons) * 100}
+              size={60}
+              strokeWidth={6} 
+              progressColor="linear-gradient(135deg, #FEC700, #BE7C00)"
+              isGradient={true}
+              fontSize={16}
+              centerImage = {'/images/icons/book_gray.svg'}
+              imageSize = {20}
+              imageAlt = 'книга'
+              showPercentage = {false}
+            />
+            <div className='stats-info'>
+              <span className='stats-title'>Пройдено уроков</span>
+              <div className='stats-indicators'>
+                <span>{courseProgress.completed_lessons || 0}</span>/{course.total_lessons || 0}
               </div>
-              <ProgressBar progress={course.total_scores ? Math.round(courseProgress?.earned_scores * 100 / course?.total_scores) : 0} />
-              
-              <div className="stats-details">
-                <div className="stat-item">
-                  <span className="stat-label">Пройдено уроков:</span>
-                  <span className="stat-value">
-                    {courseProgress.completed_lessons || 0}/{course.total_lessons || 0}
-                  </span>
-                </div>
-                <div className="stat-item">
-                  <span className="stat-label">Набрано баллов:</span>
-                  <span className="stat-value">
-                    {courseProgress.earned_scores || 0}/{course.total_scores || 0}
-                  </span>
-                </div>
-                <div className="stat-item">
-                  <span className="stat-label">Дата начала:</span>
-                  <span className="stat-value">
-                    {courseProgress?.start_date ? formatDate(courseProgress.start_date) : 'Не начат'}
-                  </span>
-                </div>
-                {courseProgress?.last_activity && (
-                  <div className="stat-item">
-                    <span className="stat-label">Последняя активность:</span>
-                    <span className="stat-value">
-                      {formatDate(courseProgress.last_activity)}
-                    </span>
-                  </div>
-                )}
+            </div>
+          </div>
+          <div className='stats-details'>
+            <CircularProgress 
+              progress={(courseProgress.earned_scores || 0) / (course.total_scores) * 100}
+              size={60}
+              strokeWidth={6} 
+              progressColor="linear-gradient(135deg, #FEC700, #BE7C00)"
+              isGradient={true}
+              fontSize={16}
+              centerImage = {'/images/icons/cup_gray.svg'}
+              imageSize = {20}
+              imageAlt = 'кубок'
+              showPercentage = {false}
+            />
+            <div className='stats-info'>
+              <span className='stats-title'>Набрано баллов</span>
+              <div className='stats-indicators'>
+                <span>{courseProgress.earned_scores || 0}</span>/{course.total_scores || 0}
+              </div>
+            </div>
+          </div>
+          <div className='stats-details'>
+            <Icon url='/images/icons/calendar_circle.svg' width={60} height={60} />
+            <div className='stats-info'>
+              <span className='stats-title'>Дата начала</span>
+              <div className='stats-datetime'>
+                {courseProgress?.start_date ? formatDate(courseProgress.start_date) : 'Не начат'}
+              </div>
+            </div>
+          </div>
+          <div className='stats-details'>
+            <Icon url='/images/icons/time_circle.svg' width={60} height={60} />
+            <div className='stats-info'>
+              <span className='stats-title'>Последняя активность</span>
+              <div className='stats-datetime'>
+                {courseProgress?.last_activity ? formatDate(courseProgress.last_activity) : 'Не найдена'}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="course-activity-section card">
-          <h2 className="h2" style={{marginBottom: '20px'}}>Активность</h2>
-          
-          <div className="activity-list">
-            {activity.length > 0 ? (
-              activity.map((item, index) => (
-                <div key={index} className="activity-item">
-                  <div className="activity-info">
-                    <div className="activity-header">
-                      <div className="activity-title">
-                        {formatDate(item.datetime)} - {formatActivityDescription(item)}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="not-found">
-                Активность по курсу не найдена
-              </div>
-            )}
-          </div>
+        <div className="course-activity-section">
+          <span className='course-activity-title'>
+            <Icon url='/images/icons/activity.svg' width={24} height={24}/> Активность
+          </span>
+
+          {activity.length > 0 ? ( 
+            <table className='course-activity-table'>
+              <thead>
+                <tr>
+                  <th>Дата и время</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody>
+                {activity.map((item, index) => (
+                  <tr key={index}>
+                    <td>{formatDate(item.datetime)}</td>
+                    <td>{formatActivityDescription(item)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <div className="not-found">
+              Активность по курсу не найдена
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,14 +1,25 @@
-import React from 'react';
+import React, { useState, useEffect} from 'react';
 import './Footer.css';
-import { Link } from 'react-router-dom';
+import { Link, useLocation} from 'react-router-dom';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const [user, setUser] = useState(null);
+  const location = useLocation();
 
+  useEffect(() => {
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      const parsedUser = JSON.parse(userData);
+      setUser(parsedUser);
+    }
+  }, []);
+
+  const isDarkPageNoUser = (location.pathname === '/' || location.pathname === '/join') && !user;
   return (
     <footer className="footer">
-      <div className="container">
-        <div className="footer-content">
+      <div className="container-unauthorized">
+        <div className={`footer-content ${isDarkPageNoUser ? 'footer-content-dark' : 'footer-content-light'}`}>
           {/* Копирайт */}
           <div className="footer-left">
             <span className="copyright">
@@ -18,8 +29,8 @@ const Footer = () => {
           
           {/* Ссылки на документы */}
           <div className="footer-right">
-            <Link to="/terms" className="footer-link">Пользовательское соглашение</Link>
-            <Link to="/privacy" className="footer-link">Политика конфиденциальности</Link>
+            <Link to="/terms" className={`footer-link ${isDarkPageNoUser ? 'footer-link-dark' : 'footer-link-light'}`}>Пользовательское соглашение</Link>
+            <Link to="/privacy" className={`footer-link ${isDarkPageNoUser ? 'footer-link-dark' : 'footer-link-light'}`}>Политика конфиденциальности</Link>
           </div>
         </div>
       </div>

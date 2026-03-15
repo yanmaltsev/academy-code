@@ -1,0 +1,8 @@
+@import '../../styles/variables.css';
+
+.modal-body:has(.course-content-menu) {
+    background-color: var(--bg-gray);
+    padding: 20px;
+    border-bottom-left-radius: 30px;
+    border-bottom-right-radius: 30px;
+}

@@ -574,17 +574,46 @@ const getLastCourse = async (req, res) => {
         message: 'Курс не найден или обучение не начато'
     });
   }
-  else{
-    const courseQuery = await pool.query(
-      `SELECT * FROM courses c
-        WHERE id = $1`,
-      [requestQuery.rows[0].id_course]
-    );
-    res.json({
-      success: true,
-      course: courseQuery.rows[0]
-    });
-  }
+
+  const courseId = requestQuery.rows[0].id_course;
+
+  const courseQuery = await pool.query(
+    `SELECT 
+      c.id,
+      c.name,
+      c.description,
+      COUNT(CASE WHEN l.type = 1 THEN 1 END) as lessons_count,
+      COALESCE(SUM(EXTRACT(EPOCH FROM l.duration)), 0) as total_seconds,
+      COALESCE(SUM(l.scores), 0) as total_scores,
+      COALESCE(SUM(ul.score), 0) as earned_scores
+    FROM courses c
+    LEFT JOIN lessons l ON c.id = l.id_course
+    LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $2
+    WHERE c.id = $1
+    GROUP BY c.id`,
+    [courseId, userId]
+  );
+
+  const course = courseQuery.rows[0];
+    
+  const roundToHalfHour = (seconds) => {
+    const hours = seconds / 3600;
+    return Math.round(hours * 2) / 2;
+  };
+
+  res.json({
+    success: true,
+    course: {
+      id: course.id,
+      name: course.name,
+      description: course.description,
+      image: course.image,
+      lessons_count: parseInt(course.lessons_count) || 0,
+      duration: roundToHalfHour(course.total_seconds),
+      total_scores: parseInt(course.total_scores) || 0,
+      earned_scores: parseInt(course.earned_scores) || 0
+    }
+  });
 }
 
 // Получаем должности
@@ -757,6 +786,90 @@ const getUserAccess = async (req, res) => {
   }
 };
 
+const getUserStats = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    let positionQuery = `SELECT * FROM users_positions WHERE id_user=$1 AND id_position=1`;
+    const lprResult = await pool.query(positionQuery, [userId]);
+
+    let statsQuery;
+    if (lprResult.rows.length !== 0){
+      statsQuery = `
+        SELECT 
+        (
+          SELECT COUNT(*) 
+          FROM courses c
+        ) as user_courses_count,
+        (
+          SELECT COUNT(DISTINCT c.id)
+          FROM courses c
+          WHERE (
+            SELECT COUNT(*) 
+            FROM lessons l 
+            WHERE l.id_course = c.id
+          ) = (
+            SELECT COUNT(*) 
+            FROM users_lessons ul
+            WHERE ul.id_user = u.id 
+              AND ul.id_lesson IN (
+                SELECT id 
+                FROM lessons 
+                WHERE id_course = c.id
+              )
+          )
+        ) as completed_courses_count
+      FROM users u
+      WHERE u.id = $1
+      `;
+    } else{
+      statsQuery = `
+        SELECT 
+          (
+            SELECT COUNT(*) 
+            FROM users_courses uc_count 
+            WHERE uc_count.id_user = u.id
+          ) as user_courses_count,
+          (
+            SELECT COUNT(*)
+            FROM users_courses uc_completed
+            WHERE uc_completed.id_user = u.id
+              AND (
+                SELECT COUNT(*) 
+                FROM lessons l 
+                WHERE l.id_course = uc_completed.id_course
+              ) = (
+                SELECT COUNT(*) 
+                FROM users_lessons ul
+                WHERE ul.id_user = u.id 
+                  AND ul.id_lesson IN (
+                    SELECT id 
+                    FROM lessons 
+                    WHERE id_course = uc_completed.id_course
+                  )
+              )
+          ) as completed_courses_count
+      FROM users u
+      WHERE u.id = $1
+      `;
+    }
+
+    const statsResult = await pool.query(statsQuery, [userId]);
+
+    res.json({
+      success: true,
+      stats: statsResult.rows[0]
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения статистики:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении статистики'
+    });
+  }
+};
+
 // Добавьте в module.exports
 module.exports = {
   getUserProfile,
@@ -771,5 +884,6 @@ module.exports = {
   getFavoriteCourses,
   addFavoriteCourse,
   removeFavoriteCourse,
-  getUserAccess
+  getUserAccess,
+  getUserStats
 };

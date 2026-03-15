@@ -32,7 +32,7 @@ const AdminDashboard = () => {
             try {
 
                 // Обращение к инфе о пользователях
-                const countRes = await adminFetch('/api/admin/usersCount', {
+                const countRes = await adminFetch('http://localhost:5000/api/admin/usersCount', {
                     headers: {
                         Authorization: `Bearer ${token}`
                     }
@@ -49,7 +49,7 @@ const AdminDashboard = () => {
                 }
 
                 // Обращение к инфе о компаниях
-                const companyRes = await adminFetch('/api/admin/companyCount', {
+                const companyRes = await adminFetch('http://localhost:5000/api/admin/companyCount', {
                     headers: {
                         Authorization: `Bearer ${token}`
                     }
@@ -61,7 +61,7 @@ const AdminDashboard = () => {
                 }
 
                 // Обращение к инфе об обучении
-                const coursesRes = await adminFetch('/api/admin/educationCount', {
+                const coursesRes = await adminFetch('http://localhost:5000/api/admin/educationCount', {
                     headers: {
                         Authorization: `Bearer ${token}`
                     }

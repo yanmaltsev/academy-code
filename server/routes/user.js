@@ -11,7 +11,8 @@ const { getUserProfile,
         getFavoriteCourses,
         addFavoriteCourse,
         removeFavoriteCourse,
-        getUserAccess } = require('../controllers/userController');
+        getUserAccess,
+        getUserStats } = require('../controllers/userController');
 const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
@@ -21,6 +22,7 @@ router.put('/profile', authenticateToken, updateUserProfile);
 router.get('/progress', authenticateToken, getUserProgress);
 router.put('/subscription', updateSubscriptionDate);
 router.get('/positions', authenticateToken, getPositions);
+router.get('/stats', authenticateToken, getUserStats);
 router.put('/check-telegram-chat', authenticateToken, checkTelegramChat);
 router.get('/last-course', authenticateToken, getLastCourse);
 router.get('/access', authenticateToken, getUserAccess);

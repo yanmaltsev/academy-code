@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CustomTooltip from '../components/UI/CustomTooltip/CustomTooltip';
 import './TestPage.css';
+import Icon from '../components/UI/Icon/Icon';
+import CourseContent from '../components/common/CourseContent/CourseContent';
+import ContentMenuModal from '../components/ContentMenuModal/ContentMenuModal';
+import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
 
 const TestPage = () => {
     const navigate = useNavigate();
@@ -14,8 +18,10 @@ const TestPage = () => {
     const [results, setResults] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [courseId, setCourseId] = useState(null);
+    const [courseName, setCourseName] = useState(null);
     const [previousAttempt, setPreviousAttempt] = useState(null);
     const [showTest, setShowTest] = useState(false);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -36,17 +42,40 @@ const TestPage = () => {
         }
     }
 
+    const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
+
     useEffect(() => {
         if (lessonId) {
             loadTestData(lessonId);
         }
     }, [lessonId]);
 
+    useEffect(() => {
+        if (results) {
+            const testContent = document.getElementById('test-content');
+            
+            if (testContent) {
+                testContent.scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }
+    }, [results]);
+
+    const handleOpenMenu = () => {
+        setIsMenuOpen(true);
+    };
+
+    const handleCloseMenu = () => {
+        setIsMenuOpen(false);
+    };
+
     const loadTestData = async (id) => {
         try {
             const token = localStorage.getItem('token');
             // Загружаем данные теста и предыдущие результаты
-            const response = await fetch(`/api/tests/${id}`, {
+            const response = await fetch(`http://localhost:5000/api/tests/${id}`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -59,6 +88,7 @@ const TestPage = () => {
                 setQuestions(data.questions);
                 setAnswers(data.answers);
                 setCourseId(data.test.id_course);
+                setCourseName(data.test.name_course);
                 document.title = `${data.test.name} | Академия Автократии`;
                 
                 // Если есть предыдущая попытка, показываем результаты
@@ -90,15 +120,6 @@ const TestPage = () => {
     };
 
     const handleBack = () => {
-        if (results) {
-            // Если есть результаты, возвращаемся на страницу урока
-            navigate(`/test/${lessonId}`);
-        } else {
-            navigate(-1);
-        }
-    };
-
-    const handleBackToCourse = () => {
         if (courseId) {
             navigate(`/course/${courseId}`);
         } else {
@@ -117,7 +138,7 @@ const TestPage = () => {
         setSubmitting(true);
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/tests/${lessonId}/submit`, {
+            const response = await fetch(`http://localhost:5000/api/tests/${lessonId}/submit`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -177,17 +198,6 @@ const TestPage = () => {
         return '';
     };
 
-    const ProgressBar = ({ progress, height = 10 }) => {
-        return (
-            <div className="progress-bar-container" style={{ height: `${height}px` }}>
-                <div 
-                    className="progress-bar-fill"
-                    style={{ width: `${progress}%` }}
-                ></div>
-            </div>
-        );
-    };
-
     if (loading) {
         return (
             <div className="page">
@@ -207,130 +217,129 @@ const TestPage = () => {
             </div>
         );
     }
+    
+    return (
+        <div className="page">
+            <div className="container">
+                <div className='back-section' onClick={handleBack}>
+                    <Icon url='/images/icons/arrow_back.svg' width="5" height="10"/>
+                    Назад к Описанию курса
+                </div>
 
-    // Если есть результаты И мы не хотим показывать тест, показываем страницу результатов
-    if (results && !showTest) {
-        return (
-            <div className="page">
-                <div className="container">
-                    <div className="header-page test-header">
-                        <div className="header-left">
-                            <button className="button button-white" onClick={handleBackToCourse}>
-                                Назад
-                            </button>
-                            <h1 className="h1">Тест: {test.name}</h1>
-                        </div>
-                    </div>
-
-                    <div className="test-content">
-                        <div className='progress'>
-                            <div className="progress-header">
-                                <p className="h3">Результат теста: {results.percentage >= 70 ? ("Тест пройден успешно!") : ("Тест не пройден")}</p>
-                                <p className="progress-label">Прогресс: {results.percentage}% · Попытки сегодня: {previousAttempt.attempt}/3</p>
-                            </div>
-                            <ProgressBar progress={results.percentage} />
-                            <div className="progress-stats">
-                                Правильных ответов: {results.correctAnswers} из {results.totalQuestions}
-                            </div>
-                        </div>
-                        <div className="test-footer">
-                            <div></div>
-                            <div className="results-actions">
-                                <button className="button button-white" onClick={handleBackToCourse}>
-                                    К урокам
-                                </button>
+                <div className='content-lesson-course'>
+                    <div className='content-lesson'>
+                        {(results && !showTest) ?
+                            (<div className="test-content" id="test-content">
+                                <div className='test-header'>
+                                    <div className='test-title'>
+                                        <span>Тест. {test.name}</span>
+                                        <div className='test-title-right' onClick={handleOpenMenu}>
+                                            <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
+                                        </div>
+                                    </div>
+                                    <div className='badge-completed'>{results.percentage >= 70 ? ("Тест пройден успешно!") : ("Тест не пройден")}</div>
+                                </div>
+                                <div className='test-progress'>
+                                    <div className="test-progress-label">
+                                        <span>Прогресс {results.percentage}%</span>
+                                        <span>Попыток сегодня {previousAttempt.attempt}/3</span>
+                                    </div>
+                                    <ProgressBar progress={results.percentage} />
+                                    <div className="test-progress-stats">Правильных ответов {results.correctAnswers} из {results.totalQuestions}</div>
+                                </div>
                                 <CustomTooltip 
                                     text={getRetryButtonTitle()}
                                     position="top"
-                                    width="280px"
+                                    width="200px"
                                     delay={200}
                                     disabled={previousAttempt.attempt === 3}
                                 >
                                     <button
-                                        className="button button-primary"
+                                        className="button button-normal button-primary-gradient"
                                         onClick={handleRetry}
                                         disabled={previousAttempt.attempt === 3}
                                         style={{ position: 'relative' }}>
                                         Повторить
                                     </button>
                                 </CustomTooltip>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    // Основной интерфейс теста (показывается когда showTest = true)
-    return (
-        <div className="page">
-            <div className="container">
-                <div className="header-page test-header">
-                    <div className="header-left">
-                        <button className="button button-white" onClick={handleBack}>
-                            Назад
-                        </button>
-                        <h1 className="h1">Тест: {test.name}</h1>
-                    </div>
-                </div>
-
-                <div className="test-content">
-                    {questions.map((question, index) => (
-                        <div key={question.id} className="question-card">
-                            <div className="question-content">              
-                                <h3 className="h3">{index + 1}. {question.question}</h3>
-
-                                {question.image && (
-                                    <div className="question-image">
-                                        <img 
-                                            src={question.image}
-                                            alt={question.question} 
-                                            className="question-img"
-                                        />
+                            </div>) :
+                            (<div className="test-content">
+                                <div className='test-header'>
+                                    <div className='test-title'>
+                                        <span>Тест. {test.name}</span>
+                                        <div className='test-title-right' onClick={handleOpenMenu}>
+                                            <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
+                                        </div>
                                     </div>
-                                )}
-                                
-                                <div className="answers-list">
-                                    {getAnswersForQuestion(question.id).map((answer) => (
-                                        <label key={answer.id} className="answer-option">
-                                            <input
-                                                type="radio"
-                                                name={`question-${question.id}`}
-                                                value={answer.id}
-                                                checked={userAnswers[question.id] === answer.id}
-                                                onChange={() => handleAnswerChange(question.id, answer.id)}
-                                                className="answer-radio"
-                                            />
-                                            <span className="answer-text">{answer.answer}</span>
-                                        </label>
+                                    <div className='badge-completed'>Проходной балл: <strong>70%</strong></div>
+                                </div>
+                                <div className='questions-list'>
+                                    {questions.map((question, index) => (
+                                        <div className="question-content" key={question.id} >              
+                                            <span className="question">{index + 1}. {question.question}</span>
+
+                                            {question.image && (
+                                                <img 
+                                                    src={`${imageBaseUrl}/questions/${question.id}.png`}
+                                                    alt={question.question} 
+                                                    className="question-img"
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                    }}
+                                                />
+                                            )}
+                                            
+                                            <div className="answers-list">
+                                                {getAnswersForQuestion(question.id).map((answer) => (
+                                                    <label key={answer.id} className="answer-option">
+                                                        <input
+                                                            type="radio"
+                                                            name={`question-${question.id}`}
+                                                            value={answer.id}
+                                                            checked={userAnswers[question.id] === answer.id}
+                                                            onChange={() => handleAnswerChange(question.id, answer.id)}
+                                                            className="answer-radio"
+                                                        />
+                                                        <span className="answer-text">{answer.answer}</span>
+                                                    </label>
+                                                ))}
+                                            </div>
+                                        </div>
                                     ))}
                                 </div>
-                            </div>
-                        </div>
-                    ))}
-                    
-                    {questions.length > 0 && (
-                        <div className="test-footer">
-                            <span className='score-footer'>Проходной балл: 70%</span>
-                            <button 
-                                className="button button-primary"
-                                onClick={handleSubmit}
-                                disabled={submitting || Object.keys(userAnswers).length === 0 || 
-                                        Object.values(userAnswers).some(answer => answer === '')}
-                            >
-                                {submitting ? 'Проверка...' : 'Сдать'}
-                            </button>
-                        </div>
-                    )}
+                                
+                                {questions.length > 0 && (
+                                    <button 
+                                        className="button button-normal button-primary-gradient"
+                                        onClick={handleSubmit}
+                                        disabled={submitting || Object.keys(userAnswers).length === 0 || 
+                                                Object.values(userAnswers).some(answer => answer === '')}
+                                    >
+                                        {submitting ? 'Проверка...' : 'Сдать тест'}
+                                    </button>
+                                )}
 
-                    {questions.length === 0 && (
-                        <div className="not-found">
-                            В этом тесте пока нет вопросов
+                                {questions.length === 0 && (
+                                    <div className="not-found">
+                                        В этом тесте пока нет вопросов
+                                    </div>
+                                )}
+                            </div>)
+                        }
+                    </div>
+                    <div className='content-course'>
+                        <div className='content-course'>
+                            <CourseContent courseId={courseId} lessonId={lessonId}/>
                         </div>
-                    )}
+                    </div>
                 </div>
             </div>
+            <ContentMenuModal 
+                isOpen={isMenuOpen}
+                onClose={handleCloseMenu}
+                courseId={courseId}
+                courseName={courseName}
+            />
         </div>
     );
 };

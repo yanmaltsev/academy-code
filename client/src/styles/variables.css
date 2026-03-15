@@ -1,13 +1,19 @@
 :root {
   /* Цвета */
-  --primary-color: #e3a700;
+  --primary-color: #DDA000;
   --red-color: #ff4757;
-  --text-dark: #000000;
-  --text-gray: #666666;
+  --text-dark: black;
+  --text-dark-gray: #171918;
+  --text-light-gray: #E3E3E3;
+  --text-gray: #4a4b4c;
   --text-light: #999999;
-  --border-color: #dddddd;
+  --text-white: #FFFFFF;
+  --text-light-white: #F7F9FA;
+  --text-light-gray: #F4F5F7;
+  --border-color: #DEE1E8;
   --bg-white: #ffffff;
   --bg-black: #000000;
+  --bg-gray: rgba(244, 245, 247, 1);
   
   /* Отступы */
   --spacing-sm: 10px;
@@ -16,11 +22,12 @@
   --spacing-xl: 40px;
   
   /* Шрифты */
-  --font-family: 'Arial', 'Helvetica', sans-serif;
+  --font-family:  'Onest', 'Arial', 'Helvetica', sans-serif;
   --font-size-base: 16px;
   --font-size-sm: 14px;
   --font-size-lg: 20px;
 
+  --font-weight-thin: 400;
   --font-weight-normal: 500;
   --font-weight-bold: 700;
   --font-weight-super-bold: 900;
@@ -28,6 +35,6 @@
   /* Прочее */
   --transition: all 0.3s ease;
   --container-width: 98%;
-  --header-height: 70px;
-  --footer-height: 70px;
+  --header-height: 88px;
+  --footer-height: 62px;
 }

@@ -16,7 +16,7 @@ const Feedback = () => {
             setLoading(true);
 
             try {
-                const feedbackRes = await adminFetch('/api/admin/getFeedback', {
+                const feedbackRes = await adminFetch('http://localhost:5000/api/admin/getFeedback', {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },

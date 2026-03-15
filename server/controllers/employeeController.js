@@ -532,8 +532,11 @@ const deleteEmployee = async (req, res) => {
 
     // 4. access (доступы)
     await pool.query('DELETE FROM access WHERE id_user = $1', [employeeId]);
+
+    // 5. access (избранные)
+    await pool.query('DELETE FROM users_favorite_courses WHERE id_user = $1', [employeeId]);
     
-    // 5. users (сам пользователь)
+    // 6. users (сам пользователь)
     await pool.query('DELETE FROM users WHERE id = $1', [employeeId]);
 
     // Завершаем транзакцию
@@ -589,7 +592,31 @@ const getEmployee = async (req, res) => {
             'name', p.name,
             'ru_name', p.ru_name
           )
-        ) as positions
+        ) as positions,
+        (
+            SELECT COUNT(*) 
+            FROM users_courses uc_count 
+            WHERE uc_count.id_user = u.id
+        ) as user_courses_count,
+        (
+          SELECT COUNT(*)
+          FROM users_courses uc_completed
+          WHERE uc_completed.id_user = u.id
+            AND (
+              SELECT COUNT(*) 
+              FROM lessons l 
+              WHERE l.id_course = uc_completed.id_course
+            ) = (
+              SELECT COUNT(*) 
+              FROM users_lessons ul
+              WHERE ul.id_user = u.id 
+                  AND ul.id_lesson IN (
+                      SELECT id 
+                      FROM lessons 
+                      WHERE id_course = uc_completed.id_course
+                  )
+            )
+        ) as completed_courses_count
       FROM users u
       LEFT JOIN users_positions up ON u.id = up.id_user
       LEFT JOIN positions p ON up.id_position = p.id
@@ -618,7 +645,9 @@ const getEmployee = async (req, res) => {
         login: employee.login,
         name: employee.name,
         surname: employee.surname,
-        positions: filteredPositions
+        positions: filteredPositions,
+        completed_courses_count: employee.completed_courses_count,
+        user_courses_count: employee.user_courses_count
       }
     });
 

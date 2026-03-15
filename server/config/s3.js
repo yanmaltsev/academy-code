@@ -1,6 +1,5 @@
 const { S3Client } = require('@aws-sdk/client-s3');
 
-// Специальная конфигурация для Yandex Object Storage
 const s3Config = {
     endpoint: process.env.S3_ENDPOINT || 'https://storage.yandexcloud.net',
     credentials: {
@@ -9,16 +8,13 @@ const s3Config = {
     },
     region: process.env.S3_REGION || 'ru-central1',
     
-    // КРИТИЧЕСКИ ВАЖНО для Yandex Object Storage:
-    forcePathStyle: true,           // обязательно!
-    signatureVersion: 'v4',         // используем v4 подпись
+    forcePathStyle: true,
+    signatureVersion: 'v4',
     
-    // Дополнительные параметры для стабильности
-    maxAttempts: 3,                // повторяем при ошибках
-    requestHandler: undefined,     // используем дефолтный
+    maxAttempts: 3,
+    requestHandler: undefined,
     
-    // Явно указываем протокол и хост
-    tls: true,                    // HTTPS
+    tls: true,
     bucketEndpoint: false,
     useArnRegion: false
 };

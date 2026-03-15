@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './DiskPage.css';
+import Icon from '../components/UI/Icon/Icon';
 import AddFolderModal from '../components/AddFolderModal/AddFolderModal';
 
 const DiskPage = () => {
@@ -21,6 +22,10 @@ const DiskPage = () => {
     const [userAccess, setUserAccess] = useState(null);
     const [isLprOrDirector, setIsLprOrDirector] = useState(false);
     const [accessChecked, setAccessChecked] = useState(false);
+    const dropdownRef = useRef(null);
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [fileDropdownOpen, setFileDropdownOpen] = useState(null);
+    const [folderDropdownOpen, setFolderDropdownOpen] = useState(null);
 
     const [draggedItem, setDraggedItem] = useState(null);
     const [dragOverId, setDragOverId] = useState(null);
@@ -80,7 +85,7 @@ const DiskPage = () => {
     const loadUserAccess = useCallback(async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch('/api/user/access', {
+            const response = await fetch('http://localhost:5000/api/user/access', {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -132,8 +137,8 @@ const DiskPage = () => {
         try {
             const token = localStorage.getItem('token');
             const url = folderId 
-                ? `/api/disk/folder/${folderId}`
-                : `/api/disk/folder`;
+                ? `http://localhost:5000/api/disk/folder/${folderId}`
+                : `http://localhost:5000/api/disk/folder`;
                 
             const response = await fetch(url, {
                 headers: {
@@ -172,8 +177,8 @@ const DiskPage = () => {
 
             const url =
                 draggedItem.type === 'folder'
-                    ? `/api/disk/folder/${draggedItem.id}/move`
-                    : `/api/disk/file/${draggedItem.id}/move`;
+                    ? `http://localhost:5000/api/disk/folder/${draggedItem.id}/move`
+                    : `http://localhost:5000/api/disk/file/${draggedItem.id}/move`;
 
             const body =
                 draggedItem.type === 'folder'
@@ -219,7 +224,7 @@ const DiskPage = () => {
         while (currentId) {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch(`/api/disk/folder/${currentId}`, {
+                const response = await fetch(`http://localhost:5000/api/disk/folder/${currentId}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const data = await response.json();
@@ -267,7 +272,7 @@ const DiskPage = () => {
                     formData.append('folderId', currentFolder.id);
                 }
                 
-                const response = await fetch(`/api/disk/file`, {
+                const response = await fetch(`http://localhost:5000/api/disk/file`, {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`
@@ -309,7 +314,7 @@ const DiskPage = () => {
         
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/disk/folder/${folderId}`, {
+            const response = await fetch(`http://localhost:5000/api/disk/folder/${folderId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -339,7 +344,7 @@ const DiskPage = () => {
         
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/disk/file/${fileId}`, {
+            const response = await fetch(`http://localhost:5000/api/disk/file/${fileId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -360,7 +365,7 @@ const DiskPage = () => {
     const downloadFile = async (fileId, fileName) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/disk/file/${fileId}/download`, {
+            const response = await fetch(`http://localhost:5000/api/disk/file/${fileId}/download`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -392,7 +397,7 @@ const DiskPage = () => {
         try {
             const token = localStorage.getItem('token');
             const response = await fetch(
-                `/api/disk/search?query=${encodeURIComponent(searchQuery)}`,
+                `http://localhost:5000/api/disk/search?query=${encodeURIComponent(searchQuery)}`,
                 {
                     headers: { 'Authorization': `Bearer ${token}` }
                 }
@@ -442,23 +447,6 @@ const DiskPage = () => {
         loadFolderContents(null);
     };
 
-    // Иконка для типа файла
-    const getFileIcon = (mimeType, extension) => {
-        if (mimeType?.startsWith('image/')) {
-            return '🖼️';
-        } else if (mimeType?.includes('pdf')) {
-            return '📕';
-        } else if (mimeType?.includes('word') || extension === '.docx' || extension === '.doc') {
-            return '📘';
-        } else if (mimeType?.includes('excel') || extension === '.xlsx' || extension === '.xls') {
-            return '📗';
-        } else if (mimeType?.includes('presentation') || extension === '.pptx' || extension === '.ppt') {
-            return '📙';
-        } else {
-            return '📄';
-        }
-    };
-
     // Загружаем данные после проверки доступа
     useEffect(() => {
         if (accessChecked) {
@@ -490,6 +478,64 @@ const DiskPage = () => {
         return () => clearTimeout(timer);
     }, [searchQuery, hasViewAccess]);
 
+    const handleClickOutside = useCallback((event) => {
+        if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+            setDropdownOpen(false);
+            setFileDropdownOpen(null);
+            setFolderDropdownOpen(null);
+        }
+    }, []);
+
+    const toggleDropdown = () => {
+        setDropdownOpen(!dropdownOpen);
+        setFileDropdownOpen(null);
+        setFolderDropdownOpen(null);
+    };
+
+    useEffect(() => {
+        if (dropdownOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+        } else {
+            document.removeEventListener('mousedown', handleClickOutside);
+        }
+    
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [dropdownOpen, handleClickOutside]);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (fileDropdownOpen !== null) {
+                // Проверяем, кликнули ли не по меню
+                if (!event.target.closest('.dropdown')) {
+                    setFileDropdownOpen(null);
+                }
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [fileDropdownOpen]);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (folderDropdownOpen !== null) {
+                // Проверяем, кликнули ли не по меню
+                if (!event.target.closest('.dropdown')) {
+                    setFolderDropdownOpen(null);
+                }
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [folderDropdownOpen]);
+
     // Показываем загрузку пока проверяется доступ
     if (!accessChecked) {
         return (
@@ -511,79 +557,79 @@ const DiskPage = () => {
     return (
         <div className="page">
             <div className="container">
-                {/* Шапка */}
                 <div className="header-page">
-                    <div className='header-left'>
-                        <h1 className="h1">Диск</h1>
+                    <div className='header-top'>
+                        <div className="header-left">
+                            <Icon url='/images/icons/disk_title.svg' width="48px" height="48px"/>
+                            <h1 className="h1">Диск</h1>
+                        </div>
+                        <div className='header-right' ref={dropdownRef}>
+                            <div className="dropdown">
+                                {canEdit &&
+                                <button className='button button-normal button-primary-gradient' onClick={toggleDropdown}>
+                                    <Icon url="/images/icons/plus_white.svg" width={12} height={12} />
+                                        Добавить
+                                    <Icon url="/images/icons/arrow_down_white.svg" width={10} height={5} />
+                                </button>}
+                                {((!currentFolder) || (currentFolder?.company_id !== null)) && canEdit && (
+                                    <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`} style={{width: "200px"}}>
+                                        <div className="dropdown-item" onClick={handleAddFolder} style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}>
+                                            <Icon url='/images/icons/folder_small.svg' width={16} height={16}/>Папка
+                                        </div>
+                                        <div onClick={() => fileInputRef.current?.click()} className="dropdown-item" style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}>
+                                            <Icon url='/images/icons/file_small.svg' width={16} height={16}/>Файл
+                                        </div>
+                                        <input
+                                            type="file"
+                                            ref={fileInputRef}
+                                            style={{ display: 'none' }}
+                                            multiple
+                                            onChange={(e) => uploadFiles(e.target.files)}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                     </div>
-                    
-                    <div className="header-right">
-                        {((!currentFolder) || (currentFolder?.company_id !== null)) && canEdit && (
-                            <>
-                                <button className="button button-white" onClick={handleAddFolder} disabled={!canEdit}>
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M4 20C3.45 20 2.97917 19.8042 2.5875 19.4125C2.19583 19.0208 2 18.55 2 18V6C2 5.45 2.19583 4.97917 2.5875 4.5875C2.97917 4.19583 3.45 4 4 4H10L12 6H20C20.55 6 21.0208 6.19583 21.4125 6.5875C21.8042 6.97917 22 7.45 22 8V18C22 18.55 21.8042 19.0208 21.4125 19.4125C21.0208 19.8042 20.55 20 20 20H4Z" stroke="currentColor" fill="none" strokeWidth="1.5"/>
-                                    </svg>
-                                    Новая папка
-                                </button>
-                                
-                               <button 
-                                    className="button button-primary" 
-                                    onClick={() => fileInputRef.current?.click()} 
-                                    disabled={uploading || !canEdit}
-                                >
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M6 2C5.45 2 4.97917 2.19583 4.5875 2.5875C4.19583 2.97917 4 3.45 4 4V20C4 20.55 4.19583 21.0208 4.5875 21.4125C4.97917 21.8042 5.45 22 6 22H18C18.55 22 19.0208 21.8042 19.4125 21.4125C19.8042 21.0208 20 20.55 20 20V8L14 2H6Z" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinejoin="round"/>
-                                        <path d="M14 2V8H20" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinejoin="round"/>
-                                    </svg>
-                                    {uploading ? 'Загрузка...' : 'Загрузить файлы'}
-                                </button>
-                            </>
-                        )}
-                        
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            style={{ display: 'none' }}
-                            multiple
-                            onChange={(e) => uploadFiles(e.target.files)}
-                        />
-                        
-                        <div className="view-mode-buttons">
+                    <div className="header-bottom">
+                        <div className="header-actions">
+                            <div className="disk-search-input-wrapper">
+                                <span className="search-prefix"><Icon url='/images/icons/search.svg' width="20px" height="20px"/></span>
+                                <input
+                                    type="text"
+                                    className="form-input"
+                                    placeholder="Поиск файлов и папок..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="view-toggle">
                             <button 
-                                className={`button button-white ${viewMode === 'grid' ? 'active' : ''}`}
+                                className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
                                 onClick={() => setViewMode('grid')}
                             >
-                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <rect x="2.5" y="2.5" width="6" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                                    <rect x="11.5" y="2.5" width="6" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                                    <rect x="2.5" y="11.5" width="6" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                                    <rect x="11.5" y="11.5" width="6" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                                </svg>
+                                <img 
+                                src={`/images/icons/tile${viewMode === 'grid' ? '_active' : ''}.svg`}
+                                alt="Плитка"
+                                width="48"
+                                height="48"
+                                />
                             </button>
                             <button 
-                                className={`button button-white ${viewMode === 'list' ? 'active' : ''}`}
+                                className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
                                 onClick={() => setViewMode('list')}
                             >
-                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <rect x="3" y="3.5" width="14" height="2.5" rx="1" fill="currentColor"/>
-                                    <rect x="3" y="8.5" width="14" height="2.5" rx="1" fill="currentColor"/>
-                                    <rect x="3" y="13.5" width="14" height="2.5" rx="1" fill="currentColor"/>
-                                </svg>
+                                <img 
+                                src={`/images/icons/row${viewMode === 'list' ? '_active' : ''}.svg`}
+                                alt="Список"
+                                width="48"
+                                height="48"
+                                />
                             </button>
                         </div>
                     </div>
-                </div>
-
-                {/* Поиск */}
-                <div className="disk-search">
-                    <input
-                        type="text"
-                        className="form-input"
-                        placeholder="Поиск файлов и папок..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                    />
                 </div>
 
                 {/* Хлебные крошки */}
@@ -642,7 +688,9 @@ const DiskPage = () => {
                                     </span>
 
                                     {index < breadcrumbs.length - 1 && (
-                                        <span className="breadcrumb-separator">›</span>
+                                        <span className="breadcrumb-separator">
+                                            <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                                        </span>
                                     )}
                                 </React.Fragment>
                             );
@@ -652,152 +700,88 @@ const DiskPage = () => {
 
                 {/* Результаты поиска */}
                 {searchResults ? (
-                    <div className="search-results">
-                        <div className="search-results-header">
-                            <h2 className='h2' style={{marginBottom:"0px"}}>Результаты поиска: {searchQuery}</h2>
-                            <button 
-                                className="clear-search-btn"
-                                onClick={() => {
-                                    setSearchQuery('');
-                                    setSearchResults(null);
-                                }}
-                            >
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"></path></svg>
-                            </button>
-                        </div>
-
-                        {/* Папки в результатах поиска */}
-                        {searchResults.folders.length > 0 && (
-                            <div className="search-section">
-                                <h3 className='h3'>Папки</h3>
-                                <div className={`disk-items ${viewMode}`}>
-                                    {searchResults.folders.map(folder => (
-                                        <div 
-                                            key={folder.id}
-                                            className="disk-item folder"
-                                            onClick={() => openFolder(folder.id)}
-                                            draggable={canEdit}
-                                            onDragStart={(e) => {
-                                                if (!canEdit) return;
-                                                e.stopPropagation();
-                                                setDraggedItem({ type: 'folder', id: folder.id });
-                                            }}
-                                            onDragEnd={() => {
-                                                setDraggedItem(null);
-                                                setDragOverCrumbId(null);
-                                                setDragOverId(null);
-                                            }}
-                                        >
-                                            <div className="item-icon">📁</div>
-                                            <div className="item-info">
-                                                <div className="item-name">{folder.name}</div>
-                                                <div className="item-meta">
-                                                    {folder.files_count || 0} файлов, {folder.subfolders_count || 0} папок
-                                                </div>
-                                                <div className="item-meta">
-                                                    {folder.created_by_name && `Создал: ${folder.created_by_name} ${folder.created_by_surname}`}
-                                                </div>
-                                            </div>
-                                            {canEdit && (
-                                                <div className="item-actions">
-                                                    <button 
-                                                        className="item-action-btn delete"
-                                                        onClick={(e) => deleteFolder(e, folder.id, folder.name)}
-                                                        title="Удалить"
-                                                    >
-                                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                            <path d="M3 6H17L15.5 18H4.5L3 6Z" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinejoin="round"/>
-                                                            <path d="M7 6V3.5C7 3.25 7.25 3 7.5 3H12.5C12.75 3 13 3.25 13 3.5V6" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinejoin="round"/>
-                                                            <path d="M1.5 6H18.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                            <line x1="10" y1="8.5" x2="10" y2="15" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                            <line x1="7.5" y1="9.5" x2="7.5" y2="14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                            <line x1="12.5" y1="9.5" x2="12.5" y2="14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                        </svg>
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-                                    ))}
+                    <div className="disk-content">
+                        {searchResults.folders.length === 0 && searchResults.files.length === 0 ? (
+                            <div className="disk-section">
+                                <div className="disk-empty">
+                                    <div className='disk-empty-text' style={{display: "flex", flexDirection: "column"}}>
+                                        <span>Ничего не найдено</span>
+                                        <span>Попробуйте изменить поисковый запрос</span>
+                                    </div>
                                 </div>
                             </div>
-                        )}
-
-                        {/* Файлы в результатах поиска */}
-                        {searchResults.files.length > 0 && (
-                            <div className="search-section">
-                                <h3 className='h3'>Файлы</h3>
-                                <div className={`disk-items ${viewMode}`}>
-                                    {searchResults.files.map(file => (
-                                        <div 
-                                            key={file.id} 
-                                            className="disk-item file"
-                                            draggable={canEdit}
-                                            onDragStart={(e) => {
-                                                if (!canEdit) return;
-                                                e.stopPropagation();
-                                                setDraggedItem({ type: 'file', id: file.id });
-                                            }}
-                                            onDragEnd={() => {
-                                                setDraggedItem(null);
-                                                setDragOverCrumbId(null);
-                                                setDragOverId(null);
-                                            }}
-                                        >
-                                            <div className="item-icon">
-                                                {file.preview_url ? (
-                                                    <img 
-                                                        src={file.preview_url} 
-                                                        alt={file.original_name}
-                                                        className="file-preview"
-                                                        onClick={() => window.open(file.url, '_blank')}
-                                                    />
-                                                ) : (
-                                                    <span onClick={() => downloadFile(file.id, file.original_name)}>
-                                                        {getFileIcon(file.mime_type, file.extension)}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <div className="item-info">
-                                                <div className="item-name" title={file.original_name}>
-                                                    {file.original_name}
-                                                </div>
-                                                <div className="item-meta">
-                                                    {file.size_formatted} • {file.created_by_name && `${file.created_by_name} ${file.created_by_surname}`}
-                                                </div>
-                                            </div>
-                                            <div className="item-actions">
-                                                <button 
-                                                    className="item-action-btn"
-                                                    onClick={() => downloadFile(file.id, file.original_name)}
-                                                    title="Скачать"
+                        ) : (
+                            <>
+                                {/* Папки в результатах поиска */}
+                                {searchResults.folders.length > 0 && (
+                                    <div className="disk-section">
+                                        <div className='disk-section-title'>
+                                            Папки
+                                        </div>
+                                        <div className={`disk-items ${viewMode}`}>
+                                            {searchResults.folders.map(folder => (
+                                                <div 
+                                                    key={folder.id}
+                                                    className="disk-item folder"
+                                                    style={{display: "flex"}}
+                                                    onClick={() => openFolder(folder.id)}
                                                 >
-                                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                                                        <path d="M10 7V13" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                        <path d="M7 10L10 13L13 10" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                                                    </svg>
-                                                </button>
-                                                {canEdit && (
-                                                    <button 
-                                                        className="item-action-btn delete"
-                                                        onClick={() => deleteFile(file.id, file.original_name)}
-                                                        title="Удалить"
-                                                    >
-                                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                            <path d="M3 6H17L15.5 18H4.5L3 6Z" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinejoin="round"/>
-                                                            <path d="M7 6V3.5C7 3.25 7.25 3 7.5 3H12.5C12.75 3 13 3.25 13 3.5V6" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinejoin="round"/>
-                                                            <path d="M1.5 6H18.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                            <line x1="10" y1="8.5" x2="10" y2="15" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                            <line x1="7.5" y1="9.5" x2="7.5" y2="14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                            <line x1="12.5" y1="9.5" x2="12.5" y2="14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                        </svg>
-                                                    </button>
-                                                )}
-                                            </div>
+                                                    <div className='disk-item-icon'>
+                                                        <Icon url='/images/icons/folder_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                    </div>
+                                                    <div className="disk-item-info">
+                                                        <div className="disk-item-name">{folder.name}</div>
+                                                        <div className="disk-item-meta">
+                                                            {folder.files_count || 0} файлов, {folder.subfolders_count || 0} папок
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
                                         </div>
-                                    ))}
-                                </div>
-                            </div>
+                                    </div>
+                                )}
+
+                                {/* Файлы в результатах поиска */}
+                                {searchResults.files.length > 0 && (
+                                    <div className="disk-section">
+                                        <div className='disk-section-title'>
+                                            Файлы
+                                        </div>
+                                        <div className={`disk-items ${viewMode}`}>
+                                            {searchResults.files.map(file => (
+                                                <div 
+                                                    key={file.id} 
+                                                    className="disk-item file"
+                                                     style={{display: "flex"}}
+                                                >
+                                                    <div className='disk-item-icon'>
+                                                        <Icon url='/images/icons/file_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                        <div className={`dropdown-menu ${fileDropdownOpen === file.id ? 'show' : ''}`} style={{width: "150px"}}>
+                                                            <div className="dropdown-item" onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                downloadFile(file.id, file.original_name);
+                                                                setFileDropdownOpen(null);
+                                                            }} 
+                                                            style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}
+                                                            >
+                                                                Скачать
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="disk-item-info">
+                                                        <div className="disk-item-name" title={file.original_name}>
+                                                            {file.original_name}
+                                                        </div>
+                                                        <div className="disk-item-meta">
+                                                            {file.size_formatted} • {file.created_by_name && `${file.created_by_name} ${file.created_by_surname}`}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </>
                         )}
                     </div>
                 ) : loading ? (
@@ -807,84 +791,17 @@ const DiskPage = () => {
                 ) : (
                     /* Содержимое диска */
                     <div className="disk-content">
-                        {(folders.length !== 0 || files.length !== 0 || sharedFolders.length !== 0 || sharedFiles.length !== 0) && (
+                        {/* Данные компании */}
+                        {(folders.length !== 0 || files.length !== 0) ? (
                             <div className="disk-section">
-                                {(!currentFolder && sharedFolders.length > 0) &&(
-                                    <h2 className="h2">
-                                        Общая документация
-                                    </h2>
-                                )}
-                                <div className={`disk-items ${viewMode}`}>
-                                    {/* Папки */}
-                                    {sharedFolders.length > 0 && (
-                                        <>
-                                            {sharedFolders.map(folder => (
-                                                <div 
-                                                    key={folder.id}
-                                                    className="disk-item folder"
-                                                    onClick={() => openFolder(folder.id)}
-                                                >
-                                                    <div className="item-icon">📁</div>
-                                                    <div className="item-info">
-                                                        <div className="item-name">{folder.name}</div>
-                                                        <div className="item-meta">
-                                                            {folder.files_count || 0} файлов, {folder.subfolders_count || 0} папок
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </>
-                                    )}
-                                    {/* Файлы */}
-                                    {sharedFiles.length > 0 && (
-                                        <>
-                                            {sharedFiles.map(file => (
-                                                <div key={file.id} className="disk-item file">
-                                                    <div className="item-icon">
-                                                        {file.preview_url ? (
-                                                            <img 
-                                                                src={file.preview_url} 
-                                                                alt={file.original_name}
-                                                                className="file-preview"
-                                                                onClick={() => window.open(file.url, '_blank')}
-                                                            />
-                                                        ) : (
-                                                            <span onClick={() => downloadFile(file.id, file.original_name)}>
-                                                                {getFileIcon(file.mime_type, file.extension)}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <div className="item-info">
-                                                        <div className="item-name" title={file.original_name}>
-                                                            {file.original_name}
-                                                        </div>
-                                                        <div className="item-meta">
-                                                            {file.size_formatted} • {file.created_by_name && `${file.created_by_name} ${file.created_by_surname}`}
-                                                        </div>
-                                                    </div>
-                                                    <div className="item-actions">
-                                                        <button 
-                                                            className="item-action-btn"
-                                                            onClick={() => downloadFile(file.id, file.original_name)}
-                                                            title="Скачать"
-                                                        >
-                                                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                                                                <path d="M10 7V13" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                                <path d="M7 10L10 13L13 10" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                                                            </svg>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </>
+                                <div className='disk-section-title'>
+                                    <Icon url='/images/icons/folder_yellow.svg' width={24} height={24}/>
+                                    {(!currentFolder) ? (
+                                        "Данные компании"
+                                    ) : (
+                                        currentFolder.name
                                     )}
                                 </div>
-                                {(!currentFolder) && (
-                                    <h2 className="h2" style={{marginTop:"20px"}}>
-                                        Данные компании
-                                    </h2>
-                                )}
                                 <div className={`disk-items ${viewMode}`}>
                                     {/* Папки */}
                                     {folders.length > 0 && (
@@ -915,34 +832,56 @@ const DiskPage = () => {
                                                         setDragOverId(folder.id);
                                                     }}
                                                     onDragLeave={() => setDragOverId(null)}
+                                                    style={{display: "flex"}}
                                                     className={`disk-item folder ${dragOverId === folder.id ? 'drag-over' : ''}`}
                                                 >
-                                                    <div className="item-icon">📁</div>
-                                                    <div className="item-info">
-                                                        <div className="item-name">{folder.name}</div>
-                                                        <div className="item-meta">
+                                                    <div className='disk-item-icon'>
+                                                        <Icon url='/images/icons/folder_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                        {canEdit && (
+                                                            <div className="disk-item-icon-actions">
+                                                                <div className="dropdown">
+                                                                    <div style={{height: "32px"}} onClick={(e) => {e.stopPropagation(); setFileDropdownOpen(null); setDropdownOpen(false); setFolderDropdownOpen(folderDropdownOpen === folder.id ? null : folder.id);}}>
+                                                                        <Icon url='/images/icons/3points_white.svg' width={32} height={32}/>
+                                                                    </div>
+                                                                    <div className={`dropdown-menu ${folderDropdownOpen === folder.id ? 'show' : ''}`} style={{width: "150px"}}>
+                                                                        <div className="dropdown-item" onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            deleteFolder(e, folder.id, folder.name)
+                                                                            setFolderDropdownOpen(null);
+                                                                        }} 
+                                                                        style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}
+                                                                        >
+                                                                            Удалить
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <div className="disk-item-info">
+                                                        <div className="disk-item-name">{folder.name}</div>
+                                                        <div className="disk-item-meta">
                                                             {folder.files_count || 0} файлов, {folder.subfolders_count || 0} папок
-                                                        </div>
-                                                        <div className="item-meta">
-                                                            {folder.created_by_name && `${folder.created_by_name} ${folder.created_by_surname}`}
                                                         </div>
                                                     </div>
                                                     {canEdit && (
-                                                        <div className="item-actions">
-                                                            <button 
-                                                                className="item-action-btn delete"
-                                                                onClick={(e) => deleteFolder(e, folder.id, folder.name)}
-                                                                title="Удалить"
-                                                            >
-                                                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <path d="M3 6H17L15.5 18H4.5L3 6Z" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinejoin="round"/>
-                                                                    <path d="M7 6V3.5C7 3.25 7.25 3 7.5 3H12.5C12.75 3 13 3.25 13 3.5V6" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinejoin="round"/>
-                                                                    <path d="M1.5 6H18.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                                    <line x1="10" y1="8.5" x2="10" y2="15" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                                    <line x1="7.5" y1="9.5" x2="7.5" y2="14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                                    <line x1="12.5" y1="9.5" x2="12.5" y2="14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                                </svg>
-                                                            </button>
+                                                        <div className="disk-item-actions">
+                                                            <div className="dropdown">
+                                                                <div style={{height: "32px"}} onClick={(e) => {e.stopPropagation(); setFileDropdownOpen(null); setDropdownOpen(false); setFolderDropdownOpen(folderDropdownOpen === folder.id ? null : folder.id);}}>
+                                                                    <Icon url='/images/icons/3points_white.svg' width={32} height={32}/>
+                                                                </div>
+                                                                <div className={`dropdown-menu ${folderDropdownOpen === folder.id ? 'show' : ''}`} style={{width: "150px"}}>
+                                                                    <div className="dropdown-item" onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        deleteFolder(e, folder.id, folder.name)
+                                                                        setFolderDropdownOpen(null);
+                                                                    }} 
+                                                                    style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}
+                                                                    >
+                                                                        Удалить
+                                                                    </div>
+                                                                </div>
+                                                            </div>
                                                         </div>
                                                     )}
                                                 </div>
@@ -956,6 +895,7 @@ const DiskPage = () => {
                                                 <div 
                                                     key={file.id}
                                                     className="disk-item file"
+                                                    style={{display: "flex"}}
                                                     draggable={canEdit}
                                                     onDragStart={(e) => {
                                                         if (!canEdit) return;
@@ -968,56 +908,74 @@ const DiskPage = () => {
                                                         setDragOverId(null);
                                                     }}
                                                 >
-                                                    <div className="item-icon">
-                                                        {file.preview_url ? (
-                                                            <img 
-                                                                src={file.preview_url} 
-                                                                alt={file.original_name}
-                                                                className="file-preview"
-                                                                onClick={() => window.open(file.url, '_blank')}
-                                                            />
-                                                        ) : (
-                                                            <span onClick={() => downloadFile(file.id, file.original_name)}>
-                                                                {getFileIcon(file.mime_type, file.extension)}
-                                                            </span>
-                                                        )}
+                                                    <div className='disk-item-icon' onClick={() => downloadFile(file.id, file.original_name)}>
+                                                        <Icon url='/images/icons/file_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                        <div className="disk-item-icon-actions">
+                                                            <div className="dropdown">
+                                                                <div style={{height: "32px"}} onClick={(e) => {e.stopPropagation(); setFolderDropdownOpen(null); setDropdownOpen(false); setFileDropdownOpen(fileDropdownOpen === file.id ? null : file.id);}}>
+                                                                    <Icon url='/images/icons/3points_white.svg' width={32} height={32}/>
+                                                                </div>
+                                                                <div className={`dropdown-menu ${fileDropdownOpen === file.id ? 'show' : ''}`} style={{width: "150px"}}>
+                                                                    <div className="dropdown-item" onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        downloadFile(file.id, file.original_name);
+                                                                        setFileDropdownOpen(null);
+                                                                    }} 
+                                                                    style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}
+                                                                    >
+                                                                        Скачать
+                                                                    </div>
+                                                                    {canEdit && (
+                                                                        <div className="dropdown-item" onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            deleteFile(file.id, file.original_name)
+                                                                            setFileDropdownOpen(null);
+                                                                        }} 
+                                                                        style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}
+                                                                        >
+                                                                            Удалить
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                    <div className="item-info">
-                                                        <div className="item-name" title={file.original_name}>
+                                                    <div className="disk-item-info">
+                                                        <div className="disk-item-name" title={file.original_name}>
                                                             {file.original_name}
                                                         </div>
-                                                        <div className="item-meta">
+                                                        <div className="disk-item-meta">
                                                             {file.size_formatted} • {file.created_by_name && `${file.created_by_name} ${file.created_by_surname}`}
                                                         </div>
                                                     </div>
-                                                    <div className="item-actions">
-                                                        <button 
-                                                            className="item-action-btn"
-                                                            onClick={() => downloadFile(file.id, file.original_name)}
-                                                            title="Скачать"
-                                                        >
-                                                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                                                                <path d="M10 7V13" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                                <path d="M7 10L10 13L13 10" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                                                            </svg>
-                                                        </button>
-                                                        {canEdit && (
-                                                            <button 
-                                                                className="item-action-btn delete"
-                                                                onClick={() => deleteFile(file.id, file.original_name)}
-                                                                title="Удалить"
-                                                            >
-                                                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <path d="M3 6H17L15.5 18H4.5L3 6Z" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinejoin="round"/>
-                                                                    <path d="M7 6V3.5C7 3.25 7.25 3 7.5 3H12.5C12.75 3 13 3.25 13 3.5V6" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinejoin="round"/>
-                                                                    <path d="M1.5 6H18.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                                    <line x1="10" y1="8.5" x2="10" y2="15" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                                    <line x1="7.5" y1="9.5" x2="7.5" y2="14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                                    <line x1="12.5" y1="9.5" x2="12.5" y2="14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                                                                </svg>
-                                                            </button>
-                                                        )}
+                                                    <div className="disk-item-actions">
+                                                        <div className="dropdown">
+                                                            <div style={{height: "32px"}} onClick={(e) => {e.stopPropagation(); setFolderDropdownOpen(null); setDropdownOpen(false); setFileDropdownOpen(fileDropdownOpen === file.id ? null : file.id);}}>
+                                                                <Icon url='/images/icons/3points_white.svg' width={32} height={32}/>
+                                                            </div>
+                                                            <div className={`dropdown-menu ${fileDropdownOpen === file.id ? 'show' : ''}`} style={{width: "150px"}}>
+                                                                <div className="dropdown-item" onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    downloadFile(file.id, file.original_name);
+                                                                    setFileDropdownOpen(null);
+                                                                }} 
+                                                                style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}
+                                                                >
+                                                                    Скачать
+                                                                </div>
+                                                                {canEdit && (
+                                                                    <div className="dropdown-item" onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        deleteFile(file.id, file.original_name)
+                                                                        setFileDropdownOpen(null);
+                                                                    }} 
+                                                                    style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}
+                                                                    >
+                                                                        Удалить
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             ))}
@@ -1025,14 +983,139 @@ const DiskPage = () => {
                                     )}
                                 </div>
                             </div>
+                        ) : (currentFolder?.company_id !== null || !currentFolder) && (
+                            <div className="disk-section">
+                                <div className='disk-section-title'>
+                                    <Icon url='/images/icons/folder_yellow.svg' width={24} height={24}/>
+                                    {(!currentFolder) ? (
+                                        "Данные компании"
+                                    ) : (
+                                        currentFolder.name
+                                    )}
+                                </div>
+                                <div className="disk-empty">
+                                    <div className='disk-item-icon'>
+                                        <Icon url='/images/icons/folder_big.svg' width={110} height={100} />
+                                    </div>
+                                    <div className='disk-empty-text' style={{display: "flex", flexDirection: "column"}}>
+                                        <span>Папка пуста</span>
+                                        <span>Загрузите файлы или создайте новую папку</span>
+                                    </div>
+                                </div>
+                            </div>
                         )}
 
-                        {/* Пустая папка */}
-                        {folders.length === 0 && files.length === 0 && (
-                            <div className="disk-empty">
-                                <div className="empty-icon">📁</div>
-                                <h3 className='h3'>Папка пуста</h3>
-                                <p>Загрузите файлы или создайте новую папку</p>
+                        {/* Общая документация */}
+                        {(sharedFolders.length !== 0 || sharedFiles.length !== 0) ? (
+                            <div className="disk-section">
+                                <div className='disk-section-title'>
+                                    <Icon url='/images/icons/folder_yellow.svg' width={24} height={24}/>
+                                    {(!currentFolder) ? (
+                                        "Общая документация"
+                                    ) : (
+                                        currentFolder.name
+                                    )}
+                                </div>
+                                <div className={`disk-items ${viewMode}`}>
+                                    {/* Папки */}
+                                    {sharedFolders.length > 0 && (
+                                        <>
+                                            {sharedFolders.map(folder => (
+                                                <div 
+                                                    key={folder.id}
+                                                    className="disk-item folder"
+                                                    style={{display: "flex"}}
+                                                    onClick={() => openFolder(folder.id)}
+                                                >
+                                                    <div className='disk-item-icon'>
+                                                        <Icon url='/images/icons/folder_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                    </div>
+                                                    <div className="disk-item-info">
+                                                        <div className="disk-item-name">{folder.name}</div>
+                                                        <div className="disk-item-meta">
+                                                            {folder.files_count || 0} файлов, {folder.subfolders_count || 0} папок
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </>
+                                    )}
+                                    {/* Файлы */}
+                                    {sharedFiles.length > 0 && (
+                                        <>
+                                            {sharedFiles.map(file => (
+                                                <div key={file.id} className="disk-item file" style={{display: "flex"}}>
+                                                    <div className='disk-item-icon' onClick={() => downloadFile(file.id, file.original_name)}>
+                                                        <Icon url='/images/icons/file_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                        <div className="disk-item-icon-actions">
+                                                            <div className="dropdown">
+                                                                <div style={{height: "32px"}} onClick={(e) => {e.stopPropagation(); setFolderDropdownOpen(null); setDropdownOpen(false); setFileDropdownOpen(fileDropdownOpen === file.id ? null : file.id);}}>
+                                                                    <Icon url='/images/icons/3points_white.svg' width={32} height={32}/>
+                                                                </div>
+                                                                <div className={`dropdown-menu ${fileDropdownOpen === file.id ? 'show' : ''}`} style={{width: "150px"}}>
+                                                                    <div className="dropdown-item" onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        downloadFile(file.id, file.original_name);
+                                                                        setFileDropdownOpen(null);
+                                                                    }} 
+                                                                    style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}
+                                                                    >
+                                                                        Скачать
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="disk-item-info">
+                                                        <div className="disk-item-name" title={file.original_name}>
+                                                            {file.original_name}
+                                                        </div>
+                                                        <div className="disk-item-meta">
+                                                            {file.size_formatted} • {file.created_by_name && `${file.created_by_name} ${file.created_by_surname}`}
+                                                        </div>
+                                                    </div>
+                                                    <div className="disk-item-actions">
+                                                        <div className="dropdown">
+                                                            <div style={{height: "32px"}} onClick={(e) => {e.stopPropagation(); setFolderDropdownOpen(null); setDropdownOpen(false); setFileDropdownOpen(fileDropdownOpen === file.id ? null : file.id);}}>
+                                                                <Icon url='/images/icons/3points_white.svg' width={32} height={32}/>
+                                                            </div>
+                                                            <div className={`dropdown-menu ${fileDropdownOpen === file.id ? 'show' : ''}`} style={{width: "150px"}}>
+                                                                <div className="dropdown-item" onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    downloadFile(file.id, file.original_name);
+                                                                    setFileDropdownOpen(null);
+                                                                }} 
+                                                                style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}
+                                                                >
+                                                                    Скачать
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        ) : (currentFolder?.company_id === null || !currentFolder) && (
+                            <div className="disk-section">
+                                <div className='disk-section-title'>
+                                    <Icon url='/images/icons/folder_yellow.svg' width={24} height={24}/>
+                                    {(!currentFolder) ? (
+                                        "Общая документация"
+                                    ) : (
+                                        currentFolder.name
+                                    )}
+                                </div>
+                                <div className="disk-empty">
+                                    <div className='disk-item-icon'>
+                                        <Icon url='/images/icons/folder_big.svg' width={110} height={100} />
+                                    </div>
+                                    <div className='disk-empty-text'>
+                                        <span>Папка пуста</span>
+                                    </div>
+                                </div>
                             </div>
                         )}
                     </div>

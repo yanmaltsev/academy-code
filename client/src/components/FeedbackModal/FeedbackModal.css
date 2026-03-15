@@ -1,13 +1,14 @@
 .feedback-content {
-  padding: 0px 24px 24px 24px;
+  margin-top: 20px;
 }
 
 .feedback-textarea {
   width: 100%;
-  padding: 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 14px;
+  padding: 13px 20px;
+  border: 1px solid #DEE1E8;
+  border-radius: 20px;
+  font-size: 16px;
+  line-height: 20px;
   resize: vertical;
   transition: border-color 0.2s;
   font-family: var(--font-family);
@@ -26,8 +27,8 @@
 .textarea-counter {
   text-align: right;
   font-size: 12px;
-  color: var(--text-gray);
-  margin-top: 4px;
+  line-height: 16px;
+  color: #8C8D90;
 }
 
 .feedback-message {
@@ -37,8 +38,8 @@
   font-size: 14px;
 }
 
-.feedback-actions {
+.feedback-footer {
   display: flex;
-  justify-content: flex-end;
-  gap: 12px;
+  justify-content: space-between;
+  margin-top: 5px;
 }
