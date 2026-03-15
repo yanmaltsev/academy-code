@@ -9,6 +9,7 @@ const AdminHeader = () => {
     const titles = {
         '/admin': 'Главная',
         '/admin/feedback': 'Обратная связь',
+        '/admin/companies': 'Компании',
     };
 
     return (

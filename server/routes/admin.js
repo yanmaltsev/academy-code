@@ -1,6 +1,6 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const { getUsersCount, getFeedback, getCompanyCount, getEducationCount } = require('../controllers/adminController');
+const { getUsersCount, getFeedback, getCompanyCount, getEducationCount, getCompanies } = require('../controllers/adminController');
 const { authenticateAdmin } = require('../middleware/auth');
 
 const router = express.Router();
@@ -40,5 +40,6 @@ router.get('/usersCount', authenticateAdmin, getUsersCount);
 router.get('/getFeedback', authenticateAdmin, getFeedback);
 router.get('/companyCount', authenticateAdmin, getCompanyCount);
 router.get('/educationCount', authenticateAdmin, getEducationCount);
+router.get('/getCompanies', authenticateAdmin, getCompanies);
 
 module.exports = router;

@@ -19,6 +19,7 @@ import DiskPage from './pages/DiskPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import Feedback from './pages/admin/Feedback';
 import AdminLogin from './pages/admin/AdminLogin';
+import Companies from './pages/admin/Companies';
 import './styles/globals.css';
 import './styles/admin.css';
 
@@ -91,6 +92,7 @@ function App() {
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
           <Route path="/admin/feedback" element={<AdminLayout><Feedback /></AdminLayout>} />
+          <Route path="/admin/companies" element={<AdminLayout><Companies /></AdminLayout>} />
         </Routes>
       </div>
     </Router>

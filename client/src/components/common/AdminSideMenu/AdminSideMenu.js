@@ -9,6 +9,7 @@ const AdminSideMenu = () => {
 
             <NavLink className='side-menu-button' to="/admin">Главная</NavLink>
             <NavLink className='side-menu-button' to="/admin/feedback">Обратная связь</NavLink>
+            <NavLink className='side-menu-button' to="/admin/companies">Компании</NavLink>
         </div>  
     );
 };

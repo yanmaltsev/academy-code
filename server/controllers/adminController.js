@@ -115,4 +115,38 @@ const getFeedback = async (req, res) => {
     }
 };
 
-module.exports = { getUsersCount, getFeedback, getCompanyCount, getEducationCount };
+const getCompanies = async (req, res) => {
+    try {
+        const result = await pool.query(`
+            SELECT 
+                c.name, 
+                c.id,
+                (
+                    SELECT STRING_AGG(u.name || ' ' || u.surname, ', ')
+                    FROM users u
+                    INNER JOIN users_positions up ON u.id = up.id_user
+                    WHERE u.id_company = c.id AND up.id_position = 1
+                ) AS owners,
+                (
+                    SELECT COUNT(*) 
+                    FROM users u 
+                    WHERE u.id_company = c.id
+                ) AS total_employees
+            FROM company c
+            ORDER BY c.id ASC;`);
+
+        res.json({
+            success: true,
+            requests: result.rows
+        }); 
+    } catch (error) {
+        console.log(error);
+
+        res.status(500).json({
+            success: false,
+            requests: []
+        }); 
+    }
+};
+
+module.exports = { getUsersCount, getFeedback, getCompanyCount, getEducationCount, getCompanies };
