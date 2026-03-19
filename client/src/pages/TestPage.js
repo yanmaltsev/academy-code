@@ -6,6 +6,7 @@ import Icon from '../components/UI/Icon/Icon';
 import CourseContent from '../components/common/CourseContent/CourseContent';
 import ContentMenuModal from '../components/ContentMenuModal/ContentMenuModal';
 import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
+import BackNavigation from '../components/UI/BackNavigation/BackNavigation';
 
 const TestPage = () => {
     const navigate = useNavigate();
@@ -221,10 +222,11 @@ const TestPage = () => {
     return (
         <div className="page">
             <div className="container">
-                <div className='back-section' onClick={handleBack}>
-                    <Icon url='/images/icons/arrow_back.svg' width="5" height="10"/>
-                    Назад к Описанию курса
-                </div>
+                <BackNavigation 
+                    text="Назад"
+                    onClick={handleBack}
+                    extra_text={courseName}
+                />
 
                 <div className='content-lesson-course'>
                     <div className='content-lesson'>

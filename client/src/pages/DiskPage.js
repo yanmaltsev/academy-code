@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './DiskPage.css';
 import Icon from '../components/UI/Icon/Icon';
+import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
 import AddFolderModal from '../components/AddFolderModal/AddFolderModal';
 
 const DiskPage = () => {
@@ -26,6 +27,16 @@ const DiskPage = () => {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [fileDropdownOpen, setFileDropdownOpen] = useState(null);
     const [folderDropdownOpen, setFolderDropdownOpen] = useState(null);
+    const [diskSize, setDiskSize] = useState({
+        total_size: 0,
+        total_size_formatted: '0 Б',
+        max_size: 1073741824,
+        max_size_formatted: '1 ГБ',
+        remaining_size: 1073741824,
+        remaining_size_formatted: '1 ГБ',
+        percentage: 0,
+        is_near_limit: false
+    });
 
     const [draggedItem, setDraggedItem] = useState(null);
     const [dragOverId, setDragOverId] = useState(null);
@@ -36,6 +47,73 @@ const DiskPage = () => {
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
+
+    const ALLOWED_FILE_TYPES = {
+        // Документы Word
+        '.doc': 'application/msword',
+        '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        
+        // Таблицы Excel
+        '.xls': 'application/vnd.ms-excel',
+        '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        
+        // Презентации PowerPoint
+        '.ppt': 'application/vnd.ms-powerpoint',
+        '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        
+        // PDF
+        '.pdf': 'application/pdf',
+        
+        // Текстовые
+        '.txt': 'text/plain',
+        '.rtf': 'application/rtf',
+        
+        // Изображения
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.png': 'image/png',
+        '.gif': 'image/gif',
+        '.bmp': 'image/bmp',
+        '.svg': 'image/svg+xml',
+        '.webp': 'image/webp'
+    };
+
+    // Массив допустимых расширений для input accept
+    const ALLOWED_EXTENSIONS = Object.keys(ALLOWED_FILE_TYPES);
+
+    // Максимальный размер файла (например, 50 MB)
+    const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB в байтах
+
+    // Функция для проверки файла
+    const validateFile = (file) => {
+        // Проверка размера
+        if (file.size > MAX_FILE_SIZE) {
+            return {
+                valid: false,
+                reason: `Превышен максимальный размер (${MAX_FILE_SIZE / (1024 * 1024)} MB)`
+            };
+        }
+        
+        // Получаем расширение файла
+        const extension = '.' + file.name.split('.').pop().toLowerCase();
+        
+        // Проверяем расширение
+        if (!ALLOWED_EXTENSIONS.includes(extension)) {
+            return {
+                valid: false,
+                reason: `Недопустимый формат файла. Разрешены: ${ALLOWED_EXTENSIONS.join(', ')}`
+            };
+        }
+        
+        // Дополнительная проверка MIME-типа (если доступен)
+        const expectedMimeType = ALLOWED_FILE_TYPES[extension];
+        if (expectedMimeType && file.type && file.type !== expectedMimeType && !file.type.startsWith('image/')) {
+            // Для некоторых типов файлов (например, .docx) браузер может не определять MIME-тип правильно
+            console.warn(`MIME-тип не соответствует: ожидался ${expectedMimeType}, получен ${file.type}`);
+        }
+        
+        return { valid: true };
+    };
 
     // Проверка авторизации
     useEffect(() => {
@@ -80,6 +158,26 @@ const DiskPage = () => {
             return false;
         }
     }, [userData]);
+
+    // Загрузка размера диска
+    const loadDiskSize = useCallback(async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/disk/size', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                setDiskSize(data);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки размера диска:', error);
+        }
+    }, []);
 
     // Загрузка прав доступа пользователя
     const loadUserAccess = useCallback(async () => {
@@ -252,15 +350,50 @@ const DiskPage = () => {
     const uploadFiles = async (files) => {
         if (!files || files.length === 0 || !hasEditAccess()) return;
         
+        // Преобразуем FileList в массив
+        const fileArray = Array.from(files);
+        
+        // Валидация файлов
+        const validFiles = [];
+        const rejectedFiles = [];
+        
+        fileArray.forEach(file => {
+            const validation = validateFile(file);
+            if (validation.valid) {
+                validFiles.push(file);
+            } else {
+                rejectedFiles.push({
+                    name: file.name,
+                    reason: validation.reason
+                });
+            }
+        });
+        
+        // Показываем сообщение об отклоненных файлах
+        if (rejectedFiles.length > 0) {
+            const message = rejectedFiles.map(f => `${f.name}: ${f.reason}`).join('\n');
+            alert(`Некоторые файлы не были загружены\n\n${message}`);
+            
+            if (validFiles.length === 0) return;
+        }
+        
+        // Проверка свободного места на диске
+        if (diskSize.remaining_size < MAX_FILE_SIZE) {
+            const totalSize = validFiles.reduce((sum, file) => sum + file.size, 0);
+            if (totalSize > diskSize.remaining_size) {
+                alert(`Недостаточно места на диске. Доступно: ${diskSize.remaining_size_formatted}`);
+                return;
+            }
+        }
+        
         setUploading(true);
         
         try {
             const token = localStorage.getItem('token');
-            
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
+            const uploadPromises = validFiles.map(async (file) => {
                 const formData = new FormData();
                 
+                // Сохраняем оригинальное имя файла с правильной кодировкой
                 const utf8FileName = new File([file], file.name, {
                     type: file.type,
                     lastModified: file.lastModified
@@ -280,15 +413,24 @@ const DiskPage = () => {
                     body: formData
                 });
                 
-                const data = await response.json();
-                
-                if (!data.success) {
-                    console.error('Ошибка загрузки файла:', data.message);
-                }
+                return await response.json();
+            });
+            
+            const results = await Promise.all(uploadPromises);
+            
+            // Проверяем результаты
+            const failedUploads = results.filter((data, index) => !data.success);
+            if (failedUploads.length > 0) {
+                console.error(`Не удалось загрузить ${failedUploads.length} файлов`);
             }
             
-            loadFolderContents(currentFolder?.id);
-            
+            // Обновляем содержимое папки
+            // loadFolderContents(currentFolder?.id);
+
+            if (validFiles.length > 0) {
+                loadFolderContents(currentFolder?.id);
+                loadDiskSize();
+            }    
         } catch (error) {
             console.error('Ошибка загрузки файлов:', error);
         } finally {
@@ -325,6 +467,7 @@ const DiskPage = () => {
             
             if (data.success) {
                 loadFolderContents(currentFolder?.id);
+                loadDiskSize();
             }
         } catch (error) {
             console.error('Ошибка удаления папки:', error);
@@ -355,6 +498,7 @@ const DiskPage = () => {
             
             if (data.success) {
                 loadFolderContents(currentFolder?.id);
+                loadDiskSize();
             }
         } catch (error) {
             console.error('Ошибка удаления файла:', error);
@@ -459,11 +603,12 @@ const DiskPage = () => {
                     : null;
                 
                 loadFolderContents(folderId);
+                loadDiskSize();
             } else {
                 setLoading(false);
             }
         }
-    }, [accessChecked, hasViewAccess, loadFolderContents]);
+    }, [accessChecked, hasViewAccess, loadFolderContents, loadDiskSize]);
 
     // Debounce для поиска
     useEffect(() => {
@@ -564,31 +709,38 @@ const DiskPage = () => {
                             <h1 className="h1">Диск</h1>
                         </div>
                         <div className='header-right' ref={dropdownRef}>
-                            <div className="dropdown">
-                                {canEdit &&
-                                <button className='button button-normal button-primary-gradient' onClick={toggleDropdown}>
-                                    <Icon url="/images/icons/plus_white.svg" width={12} height={12} />
-                                        Добавить
-                                    <Icon url="/images/icons/arrow_down_white.svg" width={10} height={5} />
-                                </button>}
-                                {((!currentFolder) || (currentFolder?.company_id !== null)) && canEdit && (
-                                    <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`} style={{width: "200px"}}>
-                                        <div className="dropdown-item" onClick={handleAddFolder} style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}>
-                                            <Icon url='/images/icons/folder_small.svg' width={16} height={16}/>Папка
+                            <div className='disk-info'>
+                                <span>{diskSize.total_size_formatted} / {diskSize.max_size_formatted}</span>
+                                <div className='disk-size'><ProgressBar progress={diskSize.percentage}/></div>
+                                
+                                <div className="dropdown">
+                                    {canEdit &&
+                                    <button className='button button-normal button-primary-gradient' onClick={toggleDropdown}>
+                                        <Icon url="/images/icons/plus_white.svg" width={12} height={12} />
+                                            Добавить
+                                        <Icon url="/images/icons/arrow_down_white.svg" width={10} height={5} />
+                                    </button>}
+                                    {((!currentFolder) || (currentFolder?.company_id !== null)) && canEdit && (
+                                        <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`} style={{width: "200px"}}>
+                                            <div className="dropdown-item" onClick={handleAddFolder} style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}>
+                                                <Icon url='/images/icons/folder_small.svg' width={16} height={16}/>Папка
+                                            </div>
+                                            <div onClick={() => fileInputRef.current?.click()} className="dropdown-item" style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}>
+                                                <Icon url='/images/icons/file_small.svg' width={16} height={16}/>Файл
+                                            </div>
+                                            <input
+                                                type="file"
+                                                ref={fileInputRef}
+                                                style={{ display: 'none' }}
+                                                multiple
+                                                accept={ALLOWED_EXTENSIONS.join(',')}
+                                                onChange={(e) => uploadFiles(e.target.files)}
+                                            />
                                         </div>
-                                        <div onClick={() => fileInputRef.current?.click()} className="dropdown-item" style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}>
-                                            <Icon url='/images/icons/file_small.svg' width={16} height={16}/>Файл
-                                        </div>
-                                        <input
-                                            type="file"
-                                            ref={fileInputRef}
-                                            style={{ display: 'none' }}
-                                            multiple
-                                            onChange={(e) => uploadFiles(e.target.files)}
-                                        />
-                                    </div>
-                                )}
+                                    )}
+                                </div>
                             </div>
+                            
                         </div>
                     </div>
                     <div className="header-bottom">

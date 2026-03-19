@@ -2,10 +2,7 @@
 
 .footer {
   height: var(--footer-height);
-  position: fixed;
-  bottom: 0;
   width: 100%;
-  margin-bottom: 20px;
 }
 
 .footer-content {
@@ -60,7 +57,10 @@
   color: var(--text-gray);
 }
 
-@media (max-width: 1024px) {
+@media (min-width: 768px) and (max-width: 1024px) {
+}
+
+@media (max-width: 768px) {
   .footer {
     height: 100px;
   }

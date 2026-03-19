@@ -150,7 +150,38 @@
     }
 }
 
-@media (max-width: 1024px) {
+@media (min-width: 768px) and (max-width: 1024px) {
+
+    .content-lesson-course {
+        display: flex;
+
+        .content-lesson{
+            width: -webkit-fill-available;
+            margin: 0px -15px;
+            padding: 20px 15px;
+            
+            .test-content{
+                .test-header{
+                    .test-title {
+                        .test-title-right:has(.burger) {
+                            display: block;
+                        }
+
+                        .test-title-right .burger{
+                            cursor: pointer;
+                        }
+                    }
+                }
+            }
+        }
+
+        .content-course{
+            display: none;
+        }
+    }
+}
+
+@media (max-width: 768px) {
 
     .content-lesson-course {
         display: flex;

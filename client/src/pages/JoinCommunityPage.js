@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthModal from '../components/AuthModal/AuthModal';
 import './JoinCommunityPage.css';
+import Icon from '../components/UI/Icon/Icon';
 
 const JoinCommunityPage = () => {
   document.title = `Академия Автократии`;
@@ -46,7 +47,7 @@ const JoinCommunityPage = () => {
             ) : (
                 <>Подписка <br></br><span className="join-community-title-highlighting">не активна</span></>
             )}
-        </h1>
+          </h1>
 
           <p className="join-community-description">
             Доступ к «Академии Автократии» получают только участники сообщества. Оформите или продлите подписку через бота
@@ -60,7 +61,9 @@ const JoinCommunityPage = () => {
               У меня уже есть доступ
             </button>
           </div>
-
+          
+          <Icon className='icon-home' url={'/images/icons/play_square.svg'} />
+          <Icon className='icon-home' url={'/images/icons/list_square.svg'} />
         </div>
       </div>
     {/* Модальное окно авторизации */}

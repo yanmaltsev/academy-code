@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import AssignCourseModal from '../components/AssignCourseModal/AssignCourseModal';
 import Icon from '../components/UI/Icon/Icon';
 import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
 import './CoursesPage.css';
+import Metric from '../components/UI/Metric/Metric';
 
 const CoursesPage = () => {
   document.title = `Курсы | Академия Автократии`;
@@ -610,18 +611,21 @@ const CoursesPage = () => {
                     </div>
                     <div className="course-header">
                       <div className='course-info'>
-                        <span>
-                          <Icon url='/images/icons/time_video.svg' width="13px" height="13px"/>
-                          {Math.round(course.total_hours * 10) / 10} часа
-                        </span>
-                        <span>
-                          <Icon url='/images/icons/video.svg' width="13px" height="13px"/>
-                          {course.lessons_count} уроков
-                        </span>
-                        <span>
-                          <Icon url='/images/icons/calendar_gray.svg' width="13px" height="13px"/>
-                          {course.year} год
-                        </span>
+                        <Metric 
+                          value={Math.round(course.total_hours * 10) / 10} 
+                          unit="hour" 
+                          iconUrl='/images/icons/time_video.svg'
+                        />
+                        <Metric 
+                          value={parseInt(course.lessons_count)} 
+                          unit="lesson" 
+                          iconUrl='/images/icons/video.svg'
+                        />
+                        <Metric 
+                          value={parseInt(course.year)} 
+                          unit="year" 
+                          iconUrl='/images/icons/calendar_gray.svg'
+                        />
                       </div>
                       <div className="course-title-row">{course.name}</div>
                       <div className='course-description'>{course.description || "Описание отсутствует"}</div>

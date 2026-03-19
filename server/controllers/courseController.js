@@ -196,7 +196,7 @@ const getCourses = async (req, res) => {
               ARRAY[]::json[]
             )
             FROM lessons l 
-            LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $${paramCounter}
+            LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $${paramCounter} AND ul.datetime IS NOT NULL
             WHERE l.id_course = c.id
           ) as lessons,
           COALESCE(
@@ -467,7 +467,7 @@ const getCourseInfo = async (req, res) => {
                           (
                             SELECT COALESCE(SUM(ul.score), 0)
                             FROM lessons l 
-                            LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $2
+                            LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $2 AND ul.datetime IS NOT NULL
                             WHERE l.id_course = c.id
                           ) as earned_scores
                           FROM courses c
@@ -723,7 +723,7 @@ const getCourseWithProgress = async (req, res) => {
         MAX(ul.datetime) as last_activity
       FROM users_lessons ul
       LEFT JOIN lessons l ON ul.id_lesson = l.id
-      WHERE ul.id_user = $1 AND l.id_course = $2
+      WHERE ul.id_user = $1 AND l.id_course = $2 AND ul.datetime IS NOT NULL
     `;
 
     const progressResult = await pool.query(progressQuery, [userId, courseId]);
@@ -772,7 +772,7 @@ const getCourseActivity = async (req, res) => {
         END as total_questions
       FROM users_lessons ul
       LEFT JOIN lessons l ON ul.id_lesson = l.id
-      WHERE ul.id_user = $1 AND l.id_course = $2
+      WHERE ul.id_user = $1 AND l.id_course = $2 AND ul.datetime IS NOT NULL
       ORDER BY ul.datetime DESC
     `;
 

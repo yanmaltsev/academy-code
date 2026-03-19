@@ -12,7 +12,8 @@ const {getFolderContents,
     downloadFile,
     getFileInfo,
     moveFile,
-    searchDisk
+    searchDisk,
+    getDiskSize
 } = require('../controllers/diskController');
 
 const router = express.Router();
@@ -39,5 +40,7 @@ router.put('/file/:fileId/move', authenticateToken, moveFile);
 
 // ============== ПОИСК ==============
 router.get('/search', authenticateToken, searchDisk);
+
+router.get('/size', authenticateToken, getDiskSize);
 
 module.exports = router;

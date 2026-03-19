@@ -384,10 +384,6 @@ const EmployeesPage = () => {
   return (
     <div className="page">
       <div className="container">
-        <div className='back-section' onClick={handleBack}>
-            <Icon url='/images/icons/arrow_back.svg' width="5" height="10"/>
-            Назад к Сотрудникам
-        </div>
         {loading ? (
             <div className="loading">Загрузка информации о сотруднике...</div>
         ):(
@@ -461,7 +457,7 @@ const EmployeesPage = () => {
                                     <span>Изучено уроков</span>
                                     </div>
                                 </div>
-                                {course.total_lessons_test !== 0 &&
+                                {course.total_lessons_test > 0 &&
                                     <div className='progress-display'>
                                     <CircularProgress 
                                         progress={testProgress} 
@@ -474,7 +470,7 @@ const EmployeesPage = () => {
                                     </div>
                                     </div>
                                 }
-                                {course.avg_test_score_percentage !== 0 &&
+                                {course.avg_test_score_percentage > 0 &&
                                     <div className='progress-display'>
                                     <CircularProgress 
                                         progress={course.avg_test_score_percentage} 

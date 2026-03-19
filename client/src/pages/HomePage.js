@@ -4,6 +4,7 @@ import './HomePage.css';
 import Icon from '../components/UI/Icon/Icon';
 import CircularProgress from '../components/UI/CircularProgress/CircularProgress';
 import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
+import Metric from '../components/UI/Metric/Metric';
 
 const HomePage = () => {
   document.title = `Академия Автократии`;
@@ -15,7 +16,7 @@ const HomePage = () => {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [isUserBirthday, setIsUserBirthday] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const navigate = useNavigate();
 
   const isLPR = user?.positions?.some(position => position?.name === 'lpr');
@@ -23,7 +24,7 @@ const HomePage = () => {
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 1024);
+      setIsMobile(window.innerWidth <= 768);
     };
 
     window.addEventListener('resize', handleResize);
@@ -291,6 +292,9 @@ const HomePage = () => {
                 <button className="button button-big button-primary-gradient" onClick={handleGetAccess}>
                   Как получить доступ?
                 </button>
+
+                <Icon className='icon-home' url={'/images/icons/play_square.svg'} />
+                <Icon className='icon-home' url={'/images/icons/list_square.svg'} />
             </div>
 
             <div className="home-right">
@@ -385,14 +389,16 @@ const HomePage = () => {
                   <div className="course-info">
                     <span className='course-name'>{course.name}</span>
                     <div className='course-description'>
-                      <span>
-                        <Icon url='/images/icons/time_video.svg' width="13px" height="13px"/>
-                        {course.duration} часа
-                      </span>
-                      <span>
-                        <Icon url='/images/icons/video.svg' width="13px" height="13px"/>
-                        {course.lessons_count} уроков
-                      </span>
+                      <Metric 
+                        value={course.duration} 
+                        unit="hour" 
+                        iconUrl='/images/icons/time_video.svg'
+                      />
+                      <Metric 
+                        value={parseInt(course.lessons_count)} 
+                        unit="lesson" 
+                        iconUrl='/images/icons/video.svg'
+                      />
                     </div>
                   </div>
                 </div>

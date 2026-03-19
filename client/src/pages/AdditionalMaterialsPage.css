@@ -67,7 +67,33 @@
     }
 }
 
-@media (max-width: 1024px) {
+@media (min-width: 768px) and (max-width: 1024px) {
+    .additional-materials-title {
+        .additional-materials-title-right:has(.burger) {
+            display: block;
+        }
+
+        .additional-materials-title-right .burger{
+            cursor: pointer;
+        }
+    }
+
+    .content-lesson-course {
+        display: flex;
+
+        .content-lesson{
+            width: -webkit-fill-available;
+            margin: 0px -15px;
+            padding: 20px 15px;
+        }
+
+        .content-course{
+            display: none;
+        }
+    }
+}
+
+@media (max-width: 768px) {
     .additional-materials-title {
         .additional-materials-title-right:has(.burger) {
             display: block;

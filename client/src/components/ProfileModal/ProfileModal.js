@@ -388,7 +388,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                           placeholder="Придумайте никнейм"
                           required
                         />
-                        <span style={{padding: "10px 0px 10px 20px"}}>Будет отображаться в Рейтингах и обсуждениях под уроками</span>
+                        <span style={{padding: "5px 0px 10px 21px"}}>Будет отображаться в Рейтингах и обсуждениях под уроками</span>
                       </div>
                     </div>
 
@@ -483,6 +483,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                         max={new Date().toISOString().split('T')[0]}
                         min="1950-01-01"
                         required
+                        style={{width: "-webkit-fill-available"}}
                       />
                     </div>
 

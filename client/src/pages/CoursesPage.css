@@ -270,6 +270,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  color: var(--text-dark);
 }
 
 .positions-dropdown-filter .dropdown-toggle::after {
@@ -325,7 +326,78 @@
   transition: all 0.2s ease;
 }
 
-@media (max-width: 1024px) {
+@media (min-width: 768px) and (max-width: 1024px) {
+  .courses-grid, .courses-grid.list, .right-panel.expanded .courses-grid.grid{
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .filter-section{
+    flex-direction: column;
+    align-items: start;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .filter-section > .filter-seacrh-favorite{
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .filter-section > .filter-seacrh-favorite > .favorite-filter .favorite-toggle-btn span {
+    display: none;
+  }
+
+  .filter-section .search-input-wrapper > input{
+    width: 100%;
+  }
+
+  .positions-dropdown-filter,
+  .positions-dropdown-filter .dropdown-toggle,
+  .positions-dropdown-filter .dropdown-menu.show{
+    width: 100%;
+  }
+
+  .favorite-toggle-btn{
+    padding: 14px;
+  }
+
+  .search-input-wrapper{
+    width: 100%;
+  }
+
+  .business-types-section{
+    background: transparent;
+    padding: 0px;
+    border: none;
+  }
+
+  .business-types-section button:nth-child(2) {
+    font-size: 0;
+    display: flex;
+  }
+
+  .business-types-section > .business-type-btn:nth-child(2)::after {
+    content: 'Магазины';
+    font-size: 14px;
+  }
+
+  .courses-grid{
+    padding: 0px;
+    background-color: transparent;
+  }
+
+  .courses-grid .course-header > .course-description{
+    -webkit-line-clamp: 2;
+  }
+
+  .courses-grid .course-header > .course-title-row {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 768px) {
   .courses-grid, .courses-grid.list, .right-panel.expanded .courses-grid.grid{
     grid-template-columns: repeat(1, 1fr);
   }

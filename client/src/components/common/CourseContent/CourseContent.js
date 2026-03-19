@@ -157,7 +157,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                 (lesson.completed &&
                     (
                         <span key={`score-${lesson.id}`}>
-                            {lesson.score}/{lesson.scores} {scoreText}
+                            {lesson.score}/{lesson.scores} баллов
                         </span>
                     )
                 ) :

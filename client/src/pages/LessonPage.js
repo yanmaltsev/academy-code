@@ -4,6 +4,7 @@ import './LessonPage.css';
 import Icon from '../components/UI/Icon/Icon';
 import CourseContent from '../components/common/CourseContent/CourseContent';
 import ContentMenuModal from '../components/ContentMenuModal/ContentMenuModal';
+import BackNavigation from '../components/UI/BackNavigation/BackNavigation';
 
 const LessonPage = () => {
     const navigate = useNavigate();
@@ -14,9 +15,13 @@ const LessonPage = () => {
     const [presentationFiles, setPresentationFiles] = useState([]);
     const [otherFiles, setOtherFiles] = useState([]);
     const [isLessonCompleted, setIsLessonCompleted] = useState(false);
-    const [canCompleteLesson, setCanCompleteLesson] = useState(false);
     const [activeTab, setActiveTab] = useState('materials');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
+    
+    // Новые состояния
+    const [viewing, setViewing] = useState(false);
+    const [completedAt, setCompletedAt] = useState(null);
 
     const progressRecordedRef = useRef(false);
     const playerRef = useRef(null);
@@ -31,10 +36,15 @@ const LessonPage = () => {
     const totalWatchedTimeRef = useRef(0);
     const isPlayingRef = useRef(false);
     const lastPlayTimeRef = useRef(null);
+    
+    // Новые рефы
+    const initialServerTimeRef = useRef(0);
+    const videoDurationRef = useRef(0);
 
     const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
+    
     if (!userData || !token) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
@@ -52,11 +62,19 @@ const LessonPage = () => {
         }
     }
 
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth <= 1024);
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
     // Функция для записи прогресса урока
     const recordLessonProgress = async (id, type) => {
         // Если урок уже завершен, не отправляем прогресс
         if (isLessonCompleted) {
-            // console.log('✅ Урок уже завершен, пропускаем запись прогресса');
             return;
         }
         
@@ -77,7 +95,6 @@ const LessonPage = () => {
 
             const data = await response.json();
             if (data.success) {
-                // console.log('✅ Прогресс урока записан:', data.progress);
                 progressRecordedRef.current = true;
             } else {
                 console.error('❌ Ошибка записи прогресса:', data.message);
@@ -87,55 +104,77 @@ const LessonPage = () => {
         }
     };
 
+    // Функция сохранения времени просмотра
+    const saveWatchedTime = useCallback(async () => {
+        if (isLessonCompleted || viewing) {
+            return;
+        }
+        const additionalTime = totalWatchedTimeRef.current - initialServerTimeRef.current;
+        if (additionalTime > 0) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/lessons/${lessonId}/progress`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'time',
+                        time_view: additionalTime
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    initialServerTimeRef.current = totalWatchedTimeRef.current;
+                }
+            } catch (error) {
+                console.error('Ошибка сохранения времени просмотра:', error);
+            }
+        }
+    }, [lessonId]);
+
     // Функция проверки и отправки 85% прогресса
     const checkAndSend85PercentProgress = useCallback(async (percent, currentTime, duration) => {
-        // Если урок уже завершен, не проверяем прогресс
-        if (isLessonCompleted) {
-            // console.log('✅ Урок уже завершен, пропускаем проверку 85%');
-            return false;
-        }
-        
-        if (hasSent85PercentRef.current) {
-            // console.log('⏭️ 85% уже отправлен, пропускаем');
-            return false;
-        }
-        
+        if (isLessonCompleted || viewing) return false;
+
+        if (hasSent85PercentRef.current) return false;
+
         try {
-            // console.log(`📊 Проверка 85%: ${percent.toFixed(2)}% (${currentTime.toFixed(1)}сек / ${duration.toFixed(1)}сек)`);    
-            
-            // Проверяем, что прошло минимум 30% времени от продолжительности видео с момента включения
-            const requiredWatchedTime = duration * 0.3; // 30% от длительности видео
-            
-            // console.log(`⏱️ Проверка времени просмотра:`, {
-            //     totalWatchedTime: totalWatchedTimeRef.current.toFixed(1),
-            //     requiredWatchedTime: requiredWatchedTime.toFixed(1),
-            //     percentage: ((totalWatchedTimeRef.current / duration) * 100).toFixed(1) + '%'
-            // });
-            
-            // Если пользователь просмотрел менее 30% видео, не отправляем прогресс
-            if (totalWatchedTimeRef.current < requiredWatchedTime) {
-                // console.log(`⏸️ Пользователь просмотрел только ${totalWatchedTimeRef.current.toFixed(1)} сек из ${requiredWatchedTime.toFixed(1)} сек (${(totalWatchedTimeRef.current/duration*100).toFixed(1)}%), прогресс не засчитывается`);
-                return false;
-            }
-            
-            if (percent >= 85) {
-                // console.log(`🎯 Обнаружено ${percent.toFixed(1)}% > 85%, кнопка разблокирована`);
+            if (percent >= 85 && totalWatchedTimeRef.current >= duration * 0.3) {
                 hasSent85PercentRef.current = true;
-                // Разблокируем кнопку "Завершить"
-                setCanCompleteLesson(true);
+
+                // Отправляем запрос на установку viewing=true
+                try {
+                    const token = localStorage.getItem('token');
+                    const response = await fetch(`/api/lessons/${lessonId}/progress`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ action: 'viewing' })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        setViewing(true);
+                    }
+                } catch (error) {
+                    console.error('Ошибка установки viewing:', error);
+                }
+
                 return true;
             }
         } catch (error) {
-            console.error('❌ Ошибка при проверке 85% прогресса:', error);
+            console.error('Ошибка при проверке 85% прогресса:', error);
         }
-        
         return false;
-    }, [lessonId, isLessonCompleted]);
+    }, [lessonId, isLessonCompleted, viewing]);
 
     // Функция обновления времени просмотра
     const updateWatchedTime = useCallback(() => {
         // Если урок уже завершен, не отслеживаем время
-        if (isLessonCompleted) {
+        if (isLessonCompleted || viewing) {
             return;
         }
         
@@ -150,7 +189,6 @@ const LessonPage = () => {
     // Функция создания плеера Kinescope
     const createKinescopePlayer = useCallback((playerFactory) => {
         if (playerCreationInProgressRef.current) {
-            // console.log('⏳ Создание плеера уже в процессе...');
             return;
         }
         
@@ -160,7 +198,6 @@ const LessonPage = () => {
         }
 
         if (playerInitializedRef.current) {
-            // console.log('ℹ️ Плеер уже инициализирован');
             return;
         }
         
@@ -175,8 +212,6 @@ const LessonPage = () => {
             return;
         }
 
-        // console.log('🎬 Создаем Kinescope плеер...');
-        
         playerFactory.create(containerId, {
             url: `https://kinescope.io/embed/${currentLesson.link}`,
             size: { width: '100%', height: '100%' },
@@ -186,13 +221,10 @@ const LessonPage = () => {
             }
         })
         .then((player) => {
-            // console.log('✅ Kinescope плеер успешно создан');
-            
             // Уничтожаем предыдущий плеер
             if (playerRef.current && playerRef.current.destroy) {
                 try {
                     playerRef.current.destroy();
-                    // console.log('♻️ Предыдущий плеер уничтожен');
                 } catch (e) {
                     console.warn('⚠️ Ошибка при уничтожении предыдущего плеера:', e);
                 }
@@ -206,8 +238,6 @@ const LessonPage = () => {
                 // Если урок не завершен, настраиваем обработчики событий
                 if (!isLessonCompleted) {
                     setupPlayerEventHandlers(player);
-                } else {
-                    // console.log('✅ Урок уже завершен, обработчики событий не настраиваются');
                 }
                 playerEventHandlersSetRef.current = true;
             }
@@ -218,101 +248,12 @@ const LessonPage = () => {
         });
     }, [lessonId, isLessonCompleted]);
 
-    // Инициализация плеера Kinescope
-    const initializeKinescopePlayer = useCallback(() => {
-        const currentLesson = lessonRef.current;
-        if (!currentLesson || currentLesson.type !== 1) {
-            return;
-        }
-
-        if (playerInitializedRef.current) {
-            // console.log('ℹ️ Плеер уже инициализирован');
-            return;
-        }
-
-        // Если урок уже завершен, просто создаем плеер без обработчиков
-        if (isLessonCompleted) {
-            // console.log('✅ Урок уже завершен, создаем плеер без обработчиков прогресса');
-        }
-
-        const tryToCreatePlayer = () => {
-            if (window.KinescopeIframePlayerFactory) {
-                // console.log('✅ Найден KinescopeIframePlayerFactory, создаем плеер...');
-                createKinescopePlayer(window.KinescopeIframePlayerFactory);
-                return true;
-            }
-            return false;
-        };
-
-        if (kinescopeApiReadyRef.current) {
-            // console.log('ℹ️ Kinescope API уже был готов, пробуем создать плеер...');
-            const success = tryToCreatePlayer();
-            if (success) return;
-        }
-
-        const scriptId = 'kinescope-player-api-script';
-        if (!document.getElementById(scriptId)) {
-            // console.log('📥 Загружаем Kinescope API скрипт...');
-            
-            window.onKinescopeIframeAPIReady = (playerFactory) => {
-                // console.log('✅ Kinescope API готов (через onKinescopeIframeAPIReady)');
-                kinescopeApiReadyRef.current = true;
-                window.KinescopeIframePlayerFactory = playerFactory;
-                
-                setTimeout(() => {
-                    if (!playerInitializedRef.current) {
-                        createKinescopePlayer(playerFactory);
-                    }
-                }, 100);
-            };
-            
-            const script = document.createElement('script');
-            script.id = scriptId;
-            script.src = 'https://player.kinescope.io/latest/iframe.player.js';
-            script.async = true;
-            script.onload = () => {
-                // console.log('✅ Kinescope API скрипт загружен');
-                kinescopeApiReadyRef.current = true;
-                
-                setTimeout(() => {
-                    if (!playerInitializedRef.current) {
-                        // console.log('🔄 Пробуем найти API после загрузки скрипта...');
-                        tryToCreatePlayer();
-                    }
-                }, 500);
-            };
-            script.onerror = () => {
-                console.error('❌ Ошибка загрузки Kinescope API скрипта');
-            };
-            document.head.appendChild(script);
-        } else {
-            // console.log('ℹ️ Kinescope API скрипт уже загружен, пробуем создать плеер...');
-            kinescopeApiReadyRef.current = true;
-            
-            const checkApiInterval = setInterval(() => {
-                if (tryToCreatePlayer()) {
-                    clearInterval(checkApiInterval);
-                }
-            }, 200);
-            
-            setTimeout(() => {
-                clearInterval(checkApiInterval);
-                if (!playerInitializedRef.current) {
-                    // console.log('⚠️ Не удалось создать плеер после всех попыток');
-                }
-            }, 5000);
-        }
-    }, [lessonId, createKinescopePlayer, isLessonCompleted]);
-
     // Настройка обработчиков событий плеера
     const setupPlayerEventHandlers = (player) => {
         // Если урок уже завершен, не настраиваем обработчики
         if (isLessonCompleted) {
-            // console.log('✅ Урок уже завершен, обработчики событий не настраиваются');
             return;
         }
-        
-        // console.log('🎛️ Настраиваем обработчики событий плеера...');
         
         // Удаляем старые обработчики
         if (player.eventHandlers) {
@@ -324,18 +265,14 @@ const LessonPage = () => {
         player.eventHandlers = {};
         
         player.on(player.Events.Play, () => {
-            // console.log('▶️ Воспроизведение началось');
-            
             // Если урок уже завершен, не отслеживаем время
-            if (isLessonCompleted) {
-                // console.log('✅ Урок уже завершен, время просмотра не отслеживается');
+            if (isLessonCompleted || viewing) {
                 return;
             }
             
             // Засекаем время начала воспроизведения
             if (!videoStartTimeRef.current) {
                 videoStartTimeRef.current = Date.now();
-                // console.log(`⏱️ Начало отсчета времени просмотра`);
             }
             
             // Запускаем отсчет времени просмотра
@@ -370,12 +307,8 @@ const LessonPage = () => {
                 const duration = await player.getDuration();
                 const percent = (currentTime / duration) * 100;
                 
-                // console.log(`⏸️ Пауза на ${currentTime.toFixed(1)} сек (${percent.toFixed(1)}%)`);
-                // console.log(`⏱️ Общее просмотренное время: ${totalWatchedTimeRef.current.toFixed(1)} сек`);
-                
                 // Проверяем 85% при паузе
                 if (percent >= 85 && !hasSent85PercentRef.current) {
-                    // console.log(`⚠️ При паузе обнаружено ${percent.toFixed(1)}%`);
                     await checkAndSend85PercentProgress(percent, currentTime, duration);
                 }
             } catch (error) {
@@ -434,8 +367,7 @@ const LessonPage = () => {
                     return;
                 }
                 
-                const currentTime = await player.getCurrentTime();
-                // console.log(`⏩ Перемотка на ${currentTime.toFixed(1)} сек`);
+                await player.getCurrentTime();
             } catch (error) {
                 console.error('❌ Ошибка при обработке перемотки:', error);
             }
@@ -443,12 +375,13 @@ const LessonPage = () => {
 
         player.on(player.Events.Ready, () => {
             console.log('✅ Плеер полностью готов к воспроизведению');
+            player.getDuration().then(duration => {
+                videoDurationRef.current = duration;
+            }).catch(e => console.warn('Не удалось получить длительность', e));
         });
 
         // Обработчик возобновления после буферизации
         player.on(player.Events.Playing, () => {
-            // console.log('▶️ Возобновление воспроизведения');
-            
             // Если урок уже завершен, не обновляем время
             if (isLessonCompleted) {
                 return;
@@ -468,9 +401,113 @@ const LessonPage = () => {
                 updateWatchedTime();
             }
         });
-
-        // console.log('✅ Обработчики событий настроены');
     };
+
+    // Инициализация плеера Kinescope
+    const initializeKinescopePlayer = useCallback(() => {
+        const currentLesson = lessonRef.current;
+        if (!currentLesson || currentLesson.type !== 1) {
+            return;
+        }
+
+        if (playerInitializedRef.current) {
+            return;
+        }
+
+        // Если урок уже завершен, просто создаем плеер без обработчиков
+        if (isLessonCompleted) {
+        }
+
+        const tryToCreatePlayer = () => {
+            if (window.KinescopeIframePlayerFactory) {
+                createKinescopePlayer(window.KinescopeIframePlayerFactory);
+                return true;
+            }
+            return false;
+        };
+
+        if (kinescopeApiReadyRef.current) {
+            const success = tryToCreatePlayer();
+            if (success) return;
+        }
+
+        const scriptId = 'kinescope-player-api-script';
+        if (!document.getElementById(scriptId)) {
+            
+            window.onKinescopeIframeAPIReady = (playerFactory) => {
+                kinescopeApiReadyRef.current = true;
+                window.KinescopeIframePlayerFactory = playerFactory;
+                
+                setTimeout(() => {
+                    if (!playerInitializedRef.current) {
+                        createKinescopePlayer(playerFactory);
+                    }
+                }, 100);
+            };
+            
+            const script = document.createElement('script');
+            script.id = scriptId;
+            script.src = 'https://player.kinescope.io/latest/iframe.player.js';
+            script.async = true;
+            script.onload = () => {
+                kinescopeApiReadyRef.current = true;
+                
+                setTimeout(() => {
+                    if (!playerInitializedRef.current) {
+                        tryToCreatePlayer();
+                    }
+                }, 500);
+            };
+            script.onerror = () => {
+                console.error('❌ Ошибка загрузки Kinescope API скрипта');
+            };
+            document.head.appendChild(script);
+        } else {
+            kinescopeApiReadyRef.current = true;
+            
+            const checkApiInterval = setInterval(() => {
+                if (tryToCreatePlayer()) {
+                    clearInterval(checkApiInterval);
+                }
+            }, 200);
+            
+            setTimeout(() => {
+                clearInterval(checkApiInterval);
+                if (!playerInitializedRef.current) {
+                }
+            }, 5000);
+        }
+    }, [lessonId, createKinescopePlayer, isLessonCompleted]);
+
+    // Эффект для сохранения времени при выходе со страницы
+    useEffect(() => {
+        const handleBeforeUnload = () => {
+            if (isLessonCompleted || viewing) {
+                return;
+            }
+
+            const additionalTime = totalWatchedTimeRef.current - initialServerTimeRef.current;
+            if (additionalTime > 0) {
+                const token = localStorage.getItem('token');
+                fetch(`/api/lessons/${lessonId}/progress`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ action: 'time', time_view: additionalTime }),
+                    keepalive: true
+                }).catch(e => console.error('Ошибка отправки времени при выгрузке', e));
+            }
+        };
+
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+            saveWatchedTime(); // сохраняем при размонтировании (например, переходе по ссылке)
+        };
+    }, [saveWatchedTime, lessonId]);
 
     // Эффект для обновления времени просмотра
     useEffect(() => {
@@ -493,7 +530,6 @@ const LessonPage = () => {
     useEffect(() => {
         const loadLesson = async (id) => {
             try {
-                // console.log(`📥 Загрузка урока ${id}...`);
                 const token = localStorage.getItem('token');
                 const response = await fetch(`/api/lessons/${id}`, {
                     method: 'GET',
@@ -504,13 +540,20 @@ const LessonPage = () => {
                 });
                 const data = await response.json();
                 if (data.success) {
-                    // console.log('✅ Урок загружен:', data.lesson.name);
-
                     loadCourseData(data.lesson.id_course);
                     
-                    // Проверяем статус завершения урока
-                    const lessonCompleted = data.lesson.is_lesson_completed || false;
-                    setIsLessonCompleted(lessonCompleted);
+                    // Устанавливаем состояние прогресса
+                    setViewing(data.lesson.viewing || false);
+                    setCompletedAt(data.lesson.completed_at);
+                    setIsLessonCompleted(!!data.lesson.completed_at);
+
+                    // Инициализируем время
+                    const serverTime = data.lesson.time_view || 0;
+                    initialServerTimeRef.current = serverTime;
+                    totalWatchedTimeRef.current = serverTime;
+
+                    // Если урок уже просмотрен или viewing=true, не нужно отправлять 85% повторно
+                    hasSent85PercentRef.current = data.lesson.viewing ? true : false;
                     
                     setLesson(data.lesson);
                     lessonRef.current = data.lesson;
@@ -530,13 +573,11 @@ const LessonPage = () => {
                     // Сбрасываем флаги прогресса и таймеры
                     progressRecordedRef.current = false;
                     playerInitializedRef.current = false;
-                    hasSent85PercentRef.current = false;
                     videoStartTimeRef.current = null;
-                    totalWatchedTimeRef.current = 0;
                     isPlayingRef.current = false;
                     lastPlayTimeRef.current = null;
                     
-                    if (lessonCompleted) {
+                    if (data.lesson.completed_at) {
                         console.log('✅ Урок уже завершен, все проверки прогресса отключены');
                     } else {
                         console.log('🔄 Урок не завершен, включаем отслеживание прогресса');
@@ -558,8 +599,6 @@ const LessonPage = () => {
         }
         
         return () => {
-            // console.log('🧹 Очистка ресурсов урока...');
-            
             // Останавливаем все интервалы
             if (playerRef.current && playerRef.current.watchTimeInterval) {
                 clearInterval(playerRef.current.watchTimeInterval);
@@ -568,7 +607,6 @@ const LessonPage = () => {
             if (playerRef.current && playerRef.current.destroy) {
                 try {
                     playerRef.current.destroy();
-                    // console.log('✅ Плеер уничтожен');
                 } catch (e) {
                     console.warn('⚠️ Ошибка при уничтожении плеера:', e);
                 }
@@ -577,7 +615,6 @@ const LessonPage = () => {
             
             // Сбрасываем все флаги
             playerInitializedRef.current = false;
-            hasSent85PercentRef.current = false;
             isPlayingRef.current = false;
             lastPlayTimeRef.current = null;
         };
@@ -586,7 +623,6 @@ const LessonPage = () => {
     // Инициализация плеера после загрузки урока
     useEffect(() => {
         if (lesson && lesson.type === 1) {
-            // console.log('🎬 Видео урок обнаружен, готовим плеер...');
             const timer = setTimeout(() => {
                 if (!playerInitializedRef.current) {
                     initializeKinescopePlayer();
@@ -601,7 +637,6 @@ const LessonPage = () => {
     const loadCourseData = async (id) => {
         try {
             const token = localStorage.getItem('token');
-            // Загружаем курс с уроками
             const courseResponse = await fetch(`/api/courses/${id}`, {
                 method: 'GET',
                 headers: {
@@ -637,18 +672,25 @@ const LessonPage = () => {
 
     // Функция для завершения урока
     const handleCompleteLesson = async () => {
-        if (!canCompleteLesson || isLessonCompleted) return;
-        
-        try {;
-            // Отправляем финальный прогресс (100%)
-            await recordLessonProgress(lessonId, 1);
-            
-            // Обновляем состояние урока как завершенного
-            setIsLessonCompleted(true);
-            setCanCompleteLesson(false);
-            
+        if (!viewing || isLessonCompleted) return;
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/lessons/${lessonId}/progress`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ action: 'complete' })
+            });
+            const data = await response.json();
+            if (data.success) {
+                setIsLessonCompleted(true);
+                setCompletedAt(data.progress.datetime);
+            }
         } catch (error) {
-            console.error('❌ Ошибка при завершении урока:', error);
+            console.error('Ошибка при завершении урока:', error);
         }
     };
 
@@ -662,7 +704,6 @@ const LessonPage = () => {
                 <div className="lesson-container">
                     <div style={{position: "relative", paddingTop: "56.25%", width: "100%"}}>
                         <iframe 
-                            // src={`https://kinescope.io/embed/${lesson.link}`}
                             allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock;"
                             allowFullScreen
                             style={{
@@ -706,10 +747,11 @@ const LessonPage = () => {
     return (
         <div className="page">
             <div className="container">
-                <div className='back-section' onClick={handleBack}>
-                    <Icon url='/images/icons/arrow_back.svg' width="5" height="10"/>
-                    Назад к Описанию курса
-                </div>
+                <BackNavigation 
+                    text="Назад"
+                    onClick={handleBack}
+                    extra_text={isMobile ? "" : course?.name}
+                />
                 <div className="header-page">
                     <div className='header-top'>
                         <div className='header-left'>
@@ -717,20 +759,6 @@ const LessonPage = () => {
                                 <h1 className='h1'>
                                     {course?.name}
                                 </h1>
-                                {/* <div className='course-info'>
-                                    <span>
-                                        <Icon url='/images/icons/time_video.svg' width="13px" height="13px"/>
-                                        {course?.duration} часа
-                                    </span>
-                                    <span>
-                                        <Icon url='/images/icons/video.svg' width="13px" height="13px"/>
-                                        {course?.lessons_count} уроков
-                                    </span>
-                                    <span>
-                                        <Icon url='/images/icons/calendar_gray.svg' width="13px" height="13px"/>
-                                        {course?.year} год
-                                    </span>
-                                </div> */}
                             </div>
                         </div>
                         <div className='header-right' onClick={handleOpenMenu}>
@@ -745,7 +773,7 @@ const LessonPage = () => {
 
                         {/* Завершить / Урок пройден */}
                         {!isLessonCompleted ? (
-                            canCompleteLesson && (
+                            viewing && (
                                 <button
                                     className="button button-normal button-primary-gradient"
                                     onClick={handleCompleteLesson}
@@ -856,9 +884,6 @@ const LessonPage = () => {
                         </div>
                     </div>
                     <div className='content-course'>
-                        <div className='course-name'>
-                            {course?.name}
-                        </div>
                         <CourseContent courseId={course?.id} lessonId={lessonId}/>
                     </div>
                 </div>

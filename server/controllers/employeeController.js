@@ -54,7 +54,8 @@ const getEmployees = async (req, res) => {
             ) = (
               SELECT COUNT(*) 
               FROM users_lessons ul
-              WHERE ul.id_user = u.id 
+              WHERE ul.id_user = u.id
+                  AND ul.datetime IS NOT NULL 
                   AND ul.id_lesson IN (
                       SELECT id 
                       FROM lessons 
@@ -314,9 +315,9 @@ const getEmployeeCoursesWithProgress = async (req, res) => {
         c.id,
         c.name,
         COUNT(DISTINCT l.id) as total_lessons,
-        COUNT(DISTINCT ul.id_lesson) as completed_lessons,
+        COUNT(DISTINCT CASE WHEN ul.datetime IS NOT NULL THEN ul.id_lesson END) as completed_lessons,
         COUNT(DISTINCT CASE WHEN l.type = 1 THEN l.id END) as total_lessons_video,
-        COUNT(DISTINCT CASE WHEN l.type = 1 AND ul.id_lesson IS NOT NULL THEN l.id END) as completed_lessons_video,
+        COUNT(DISTINCT CASE WHEN l.type = 1 AND ul.id_lesson IS NOT NULL AND ul.datetime IS NOT NULL THEN l.id END) as completed_lessons_video,
         COUNT(DISTINCT CASE WHEN l.type = 3 THEN l.id END) as total_lessons_test,
         COUNT(DISTINCT CASE WHEN l.type = 3 AND ul.id_lesson IS NOT NULL THEN l.id END) as completed_lessons_test,
         COALESCE(SUM(l.scores), 0) as total_scores,
@@ -388,7 +389,7 @@ const getEmployeeActivity = async (req, res) => {
       FROM users_lessons ul
       LEFT JOIN lessons l ON ul.id_lesson = l.id
       LEFT JOIN courses c ON l.id_course = c.id
-      WHERE ul.id_user = $1
+      WHERE ul.id_user = $1 AND ul.datetime IS NOT NULL
       ORDER BY ul.datetime DESC
       LIMIT 50
     `;
@@ -610,6 +611,7 @@ const getEmployee = async (req, res) => {
               SELECT COUNT(*) 
               FROM users_lessons ul
               WHERE ul.id_user = u.id 
+                  AND ul.datetime IS NOT NULL
                   AND ul.id_lesson IN (
                       SELECT id 
                       FROM lessons 

@@ -12,6 +12,7 @@ const getLesson = async (req, res) => {
             l.type,
             l.link,
             l.id_course,
+            l.scores,
             m.description as module_description,
             tl.ru_name as type_name,
             (
@@ -28,15 +29,17 @@ const getLesson = async (req, res) => {
                 AND l2.id_module = l.id_module 
                 AND l2.number < l.number
             ) + 1 as lesson_in_module_number,
-            CASE 
-                WHEN ul.id_lesson IS NULL THEN false 
-                ELSE true 
-            END AS is_lesson_completed
-            FROM lessons l
-            LEFT JOIN types_lessons tl ON l.type = tl.id
-            LEFT JOIN users_lessons ul ON ul.id_lesson = l.id AND ul.id_user = $2
-            LEFT JOIN modules m ON m.id = l.id_module
-            WHERE l.id = $1
+            ul.id as user_lesson_id,
+            ul.viewing,
+            ul.time_view,
+            ul.datetime as completed_at,
+            ul.score,
+            ul.attempt
+        FROM lessons l
+        LEFT JOIN types_lessons tl ON l.type = tl.id
+        LEFT JOIN users_lessons ul ON ul.id_lesson = l.id AND ul.id_user = $2
+        LEFT JOIN modules m ON m.id = l.id_module
+        WHERE l.id = $1
         `;
 
         const result = await pool.query(query, [lessonId, userId]);
@@ -48,9 +51,27 @@ const getLesson = async (req, res) => {
             });
         }
 
-        const lesson = result.rows[0];
+        const lessonData = result.rows[0];
+        
+        // Если записи users_lessons нет (user_lesson_id null), создаём её
+        if (!lessonData.user_lesson_id) {
+            const insertQuery = `
+                INSERT INTO users_lessons (id_user, id_lesson, viewing, time_view, datetime, score, attempt)
+                VALUES ($1, $2, false, 0, NULL, NULL, NULL)
+                RETURNING id, viewing, time_view, datetime, score, attempt
+            `;
+            const insertResult = await pool.query(insertQuery, [userId, lessonId]);
+            const newProgress = insertResult.rows[0];
+            
+            lessonData.viewing = newProgress.viewing;
+            lessonData.time_view = newProgress.time_view;
+            lessonData.completed_at = newProgress.datetime;
+            lessonData.score = newProgress.score;
+            lessonData.attempt = newProgress.attempt;
+        } else {
+            lessonData.completed_at = lessonData.completed_at;
+        }
 
-        // Получаем файлы, связанные с уроком
         const filesQuery = `
             SELECT 
                 fl.id,
@@ -59,7 +80,6 @@ const getLesson = async (req, res) => {
                 fl.link as file_link,
                 fl.type
             FROM files_lessons fl
-            JOIN lessons l ON l.id = fl.id_lesson
             WHERE fl.id_lesson = $1
             ORDER BY fl.id
         `;
@@ -67,12 +87,28 @@ const getLesson = async (req, res) => {
         const filesResult = await pool.query(filesQuery, [lessonId]);
         const files = filesResult.rows;
 
+        const lesson = {
+            id: lessonData.id,
+            name: lessonData.name,
+            type: lessonData.type,
+            link: lessonData.link,
+            id_course: lessonData.id_course,
+            module_description: lessonData.module_description,
+            type_name: lessonData.type_name,
+            module_number: lessonData.module_number,
+            lesson_in_module_number: lessonData.lesson_in_module_number,
+            is_lesson_completed: !!lessonData.completed_at,
+            viewing: lessonData.viewing,
+            time_view: lessonData.time_view,
+            completed_at: lessonData.completed_at,
+            score: lessonData.score,
+            attempt: lessonData.attempt,
+            files: files
+        };
+
         res.json({
             success: true,
-            lesson: {
-                ...lesson,
-                files: files
-            }
+            lesson
         });
 
     } catch (error) {
@@ -128,61 +164,73 @@ const getFile = async (req, res) => {
 const recordLessonProgress = async (req, res) => {
     const { lessonId } = req.params;
     const userId = req.user.id;
+    const { action, time_view } = req.body;
 
     try {
-        // Проверяем, существует ли урок
-        const lessonQuery = 'SELECT id, scores FROM lessons WHERE id = $1';
-        const lessonResult = await pool.query(lessonQuery, [lessonId]);
+        const checkQuery = 'SELECT id, time_view, viewing, datetime FROM users_lessons WHERE id_user = $1 AND id_lesson = $2';
+        const checkResult = await pool.query(checkQuery, [userId, lessonId]);
 
-        if (lessonResult.rows.length === 0) {
+        if (checkResult.rows.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: 'Урок не найден'
+                message: 'Запись прогресса не найдена'
             });
         }
 
-        const lesson = lessonResult.rows[0];
+        const record = checkResult.rows[0];
+        let updateQuery = '';
+        let params = [];
 
-        // Проверяем, не был ли урок уже пройден
-        const checkProgressQuery = 'SELECT id FROM users_lessons WHERE id_user = $1 AND id_lesson = $2';
-        const checkProgressResult = await pool.query(checkProgressQuery, [userId, lessonId]);
-
-        if (checkProgressResult.rows.length > 0) {
-            return res.json({
-                success: true,
-                message: 'Прогресс урока уже записан',
-                progress: checkProgressResult.rows[0]
-            });
+        switch (action) {
+            case 'time':
+                if (typeof time_view !== 'number' || time_view <= 0) {
+                    return res.status(400).json({ success: false, message: 'Некорректное значение time_view' });
+                }
+                // Округляем до целого числа
+                const roundedTime = Math.round(time_view);
+                const newTime = record.time_view + roundedTime;
+                updateQuery = 'UPDATE users_lessons SET time_view = $1 WHERE id = $2 RETURNING *';
+                params = [newTime, record.id];
+                break;
+                
+            case 'viewing':
+                if (record.viewing) {
+                    return res.json({ success: true, message: 'viewing уже true', progress: record });
+                }
+                updateQuery = 'UPDATE users_lessons SET viewing = true WHERE id = $1 RETURNING *';
+                params = [record.id];
+                break;
+                
+            case 'complete':
+                if (record.datetime) {
+                    return res.json({ success: true, message: 'Урок уже завершен', progress: record });
+                }
+                const lessonScoresQuery = 'SELECT scores FROM lessons WHERE id = $1';
+                const lessonScoresResult = await pool.query(lessonScoresQuery, [lessonId]);
+                const scores = lessonScoresResult.rows[0]?.scores || 0;
+                
+                updateQuery = 'UPDATE users_lessons SET datetime = NOW(), score = $1 WHERE id = $2 RETURNING *';
+                params = [scores, record.id];
+                break;
+                
+            default:
+                return res.status(400).json({ success: false, message: 'Некорректное действие' });
         }
 
-        // Для видео и файлов сразу ставим баллы, для тестов - 0
-        let score = 0;
-        if (lesson.scores && (req.body.type === 1 || req.body.type === 2)) {
-            score = lesson.scores;
-        }
-
-        // Записываем прогресс
-        const insertQuery = `
-        INSERT INTO users_lessons (id_user, id_lesson, score)
-        VALUES ($1, $2, $3)
-        RETURNING id, id_user, id_lesson, score
-        `;
-
-        const insertResult = await pool.query(insertQuery, [userId, lessonId, score]);
-
+        const updateResult = await pool.query(updateQuery, params);
         res.json({
             success: true,
-            message: 'Прогресс урока записан',
-            progress: insertResult.rows[0]
+            message: 'Прогресс обновлен',
+            progress: updateResult.rows[0]
         });
 
-        } catch (error) {
-            console.error('Ошибка записи прогресса урока:', error);
-            res.status(500).json({
-                success: false,
-                message: 'Ошибка сервера при записи прогресса урока'
-            });
-        }
+    } catch (error) {
+        console.error('Ошибка записи прогресса урока:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка сервера при записи прогресса урока'
+        });
+    }
 };
 
 module.exports = {

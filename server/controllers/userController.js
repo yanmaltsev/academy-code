@@ -178,7 +178,7 @@ const getUserProgress = async (req, res) => {
   const userId = req.user.id;
 
   try {
-    const query = 'SELECT id_lesson, score FROM users_lessons WHERE id_user = $1';
+    const query = 'SELECT id_lesson, score FROM users_lessons WHERE id_user = $1 AND datetime IS NOT NULL';
     const result = await pool.query(query, [userId]);
 
     res.json({
@@ -811,7 +811,8 @@ const getUserStats = async (req, res) => {
           ) = (
             SELECT COUNT(*) 
             FROM users_lessons ul
-            WHERE ul.id_user = u.id 
+            WHERE ul.id_user = u.id
+              AND ul.datetime IS NOT NULL 
               AND ul.id_lesson IN (
                 SELECT id 
                 FROM lessons 
@@ -842,6 +843,7 @@ const getUserStats = async (req, res) => {
                 SELECT COUNT(*) 
                 FROM users_lessons ul
                 WHERE ul.id_user = u.id 
+                  AND ul.datetime IS NOT NULL
                   AND ul.id_lesson IN (
                     SELECT id 
                     FROM lessons 

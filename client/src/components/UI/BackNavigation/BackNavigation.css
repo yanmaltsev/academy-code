@@ -1,0 +1,28 @@
+@import '../../../styles/variables.css';
+
+.back-navigation{
+    padding: 15px 20px;
+    background-color: var(--bg-white);
+    border-radius: 20px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+
+    .back-section{
+        display: flex;
+        gap: 13px;
+        color: #2E2E2E;
+        font-size: 14px;
+        line-height: 20px;
+        align-items: center;
+        cursor: pointer;
+    }
+}
+
+@media (max-width: 1024px) {
+    .back-navigation {
+        margin: 15px -15px 10px -15px;
+        padding: 20px;
+    }
+}

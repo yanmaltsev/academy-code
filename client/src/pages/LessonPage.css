@@ -192,7 +192,30 @@
     }
 }
 
-@media (max-width: 1024px) {
+@media (min-width: 768px) and (max-width: 1024px) {
+    .header-page:has(.course-description){
+        display: block;
+    }
+
+    .header-right:has(.burger) {
+        display: block;
+        height: 40px;
+    }
+
+    .header-right .burger{
+        cursor: pointer;
+    }
+
+    .content-lesson-course {
+        display: flex;
+
+        .content-course{
+            display: none;
+        }
+    }
+}
+
+@media (max-width: 768px) {
     .header-page:has(.course-description){
         display: block;
     }

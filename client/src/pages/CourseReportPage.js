@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import './CourseReportPage.css';
 import Icon from '../components/UI/Icon/Icon';
-import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
+import BackNavigation from '../components/UI/BackNavigation/BackNavigation';
 import CircularProgress from '../components/UI/CircularProgress/CircularProgress';
 
 const CourseReportPage = () => {
@@ -89,7 +89,7 @@ const CourseReportPage = () => {
 
   // Возврат на предыдущую страницу
   const handleBack = () => {
-    navigate(-1);
+    navigate(`/course/${courseId}`);
   };
 
   // Функция для форматирования даты
@@ -174,86 +174,86 @@ const CourseReportPage = () => {
   return (
     <div className="page">
       <div className="container">
-        <div className='back-section' onClick={handleBack}>
-          <Icon url='/images/icons/arrow_back.svg' width="5" height="10"/>
-          Назад к Описанию курса
-        </div>
-        <div className="header-page">
-          <div className='header-top'>
-              <div className='header-left'>
-                  <h1 className='h1'>
-                    Отчет по курсу: {course.name}
-                  </h1>
-              </div>
-          </div>
-        </div>
+        <BackNavigation 
+          text="Назад к Описанию курса"
+          onClick={handleBack}
+          h1={`Отчет по курсу: ${course.name}`}
+        />
 
-        <div className='course-progress-section'>
-          <span className='course-progress-title'>Прогресс по курсу</span>
-          <div className='course-progress-percent'>
-            <span>{course.total_scores ? Math.round(courseProgress?.earned_scores * 100 / course?.total_scores) : 0} % курса пройдено</span>
-            <ProgressBar 
-              progress={course.total_scores ? Math.round(courseProgress?.earned_scores * 100 / course?.total_scores) : 0}
-            />
+        <div className='course-progress-stats-section'>
+          <div className='course-progress-section'>
+            <span className='course-progress-title'>Прогресс по курсу</span>
+            <div className='course-progress-percent'>
+              <CircularProgress 
+                progress={course.total_scores ? Math.round(courseProgress?.earned_scores * 100 / course?.total_scores) : 0}
+                size={130}
+                strokeWidth={16} 
+                progressColor="white"
+                backgroundColor="#f2cf66"
+                centerColor="transparent"
+                textColor = 'white'
+                fontSize = {32}
+              />
+            </div>
           </div>
-        </div>
 
-        <div className='course-stats-section'>
-          <div className='stats-details'>
-            <CircularProgress 
-              progress={(courseProgress.completed_lessons || 0) / (course.total_lessons) * 100}
-              size={60}
-              strokeWidth={6} 
-              progressColor="linear-gradient(135deg, #FEC700, #BE7C00)"
-              isGradient={true}
-              fontSize={16}
-              centerImage = {'/images/icons/book_gray.svg'}
-              imageSize = {20}
-              imageAlt = 'книга'
-              showPercentage = {false}
-            />
-            <div className='stats-info'>
-              <span className='stats-title'>Пройдено уроков</span>
-              <div className='stats-indicators'>
-                <span>{courseProgress.completed_lessons || 0}</span>/{course.total_lessons || 0}
+          <div className='course-stats-section'>
+            <div className='stats-details'>
+              <CircularProgress 
+                progress={(courseProgress.completed_lessons || 0) / (course.total_lessons) * 100}
+                size={60}
+                strokeWidth={6} 
+                progressColor="linear-gradient(135deg, #FEC700, #BE7C00)"
+                isGradient={true}
+                fontSize={16}
+                centerImage = {'/images/icons/book_gray.svg'}
+                imageSize = {20}
+                imageAlt = 'книга'
+                showPercentage = {false}
+              />
+              <div className='stats-info'>
+                <span className='stats-title'>Пройдено уроков</span>
+                <div className='stats-indicators'>
+                  <span>{courseProgress.completed_lessons || 0}</span>/{course.total_lessons || 0}
+                </div>
               </div>
             </div>
-          </div>
-          <div className='stats-details'>
-            <CircularProgress 
-              progress={(courseProgress.earned_scores || 0) / (course.total_scores) * 100}
-              size={60}
-              strokeWidth={6} 
-              progressColor="linear-gradient(135deg, #FEC700, #BE7C00)"
-              isGradient={true}
-              fontSize={16}
-              centerImage = {'/images/icons/cup_gray.svg'}
-              imageSize = {20}
-              imageAlt = 'кубок'
-              showPercentage = {false}
-            />
-            <div className='stats-info'>
-              <span className='stats-title'>Набрано баллов</span>
-              <div className='stats-indicators'>
-                <span>{courseProgress.earned_scores || 0}</span>/{course.total_scores || 0}
+            <div className='stats-details'>
+              <CircularProgress 
+                progress={(courseProgress.earned_scores || 0) / (course.total_scores) * 100}
+                size={60}
+                strokeWidth={6} 
+                progressColor="linear-gradient(135deg, #FEC700, #BE7C00)"
+                isGradient={true}
+                fontSize={16}
+                centerImage = {'/images/icons/cup_gray.svg'}
+                imageSize = {20}
+                imageAlt = 'кубок'
+                showPercentage = {false}
+              />
+              <div className='stats-info'>
+                <span className='stats-title'>Набрано баллов</span>
+                <div className='stats-indicators'>
+                  <span>{courseProgress.earned_scores || 0}</span>/{course.total_scores || 0}
+                </div>
               </div>
             </div>
-          </div>
-          <div className='stats-details'>
-            <Icon url='/images/icons/calendar_circle.svg' width={60} height={60} />
-            <div className='stats-info'>
-              <span className='stats-title'>Дата начала</span>
-              <div className='stats-datetime'>
-                {courseProgress?.start_date ? formatDate(courseProgress.start_date) : 'Не начат'}
+            <div className='stats-details'>
+              <Icon url='/images/icons/calendar_circle.svg' width={60} height={60} />
+              <div className='stats-info'>
+                <span className='stats-title'>Дата начала</span>
+                <div className='stats-datetime'>
+                  {courseProgress?.start_date ? formatDate(courseProgress.start_date) : 'Не начат'}
+                </div>
               </div>
             </div>
-          </div>
-          <div className='stats-details'>
-            <Icon url='/images/icons/time_circle.svg' width={60} height={60} />
-            <div className='stats-info'>
-              <span className='stats-title'>Последняя активность</span>
-              <div className='stats-datetime'>
-                {courseProgress?.last_activity ? formatDate(courseProgress.last_activity) : 'Не найдена'}
+            <div className='stats-details'>
+              <Icon url='/images/icons/time_circle.svg' width={60} height={60} />
+              <div className='stats-info'>
+                <span className='stats-title'>Последняя активность</span>
+                <div className='stats-datetime'>
+                  {courseProgress?.last_activity ? formatDate(courseProgress.last_activity) : 'Не найдена'}
+                </div>
               </div>
             </div>
           </div>

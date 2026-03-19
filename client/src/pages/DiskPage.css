@@ -1,5 +1,31 @@
 @import '../styles/variables.css';
 
+.header-right{
+    .disk-info{
+        display: flex;
+        align-items: center;
+        gap: 15px;
+
+        .disk-size{
+            width: 300px;
+        }
+
+        span{
+            font-size: 14px;
+            line-height: 22px;
+            font-weight: var(--font-weight-bold);
+        }
+
+        .dropdown{
+            width: auto;
+        }
+    }
+}
+
+.header-right:has(.disk-info){
+    text-align: right;
+}
+
 .disk-search-input-wrapper{
     position: relative;
     display: flex;
@@ -207,8 +233,47 @@
     }
 }
 
+@media (min-width: 768px) and (max-width: 1024px) {
+    .header-right{
+        .disk-info{
+            .disk-size{
+                width: 200px;
+            }
+        }
+    }
 
-@media (max-width: 1024px) {
+    .disk-breadcrumbs{
+        margin: 0px -15px;
+        overflow-x: scroll;
+        padding: 10px 15px;
+    }
+
+    .disk-content{
+        margin: 10px -15px 0px -15px;
+
+        .disk-section{
+            padding: 20px 15px;
+
+            .disk-items.grid{
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .header-right{
+        .disk-info{
+            .disk-size{
+                display: none;
+            }
+
+            span{
+                display: none;
+            }
+        }
+    }
+
     .disk-breadcrumbs{
         margin: 0px -15px;
         overflow-x: scroll;

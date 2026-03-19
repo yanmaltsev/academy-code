@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import './CoursePage.css';
 import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
 import Icon from '../components/UI/Icon/Icon';
+import Metric from '../components/UI/Metric/Metric';
+import BackNavigation from '../components/UI/BackNavigation/BackNavigation';
 
 const CoursePage = () => {
     const navigate = useNavigate();
@@ -114,28 +116,31 @@ const CoursePage = () => {
     return (
         <div className="page">
             <div className="container">
-                <div className='back-section' onClick={handleBack}>
-                    <Icon url='/images/icons/arrow_back.svg' width="5" height="10"/>
-                    Назад к Курсам
-                </div>
+                <BackNavigation 
+                    text="Назад к Курсам"
+                    onClick={handleBack}
+                />
 
                 <div className='course-description-section'>
                     <div className='course-description-left'>
                         <div className='course-header'>
                             <div className='course-name'>{course.name}</div>
                             <div className='course-info'>
-                                <span>
-                                    <Icon url='/images/icons/time_video.svg' width="13px" height="13px"/>
-                                    {course.duration} часа
-                                </span>
-                                <span>
-                                    <Icon url='/images/icons/video.svg' width="13px" height="13px"/>
-                                    {course.lessons_count} уроков
-                                </span>
-                                <span>
-                                    <Icon url='/images/icons/calendar_gray.svg' width="13px" height="13px"/>
-                                    {course.year} год
-                                </span>
+                                <Metric 
+                                    value={course.duration} 
+                                    unit="hour" 
+                                    iconUrl='/images/icons/time_video.svg'
+                                />
+                                <Metric 
+                                    value={parseInt(course.lessons_count)} 
+                                    unit="lesson" 
+                                    iconUrl='/images/icons/video.svg'
+                                />
+                                <Metric 
+                                    value={parseInt(course.year)} 
+                                    unit="year" 
+                                    iconUrl='/images/icons/calendar_gray.svg'
+                                />
                             </div>
                             <img 
                                 src={`${imageBaseUrl}/courses/${course.id}.png`}

@@ -96,7 +96,7 @@
 }
 
 
-@media (max-width: 1024px) {
+@media (max-width: 768) {
     .form-edit .form-grid .access-table {
         thead {
             display: none; 

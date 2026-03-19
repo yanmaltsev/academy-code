@@ -147,7 +147,39 @@
     justify-content: center;
 }
 
-@media (max-width: 1024px) {
+@media (min-width: 768px) and (max-width: 1024px) {
+  .header {
+    height: 90px;
+  }
+
+  .header-content {
+    padding: 15px;
+    height: 90px;
+    justify-content: space-between;
+    border-top-left-radius: 0px;
+    border-top-right-radius: 0px;
+  }
+
+  .profile-dropdown-container{
+    display: flex;
+    align-items: center;
+
+    button > img {
+      width: 50px;
+      height: 50px;
+    }
+  }
+
+  .user-menu{
+    gap: 10px;
+  }
+
+  .user-menu .subscription-info span {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
   .header {
     height: 70px;
   }
