@@ -5,6 +5,7 @@ import Icon from '../components/UI/Icon/Icon';
 import CourseContent from '../components/common/CourseContent/CourseContent';
 import ContentMenuModal from '../components/ContentMenuModal/ContentMenuModal';
 import BackNavigation from '../components/UI/BackNavigation/BackNavigation';
+import ConfettiEffect from '../components/UI/ConfettiEffect/ConfettiEffect';
 
 const LessonPage = () => {
     const navigate = useNavigate();
@@ -18,6 +19,7 @@ const LessonPage = () => {
     const [activeTab, setActiveTab] = useState('materials');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
+    const [showConfetti, setShowConfetti] = useState(false);
     
     // Новые состояния
     const [viewing, setViewing] = useState(false);
@@ -662,7 +664,8 @@ const LessonPage = () => {
         navigate(`/course/${lesson?.id_course}`);
     };
 
-    const handleOpenMenu = () => {
+    const handleOpenMenu = (e) => {
+        e.stopPropagation();
         setIsMenuOpen(true);
     };
 
@@ -688,6 +691,10 @@ const LessonPage = () => {
             if (data.success) {
                 setIsLessonCompleted(true);
                 setCompletedAt(data.progress.datetime);
+
+                setShowConfetti(true);
+
+                window.dispatchEvent(new CustomEvent('refreshCourseContent'));
             }
         } catch (error) {
             console.error('Ошибка при завершении урока:', error);
@@ -746,26 +753,22 @@ const LessonPage = () => {
 
     return (
         <div className="page">
+            <ConfettiEffect 
+                active={showConfetti} 
+                duration={3000}
+                onComplete={() => setShowConfetti(false)}
+            />
             <div className="container">
                 <BackNavigation 
                     text="Назад"
                     onClick={handleBack}
-                    extra_text={isMobile ? "" : course?.name}
-                />
-                <div className="header-page">
-                    <div className='header-top'>
-                        <div className='header-left'>
-                            <div className='course-description'>
-                                <h1 className='h1'>
-                                    {course?.name}
-                                </h1>
-                            </div>
-                        </div>
-                        <div className='header-right' onClick={handleOpenMenu}>
+                    extra_text={course?.name}
+                    right_element={isMobile && (
+                        <div onClick={handleOpenMenu} style={{height: "40px"}}>
                             <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
                         </div>
-                    </div>
-                </div>
+                    )}
+                />
                 <div className='content-lesson-course'>
                     <div className='content-lesson'>
                         {/* Видео */}

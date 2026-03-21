@@ -26,6 +26,20 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
         }
     }, [courseId]);
 
+    useEffect(() => {
+        const handleRefresh = () => {
+            if (courseId) {
+                loadCourseData(courseId);
+            }
+        };
+        
+        window.addEventListener('refreshCourseContent', handleRefresh);
+        
+        return () => {
+            window.removeEventListener('refreshCourseContent', handleRefresh);
+        };
+    }, [courseId]);
+
     // Загрузка информации о курсе
     const loadCourseData = async (id) => {
         try {
@@ -290,8 +304,13 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                                                 height="32"
                                             />
                                             <div className="lesson-info">
-                                                <span>{currentNumber ? `${currentNumber}. ` : ''}{lesson.name}</span>
-                                                <div className="lesson-details" style={{display: "flex"}}>
+                                                <span>
+                                                    {currentNumber && `${currentNumber}. `}
+                                                    {lesson.type === 3 ? 'Тест «' : ''}
+                                                    {lesson.name}
+                                                    {lesson.type === 3 ? '»' : ''}
+                                                </span>
+                                                    <div className="lesson-details" style={{display: "flex"}}>
                                                     {getLessonAdditionalInfo(lesson) && (
                                                         <>
                                                             {getLessonAdditionalInfo(lesson)}

@@ -11,6 +11,7 @@ const BackNavigation = ({
   extra_text = '',
   className = '',
   h1 = '',
+  right_element='',
   onClick,
   ...props 
 }) => {
@@ -37,8 +38,13 @@ const BackNavigation = ({
         {extra_text &&
             <>
                 |
-                <span>{extra_text}</span>
+                <span className='extra_text'>{extra_text}</span>
             </>
+        }
+        {right_element  &&
+            <div style={{marginLeft: "auto"}}>
+                {right_element}
+            </div>
         }
       </div>
       {h1 &&

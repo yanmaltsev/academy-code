@@ -8,37 +8,41 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
     surname: '',
     login: '',
     password: '',
-    selectedPositions: []
+    selectedPositions: [],
+    pageAccess: {} // Объект для хранения прав доступа к страницам { pageId: accessId }
   });
   const [positions, setPositions] = useState([]);
+  const [pages, setPages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [quantity, setQuantity] = useState(0);
 
-  // Загружаем должности при открытии модального окна
+  // Группируем страницы по категориям
+  const groupedPages = {
+    'Диски': pages.filter(page => page.name === 'Диски' || page.name === 'Диск'),
+    'Сотрудники': pages.filter(page => page.name === 'Сотрудники' || page.name === 'Сотрудник'),
+  };
+
+  // Загружаем должности и страницы при открытии модального окна
   useEffect(() => {
     if (isOpen) {
       loadQuantityEmployees();
-      if (positions.length === 0) {
-        loadPositions();
-      }
+      loadPositions();
+      loadPages();
       // Сбрасываем форму при открытии
       setFormData({
         name: '',
         surname: '',
         login: '',
         password: '',
-        selectedPositions: []
+        selectedPositions: [],
+        pageAccess: {}
       });
       setMessage('');
       setShowPassword(false);
     }
   }, [isOpen]);
-
-  useEffect(() => {
-    loadPositions();
-  }, []);
 
   const loadPositions = async () => {
     try {
@@ -63,6 +67,26 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
     } catch (error) {
       console.error('Ошибка загрузки должностей:', error);
       setMessage('Ошибка подключения к серверу');
+    }
+  };
+
+  const loadPages = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('/api/platform/pages', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setPages(data.pages);
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки страниц:', error);
     }
   };
 
@@ -111,12 +135,71 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
     });
   };
 
+  const handleAccessChange = (pageId, accessId) => {
+    setFormData(prev => {
+      const newPageAccess = { ...prev.pageAccess };
+      
+      if (accessId === null) {
+        delete newPageAccess[pageId];
+      } else {
+        newPageAccess[pageId] = accessId;
+      }
+      
+      return {
+        ...prev,
+        pageAccess: newPageAccess
+      };
+    });
+  };
+
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
 
+  // Функция для рендера блока доступа для страницы
+  const renderAccessBlock = (page) => {
+    const currentAccess = formData.pageAccess[page.id];
+    
+    return (
+      <div key={page.id} className="access-block">
+        <div className="access-block-title">{page.name}</div>
+        <div className="access-options">
+          <label className="access-option">
+            <input
+              type="radio"
+              name={`page-${page.id}`}
+              checked={!currentAccess}
+              onChange={() => handleAccessChange(page.id, null)}
+              className="radio-input"
+            />
+            <span className="radio-label">Нет доступа</span>
+          </label>
+          <label className="access-option">
+            <input
+              type="radio"
+              name={`page-${page.id}`}
+              checked={currentAccess === 1}
+              onChange={() => handleAccessChange(page.id, 1)}
+              className="radio-input"
+            />
+            <span className="radio-label">Просмотр</span>
+          </label>
+          <label className="access-option">
+            <input
+              type="radio"
+              name={`page-${page.id}`}
+              checked={currentAccess === 2}
+              onChange={() => handleAccessChange(page.id, 2)}
+              className="radio-input"
+            />
+            <span className="radio-label">Изменение</span>
+          </label>
+        </div>
+      </div>
+    );
+  };
+
   const handleSubmit = async (e) => {
-    console.log('DFFDMF<MD');
     e.preventDefault();
     setLoading(true);
     setMessage('');
@@ -148,7 +231,8 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
           surname: formData.surname,
           login: formData.login,
           password: formData.password,
-          positions: formData.selectedPositions
+          positions: formData.selectedPositions,
+          pageAccess: formData.pageAccess // Отправляем права доступа
         })
       });
 
@@ -268,7 +352,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
 
             <span className='section-title'>Должности</span>
             <div className="add-employee-fields">
-              <div className="form-group" style={{marginBottom:"0px"}}>
+              <div className="form-group" style={{marginBottom:"0px", marginTop:"-10px"}}>
                 <div className="positions-checkbox-group">
                   {positions.length === 0 ? (
                     <div className="no-positions">Должности не найдены</div>
@@ -295,6 +379,23 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
               </div>
             </div>
 
+            <span className='section-title'>Доступы</span>
+            <div className="access-container">
+              {/* Диски */}
+              {groupedPages['Диски'] && groupedPages['Диски'].length > 0 && (
+                <>
+                  {groupedPages['Диски'].map(page => renderAccessBlock(page))}
+                </>
+              )}
+
+              {/* Сотрудники */}
+              {groupedPages['Сотрудники'] && groupedPages['Сотрудники'].length > 0 && (
+                <>
+                  {groupedPages['Сотрудники'].map(page => renderAccessBlock(page))}
+                </>
+              )}
+            </div>
+
             {/* Сообщение */}
             {message && (
               <div className={`add-employee-message ${message.includes('успешно') ? 'success-message' : 'error-message'}`}>
@@ -310,6 +411,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
               <button 
                 type="submit" 
                 className="button button-primary-gradient button-normal"
+                disabled={loading}
               >
                 {loading ? 'Добавление...' : 'Добавить'}
               </button>

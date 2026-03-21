@@ -14,6 +14,7 @@ const AdditionalMaterialsPage = () => {
     const [courseName, setCourseName] = useState('');
     const [loading, setLoading] = useState(true);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -64,11 +65,21 @@ const AdditionalMaterialsPage = () => {
         }
     }, [courseId]);
 
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth <= 1024);
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
     const handleBack = () => {
         navigate(`/course/${courseId}`);
     };
 
-    const handleOpenMenu = () => {
+    const handleOpenMenu = (e) => {
+        e.stopPropagation();
         setIsMenuOpen(true);
     };
 
@@ -103,15 +114,17 @@ const AdditionalMaterialsPage = () => {
                     text="Назад"
                     onClick={handleBack}
                     extra_text={courseName}
+                    right_element={isMobile && (
+                        <div onClick={handleOpenMenu} style={{height: "40px"}}>
+                            <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
+                        </div>
+                    )}
                 />
 
                 <div className='content-lesson-course'>
                     <div className='content-lesson'>
                         <div className='additional-materials-title'>
                             <span>Доп.материалы к курсу<br></br>«{courseName}»</span>
-                            <div className='additional-materials-title-right' onClick={handleOpenMenu}>
-                                <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
-                            </div>
                         </div>
                         <div className="lesson-files">
                         {files.map((file) => (

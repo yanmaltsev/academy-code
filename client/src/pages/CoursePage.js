@@ -5,6 +5,7 @@ import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
 import Icon from '../components/UI/Icon/Icon';
 import Metric from '../components/UI/Metric/Metric';
 import BackNavigation from '../components/UI/BackNavigation/BackNavigation';
+import { getHoursText } from '../utils/pluralize';
 
 const CoursePage = () => {
     const navigate = useNavigate();
@@ -113,6 +114,8 @@ const CoursePage = () => {
         );
     }
 
+    const remainingHours = course.duration ? (Math.round((course.duration - (course.duration * course.earned_scores / course.total_scores)) * 10) / 10).toFixed(1) : 0;
+
     return (
         <div className="page">
             <div className="container">
@@ -163,7 +166,7 @@ const CoursePage = () => {
                                 <div className='course-stats'>
                                     <span>{course.total_scores > 0 ? Math.round(course.earned_scores*100/course.total_scores) : 0} %</span>
                                     <Icon url='/images/icons/point.svg' width="3px" height="3px"/>
-                                    <span>ещё {course.duration ? (Math.round((course.duration - (course.duration * course.earned_scores / course.total_scores)) * 10) / 10).toFixed(1) : 0} часа</span>
+                                    <span>ещё {remainingHours} {getHoursText(remainingHours)}</span>
                                 </div>
                             </div>
                             <div className='courses-buttons'>

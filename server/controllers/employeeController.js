@@ -148,7 +148,7 @@ const getPositions = async (req, res) => {
 };
 
 const addEmployee = async (req, res) => {
-  const { name, surname, login, password, positions } = req.body;
+  const { name, surname, login, password, positions, pageAccess } = req.body;
 
   try {
     // Проверяем обязательные поля
@@ -233,29 +233,14 @@ const addEmployee = async (req, res) => {
       );
     }
 
-    // Определяем, является ли сотрудник руководителем
-    const isDirector = positions.some(posId => [4, 5].includes(posId));
-
-    // Добавляем права доступа в таблицу access
-    if (isDirector) {
-      // Для руководителей:
-      // - Страница "Сотрудники" (id_page=2) - доступ на изменение (id_access=2)
-      // - Страница "Диск" (id_page=1) - доступ на просмотр (id_access=1)
-      await pool.query(
-        'INSERT INTO access (id_user, id_page, id_access) VALUES ($1, $2, $3)',
-        [newUserId, 2, 2] // Сотрудники - изменение
-      );
-      await pool.query(
-        'INSERT INTO access (id_user, id_page, id_access) VALUES ($1, $2, $3)',
-        [newUserId, 1, 1] // Диск - просмотр
-      );
-    } else {
-      // Для обычных сотрудников:
-      // - Только доступ к диску на просмотр (id_page=1, id_access=1)
-      await pool.query(
-        'INSERT INTO access (id_user, id_page, id_access) VALUES ($1, $2, $3)',
-        [newUserId, 1, 1] // Диск - просмотр
-      );
+    // Добавляем права доступа из pageAccess
+    if (pageAccess && Object.keys(pageAccess).length > 0) {
+      for (const [pageId, accessId] of Object.entries(pageAccess)) {
+        await pool.query(
+          'INSERT INTO access (id_user, id_page, id_access) VALUES ($1, $2, $3)',
+          [newUserId, pageId, accessId]
+        );
+      }
     }
 
     // Завершаем транзакцию

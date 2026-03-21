@@ -23,7 +23,6 @@
     .employee-group{
       display: flex;
       flex-direction: column;
-      gap: 10px;
 
       .group-header{
         display: flex;
@@ -36,18 +35,29 @@
           color: var(--text-dark);
           font-weight: var(--font-weight-bold);
         }
+
+        .checkbox-group{
+          background-color: #F4F5F7;
+          border-radius: 10px;
+        }
       }
 
       .employees-list{
         display: flex;
         flex-direction: column;
-        gap: 10px;
+
+        .checkbox-group{
+          border-bottom: 1px solid #EDEEF0;
+        }
       }
     }
 
     .checkbox-group{
       display: flex;
       align-items: center;
+      padding: 13px 15px;
+      font-size: 16px;
+      line-height: 22px;
     }
   }
 }

@@ -17,6 +17,15 @@
         line-height: 20px;
         align-items: center;
         cursor: pointer;
+
+        .extra_text{
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            word-break: break-word;
+        }
     }
 }
 

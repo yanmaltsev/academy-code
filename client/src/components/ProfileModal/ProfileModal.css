@@ -83,4 +83,22 @@
     flex-direction: column;
     gap: 20px;
   }
+
+  input[type="date"].form-input:invalid {
+    color: transparent;
+  }
+  
+  input[type="date"].form-input:invalid:before {
+    content: "дд.мм.ггг";
+    color: var(--text-gray);
+    position: absolute;
+    background: white;
+    padding: 0 5px;
+    pointer-events: none;
+  }
+  
+  /* Обертка для позиционирования */
+  .profile-field.full-field {
+    position: relative;
+  }
 }

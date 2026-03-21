@@ -7,6 +7,7 @@ import CourseContent from '../components/common/CourseContent/CourseContent';
 import ContentMenuModal from '../components/ContentMenuModal/ContentMenuModal';
 import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
 import BackNavigation from '../components/UI/BackNavigation/BackNavigation';
+import ConfettiEffect from '../components/UI/ConfettiEffect/ConfettiEffect';
 
 const TestPage = () => {
     const navigate = useNavigate();
@@ -23,6 +24,8 @@ const TestPage = () => {
     const [previousAttempt, setPreviousAttempt] = useState(null);
     const [showTest, setShowTest] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
+    const [showConfetti, setShowConfetti] = useState(false);
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -64,7 +67,17 @@ const TestPage = () => {
         }
     }, [results]);
 
-    const handleOpenMenu = () => {
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth <= 1024);
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    const handleOpenMenu = (e) => {
+        e.stopPropagation();
         setIsMenuOpen(true);
     };
 
@@ -159,6 +172,13 @@ const TestPage = () => {
                 if (data.previousAttempt) {
                     setPreviousAttempt(data.previousAttempt);
                 }
+
+                const percentage = Math.round((data.results.correctAnswers / data.results.totalQuestions) * 100);
+                if (percentage >= 70) {
+                    setShowConfetti(true);
+                }
+
+                window.dispatchEvent(new CustomEvent('refreshCourseContent'));
             } else {
                 console.error('Ошибка отправки теста:', data.message);
                 alert('Произошла ошибка при отправке теста');
@@ -221,11 +241,21 @@ const TestPage = () => {
     
     return (
         <div className="page">
+            <ConfettiEffect 
+                active={showConfetti} 
+                duration={3000}
+                onComplete={() => setShowConfetti(false)}
+            />
             <div className="container">
                 <BackNavigation 
                     text="Назад"
                     onClick={handleBack}
                     extra_text={courseName}
+                    right_element={isMobile && (
+                        <div onClick={handleOpenMenu} style={{height: "40px"}}>
+                            <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
+                        </div>
+                    )}
                 />
 
                 <div className='content-lesson-course'>
@@ -235,9 +265,6 @@ const TestPage = () => {
                                 <div className='test-header'>
                                     <div className='test-title'>
                                         <span>Тест. {test.name}</span>
-                                        <div className='test-title-right' onClick={handleOpenMenu}>
-                                            <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
-                                        </div>
                                     </div>
                                     <div className='badge-completed'>{results.percentage >= 70 ? ("Тест пройден успешно!") : ("Тест не пройден")}</div>
                                 </div>
@@ -269,9 +296,6 @@ const TestPage = () => {
                                 <div className='test-header'>
                                     <div className='test-title'>
                                         <span>Тест. {test.name}</span>
-                                        <div className='test-title-right' onClick={handleOpenMenu}>
-                                            <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
-                                        </div>
                                     </div>
                                     <div className='badge-completed'>Проходной балл: <strong>70%</strong></div>
                                 </div>

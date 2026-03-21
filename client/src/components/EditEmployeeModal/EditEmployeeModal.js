@@ -17,6 +17,12 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
+    // Группируем страницы по категориям
+    const groupedPages = {
+        'Диски': pages.filter(page => page.name === 'Диски' || page.name === 'Диск'),
+        'Сотрудники': pages.filter(page => page.name === 'Сотрудники' || page.name === 'Сотрудник'),
+    };
+
     useEffect(() => {
         if (isOpen) {
             loadPositions();
@@ -24,7 +30,6 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
             if (employee) {
                 loadEmployeeAccess(employee.id);
                 
-                // Извлекаем ID должностей из массива positions сотрудника
                 const employeePositionIds = employee.positions 
                     ? employee.positions.map(p => p.id).filter(id => id !== null)
                     : [];
@@ -56,7 +61,6 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
 
             const data = await response.json();
             if (data.success) {
-                // Фильтруем должности, исключая LPR (id=1)
                 const filteredPositions = data.positions.filter(position => position.id !== 1);
                 setPositions(filteredPositions);
             }
@@ -98,7 +102,6 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
 
             const data = await response.json();
             if (data.success) {
-                // Преобразуем массив доступа в объект для удобства
                 const accessMap = {};
                 data.access.forEach(item => {
                     accessMap[item.id_page] = item.id_access;
@@ -140,10 +143,8 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
             const newPageAccess = { ...prev.pageAccess };
             
             if (accessId === null) {
-                // Если выбрано "Нет доступа", удаляем запись
                 delete newPageAccess[pageId];
             } else {
-                // Устанавливаем выбранный уровень доступа
                 newPageAccess[pageId] = accessId;
             }
             
@@ -160,14 +161,12 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
         setError('');
         setSuccess('');
 
-        // Проверка обязательных полей
         if (!formData.name || !formData.surname || !formData.login) {
             setError('Имя, фамилия и логин обязательны для заполнения');
             setLoading(false);
             return;
         }
 
-        // Проверка выбора хотя бы одной должности
         if (formData.selectedPositions.length === 0) {
             setError('Выберите хотя бы одну должность');
             setLoading(false);
@@ -188,7 +187,7 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                     login: formData.login,
                     positions: formData.selectedPositions,
                     password: formData.newPassword || null,
-                    pageAccess: formData.pageAccess // Отправляем права доступа
+                    pageAccess: formData.pageAccess
                 })
             });
 
@@ -225,6 +224,49 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
         setError('');
         setSuccess('');
         onClose();
+    };
+
+    // Функция для рендера блока доступа для страницы
+    const renderAccessBlock = (page) => {
+        const currentAccess = formData.pageAccess[page.id];
+        
+        return (
+            <div key={page.id} className="access-block">
+                <div className="access-block-title">{page.name}</div>
+                <div className="access-options">
+                    <label className="access-option">
+                        <input
+                            type="radio"
+                            name={`page-${page.id}`}
+                            checked={!currentAccess}
+                            onChange={() => handleAccessChange(page.id, null)}
+                            className="radio-input"
+                        />
+                        <span className="radio-label">Нет доступа</span>
+                    </label>
+                    <label className="access-option">
+                        <input
+                            type="radio"
+                            name={`page-${page.id}`}
+                            checked={currentAccess === 1}
+                            onChange={() => handleAccessChange(page.id, 1)}
+                            className="radio-input"
+                        />
+                        <span className="radio-label">Просмотр</span>
+                    </label>
+                    <label className="access-option">
+                        <input
+                            type="radio"
+                            name={`page-${page.id}`}
+                            checked={currentAccess === 2}
+                            onChange={() => handleAccessChange(page.id, 2)}
+                            className="radio-input"
+                        />
+                        <span className="radio-label">Изменение</span>
+                    </label>
+                </div>
+            </div>
+        );
     };
 
     if (!isOpen || !employee) return null;
@@ -302,7 +344,7 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
 
                         <span className='section-title'>Должности</span>
                         <div className="form-grid">
-                            <div className="form-group" style={{marginBottom:"0px"}}>
+                            <div className="form-group" style={{marginBottom:"0px", marginTop:"-10px"}}>
                                 <div className="positions-checkbox-group">
                                     {positions.length === 0 ? (
                                         <div className="no-positions">Должности не найдены</div>
@@ -333,62 +375,20 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                         </div>
 
                         <span className='section-title'>Доступы</span>
-                        <div className="form-grid">
-                            <div className="form-group" style={{marginBottom:"0px"}}>
-                                <table className="access-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Страница</th>
-                                            <th>Нет доступа</th>
-                                            <th>Просмотр</th>
-                                            <th>Изменение</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {pages.length === 0 ? (
-                                            <tr>
-                                                <td colSpan="4" className="no-data">Страницы не найдены</td>
-                                            </tr>
-                                        ) : (
-                                            pages.map((page) => (
-                                                <tr key={page.id}>
-                                                    <td className="page-name">{page.name}</td>
-                                                    <td className="radio-cell">
-                                                        <input
-                                                            type="radio"
-                                                            name={`page-${page.id}`}
-                                                            id={`page-${page.id}-none`}
-                                                            checked={!formData.pageAccess[page.id]}
-                                                            onChange={() => handleAccessChange(page.id, null)}
-                                                            className="radio-input"
-                                                        />
-                                                    </td>
-                                                    <td className="radio-cell">
-                                                        <input
-                                                            type="radio"
-                                                            name={`page-${page.id}`}
-                                                            id={`page-${page.id}-view`}
-                                                            checked={formData.pageAccess[page.id] === 1}
-                                                            onChange={() => handleAccessChange(page.id, 1)}
-                                                            className="radio-input"
-                                                        />
-                                                    </td>
-                                                    <td className="radio-cell">
-                                                        <input
-                                                            type="radio"
-                                                            name={`page-${page.id}`}
-                                                            id={`page-${page.id}-edit`}
-                                                            checked={formData.pageAccess[page.id] === 2}
-                                                            onChange={() => handleAccessChange(page.id, 2)}
-                                                            className="radio-input"
-                                                        />
-                                                    </td>
-                                                </tr>
-                                            ))
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
+                        <div className="access-container">
+                            {/* Диски */}
+                            {groupedPages['Диски'].length > 0 && (
+                                <>
+                                    {groupedPages['Диски'].map(page => renderAccessBlock(page))}
+                                </>
+                            )}
+
+                            {/* Сотрудники */}
+                            {groupedPages['Сотрудники'].length > 0 && (
+                                <>
+                                    {groupedPages['Сотрудники'].map(page => renderAccessBlock(page))}
+                                </>
+                            )}
                         </div>
 
                         {error && (
@@ -402,7 +402,6 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
                                 {success}
                             </div>
                         )}
-
 
                         <button
                             type="submit"
