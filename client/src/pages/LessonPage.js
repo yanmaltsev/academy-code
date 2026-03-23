@@ -790,8 +790,16 @@ const LessonPage = () => {
 
                         {/* Модуль и название */}
                         <div className='lesson-title'>
-                            {lesson.module_description && <span className='lesson-module'>Модуль {lesson.module_number}. {lesson.module_description}</span> }
-                            <span className='lesson-name'>{lesson.lesson_in_module_number}. {lesson.name}</span>
+                            {lesson.module_description && (
+                                <span className='lesson-module'>
+                                    Модуль {lesson.module_number}. {lesson.module_description}
+                                </span>
+                            )}
+                            <span className='lesson-name'>
+                                {lesson.module_description 
+                                    ? `${lesson.lesson_in_module_number}. ${lesson.name}`
+                                    : `${lesson.number}. ${lesson.name}`}
+                            </span>
                         </div>
 
                         {/* Презентации к уроку */}

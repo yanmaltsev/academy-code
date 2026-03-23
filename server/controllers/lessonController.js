@@ -29,6 +29,13 @@ const getLesson = async (req, res) => {
                 AND l2.id_module = l.id_module 
                 AND l2.number < l.number
             ) + 1 as lesson_in_module_number,
+            (
+                SELECT COUNT(*) 
+                FROM lessons l2 
+                WHERE l2.id_course = l.id_course 
+                AND l2.type = 1 
+                AND l2.number < l.number
+            ) + 1 as number,
             ul.id as user_lesson_id,
             ul.viewing,
             ul.time_view,
@@ -93,6 +100,7 @@ const getLesson = async (req, res) => {
             type: lessonData.type,
             link: lessonData.link,
             id_course: lessonData.id_course,
+            number: lessonData.number,
             module_description: lessonData.module_description,
             type_name: lessonData.type_name,
             module_number: lessonData.module_number,
