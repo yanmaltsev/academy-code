@@ -1,0 +1,83 @@
+@import '../../../styles/variables.css';
+
+.avtokratiya-club-card-grid{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+
+    .avtokratiya-club-card{
+        border-radius: 20px;
+        background: linear-gradient(90deg, rgba(44, 44, 46, 1) 0%, rgba(148, 124, 52, 1) 100%);
+        position: relative;
+        height: 220px;
+        cursor: pointer;
+        transition: var(--transition);
+
+        .avtokratiya-club-card-title{
+            color: #ffffff;
+            font-size: 20px;
+            line-height: 28px;
+            font-weight: var(--font-weight-bold);
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .avtokratiya-club-card-icon{
+            position: absolute;
+        }
+
+        .avtokratiya-club-card-icon.icon-chat, .avtokratiya-club-card-icon.icon-tg-chat{
+            bottom: 0px;
+            right: 8px;
+        }
+
+        .avtokratiya-club-card-icon.icon-epcinfo, .avtokratiya-club-card-icon.icon-tadam{
+            bottom: 20px;
+            right: 20px;
+        }
+    }
+
+    .avtokratiya-club-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+    .avtokratiya-club-card-grid{
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+
+        .avtokratiya-club-card{
+            height: 220px;
+
+            .avtokratiya-club-card-title{
+                top: 20px;
+                left: 20px;
+                right: 20px;
+            }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .avtokratiya-club-card-grid{
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 10px;
+
+        .avtokratiya-club-card{
+            height: 220px;
+
+            .avtokratiya-club-card-title{
+                top: 30px;
+                left: 30px;
+                right: 30px;
+            }
+        }
+    }
+}

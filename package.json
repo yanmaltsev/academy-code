@@ -16,8 +16,13 @@
     "@fontsource/onest": "^5.2.11",
     "bcryptjs": "^3.0.3",
     "canvas-confetti": "^1.9.4",
+    "jquery": "^4.0.0",
     "multer": "^2.0.2",
     "node-telegram-bot-api": "^0.67.0",
-    "react-helmet": "^6.1.0"
+    "pdfjs-dist": "^2.16.105",
+    "react-helmet": "^6.1.0",
+    "react-pageflip": "^2.0.3",
+    "react-pdf": "^7.7.3",
+    "turn.js": "^1.0.5"
   }
 }

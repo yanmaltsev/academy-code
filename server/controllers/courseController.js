@@ -353,7 +353,7 @@ const getCourseWithLessons = async (req, res) => {
 
     // Получаем дополнительные материалы
     const materialsQuery = `SELECT id
-                          FROM additional_materials
+                          FROM additional_materials_courses
                           WHERE id_course = $1`;
     const materialsResult = await pool.query(materialsQuery, [courseId]);
 
@@ -556,7 +556,7 @@ const getAdditionalMaterials = async (req, res) => {
   try {
     // Получаем дополнительные материалы
     const materialsQuery = `SELECT am.id, am.name, am.link, c.name as course_name
-                          FROM additional_materials am
+                          FROM additional_materials_courses am
                           LEFT JOIN courses c ON c.id = am.id_course
                           WHERE id_course = $1`;
     const materialsResult = await pool.query(materialsQuery, [courseId]);
@@ -802,7 +802,7 @@ const getFile = async (req, res) => {
             am.name,
             am.link,
             am.id_course
-        FROM additional_materials am
+        FROM additional_materials_courses am
         WHERE am.id = $1
         `;
 

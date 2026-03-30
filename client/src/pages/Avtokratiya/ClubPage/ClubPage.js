@@ -1,0 +1,143 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import Icon from '../../../components/UI/Icon/Icon';
+import BackNavigation from '../../../components/UI/BackNavigation/BackNavigation';
+import DiscountsModal from '../../../components/Modal/Avtokratiya/DiscountsModal/DiscountsModal';
+import AIPercentageModal from '../../../components/Modal/Avtokratiya/AIPercentageModal/AIPercentageModal';
+import './ClubPage.css';
+
+const ClubPage = () => {
+    const navigate = useNavigate();
+    const [isDiscountsModalOpen, setIsDiscountsModalOpen] = useState(false);
+    const [isAIPercentageModalOpen, setIsAIPercentageModalOpen] = useState(false);
+
+    const userData = localStorage.getItem('user');
+    const token = localStorage.getItem('token');
+    
+    if (!userData || !token){
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = "/";
+    }
+    if (token){
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const expiryDate = new Date(payload.exp * 1000);
+        const currentDate = new Date();
+        
+        if (currentDate > expiryDate) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = "/";
+        }
+    }
+
+    // Массив данных карточек с ссылками
+    const clubCards = [
+        {
+            id: 1,
+            title: 'Общий чат участников',
+            icon: 'chat.svg',
+            iconWidth: '168px',
+            iconHeight: '133px',
+            iconClass: 'icon-chat',
+            url: 'https://t.me/+nuhtkT0-xto4NGQy',
+            type: 'telegram'
+        },
+        {
+            id: 2,
+            title: 'Скидки на каталоги по подбору автозапчастей',
+            icon: 'epcinfo.svg',
+            iconWidth: '161px',
+            iconHeight: '60px',
+            iconClass: 'icon-epcinfo',
+            url: null,
+            type: 'discounts'
+        },
+        {
+            id: 3,
+            title: 'Доступ к сервису ИИ-проценки с кэшбеком',
+            icon: 'tadam.svg',
+            iconWidth: '80px',
+            iconHeight: '80px',
+            iconClass: 'icon-tadam',
+            url: null,
+            type: 'ai_percentage'
+        },
+        {
+            id: 4,
+            title: 'Канал в Телеграме',
+            icon: 'tg_chat.svg',
+            iconWidth: '168px',
+            iconHeight: '133px',
+            iconClass: 'icon-tg-chat',
+            url: 'https://t.me/avtokratiya_club_bot',
+            type: 'telegram'
+        }
+    ];
+
+     const handleCardClick = (card) => {
+        if (card.type === 'discounts') {
+            setIsDiscountsModalOpen(true);
+        } else if (card.type === 'ai_percentage') {
+            setIsAIPercentageModalOpen(true);
+        } else if (card.url) {
+            window.open(card.url, '_blank', 'noopener,noreferrer');
+        }
+    };
+
+    const handleBack = () => {
+        navigate(`/avtokratiya`);
+    };
+    
+    const closeDiscountsModal = () => {
+        setIsDiscountsModalOpen(false);
+    };
+
+    const closeAIPercentageModal = () => {
+        setIsAIPercentageModalOpen(false);
+    };
+
+    return (
+        <div className="page">
+            <div className="container">
+                <BackNavigation 
+                    text="Назад"
+                    onClick={handleBack}
+                    h1={`Клуб`}
+                />
+                <div className='avtokratiya-club-card-grid'>
+                    {clubCards.map((card) => (
+                        <div 
+                            key={card.id} 
+                            className='avtokratiya-club-card'
+                            onClick={() => handleCardClick(card)}
+                            style={{ cursor: 'pointer' }}
+                        >
+                            <span className='avtokratiya-club-card-title'>{card.title}</span>
+                            <Icon 
+                                url={`/images/icons/club_navigation/${card.icon}`} 
+                                width={card.iconWidth} 
+                                height={card.iconHeight}
+                                className={`avtokratiya-club-card-icon ${card.iconClass}`}
+                            />
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* Модальное окно скидок */}
+            <DiscountsModal 
+                isOpen={isDiscountsModalOpen}
+                onClose={closeDiscountsModal}
+            />
+
+            {/* Модальное окно ИИ-проценки */}
+            <AIPercentageModal 
+                isOpen={isAIPercentageModalOpen}
+                onClose={closeAIPercentageModal}
+            />
+        </div>
+    );
+};
+
+export default ClubPage;

@@ -5,16 +5,20 @@ import AdminLayout from './components/common/AdminLayout/AdminLayout';
 import HomePage from './pages/HomePage';
 import TermsPage from './pages/TermsPage';
 import JoinCommunityPage from './pages/JoinCommunityPage';
-import EmployeesPage from './pages/EmployeesPage';
-import EmployeePage from './pages/EmployeePage';
-import CoursesPage from './pages/CoursesPage';
-import CoursePage from './pages/CoursePage';
-import CourseReportPage from './pages/CourseReportPage';
-import LessonPage from './pages/LessonPage';
-import TestPage from './pages/TestPage';
+import EmployeesPage from './pages/AcademyAvtokratiya/Employees/EmployeesPage/EmployeesPage';
+import EmployeePage from './pages/AcademyAvtokratiya/Employees/EmployeePage/EmployeePage';
+import CoursesPage from './pages/AcademyAvtokratiya/Courses/CoursesPage/CoursesPage';
+import CoursePage from './pages/AcademyAvtokratiya/Courses/CoursePage/CoursePage';
+import CourseReportPage from './pages/AcademyAvtokratiya/Courses/CourseReportPage/CourseReportPage';
+import LessonPage from './pages/AcademyAvtokratiya/Lessons/LessonPage/LessonPage';
+import TestPage from './pages/AcademyAvtokratiya/Lessons/TestPage/TestPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
-import AdditionalMaterialsPage from './pages/AdditionalMaterialsPage';
-import DiskPage from './pages/DiskPage';
+import AdditionalMaterialsPage from './pages/AcademyAvtokratiya/Lessons/AdditionalMaterialsPage/AdditionalMaterialsPage';
+import DiskPage from './pages/AcademyAvtokratiya/Disk/DiskPage/DiskPage';
+import AvtokratiyaPage from './pages/Avtokratiya/AvtokratiyaPage/AvtokratiyaPage';
+import ClubPage from './pages/Avtokratiya/ClubPage/ClubPage';
+import MaterialsPage from './pages/Avtokratiya/Sections/Materials/MaterialsPage/MaterialsPage';
+import MaterialPage from './pages/Avtokratiya/Sections/Materials/MaterialPage/MaterialPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import Feedback from './pages/admin/Feedback';
 import AdminLogin from './pages/admin/AdminLogin';
@@ -86,6 +90,14 @@ function App() {
           <Route path="/course/:courseId/report" element={<Layout><CourseReportPage /></Layout>} />
           <Route path="/disk" element={<Layout><DiskPage /></Layout>} />
           <Route path="/disk/folder/:folderId" element={<Layout><DiskPage /></Layout>} />
+          <Route path="/avtokratiya" element={<Layout><AvtokratiyaPage /></Layout>} />
+          <Route path="/avtokratiya/club" element={<Layout><ClubPage /></Layout>} />
+          <Route path="/avtokratiya/fm" element={<Layout><MaterialsPage /></Layout>} />
+          <Route path="/avtokratiya/fm/:materialId" element={<Layout><MaterialPage /></Layout>} />
+          <Route path="/avtokratiya/materials" element={<Layout><MaterialsPage /></Layout>} />
+          <Route path="/avtokratiya/materials/:materialId" element={<Layout><MaterialPage /></Layout>} />
+          <Route path="/avtokratiya/books" element={<Layout><MaterialsPage /></Layout>} />
+          <Route path="/avtokratiya/books/:materialId" element={<Layout><MaterialPage /></Layout>} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
           <Route path="/admin/feedback" element={<AdminLayout><Feedback /></AdminLayout>} />

@@ -9,6 +9,8 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
     const [isLprOrDirector, setIsLprOrDirector] = useState(false);
     const [accessLoaded, setAccessLoaded] = useState(false);
 
+    const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
+
     // Загружаем доступы из localStorage при монтировании
     useEffect(() => {
         const loadUserAccess = async () => {
@@ -57,9 +59,15 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
         return access?.id_access === 1 || access?.id_access === 2;
     };
 
+    // Функция для проверки доступа к Автократии
+    const hasAccessToAvtokratiya = () => {
+        // Автократия доступна только LPR
+        return isLprOrDirector;
+    };
+
     // Функции для проверки активного состояния
     const isTrainingActive = (path) => {
-        return path.includes('/course') || path.includes('/lesson');
+        return path.includes('/course') || path.includes('/lesson') || path.includes('/additional-materials');
     };
 
     const isEmployeesActive = (path) => {
@@ -68,6 +76,10 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
 
     const isDiskActive = (path) => {
         return path.includes('/disk');
+    };
+
+    const isAvtokratiyaActive = (path) => {
+        return path.includes('/avtokratiya');
     };
 
     const checkIsActive = (itemPath) => {
@@ -80,6 +92,9 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
             return true;
         }
         if (itemPath === '/disk' && isDiskActive(currentPath)) {
+            return true;
+        }
+        if (itemPath === '/avtokratiya' && isAvtokratiyaActive(currentPath)) {
             return true;
         }
         
@@ -96,17 +111,24 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
 
     // Массив пунктов меню с ID страниц
     const menuItems = [
-        { path: '/', icon: 'main', label: 'Главная', pageId: null }, // Главная доступна всем
-        { path: '/courses', icon: 'education', label: 'Обучение', pageId: null }, // Обучение доступно всем
-        { path: '/disk', icon: 'disk', label: 'Диск', pageId: 1 },
-        { path: '/employees', icon: 'employees', label: 'Сотрудники', pageId: 2 },
+        { path: '/', icon: 'main', label: 'Главная', pageId: null, requireLpr: false }, // Главная доступна всем
+        { path: '/courses', icon: 'education', label: 'Обучение', pageId: null, requireLpr: false }, // Обучение доступно всем
+        { path: '/avtokratiya', icon: 'avtokratiya', label: 'Автократия', pageId: null, requireLpr: true }, // Автократия только для LPR
+        { path: '/disk', icon: 'disk', label: 'Диск', pageId: 1, requireLpr: false },
+        { path: '/employees', icon: 'employees', label: 'Сотрудники', pageId: 2, requireLpr: false },
     ];
 
     // Фильтруем пункты меню по доступам
     const visibleMenuItems = accessLoaded 
         ? menuItems.filter(item => {
+            // Проверка на LPR для Автократии
+            if (item.requireLpr) {
+                return hasAccessToAvtokratiya();
+            }
+            
             // Главная и Обучение всегда видны
             if (item.pageId === null) return true;
+            
             // Проверяем доступ к странице
             return hasAccessToPage(item.pageId);
         })
@@ -118,33 +140,6 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
         }
     };
 
-    // Пока доступы не загружены, показываем заглушку
-    if (!accessLoaded) {
-        return (
-            <div className={`sidebar 
-                ${isCollapsed ? 'collapsed' : ''} 
-                ${isMobile ? 'mobile' : ''} 
-                ${isMobileOpen ? 'mobile-open' : ''}
-            `}>
-                {!isMobile && (
-                    <div className="sidebar-header">
-                        {!isCollapsed && <img onClick={openMainPage} src="/images/logo_light.png" alt="Автократия" height="32px"/>}
-                        {isCollapsed && <img onClick={openMainPage} src="/images/logo_mini_light.svg" alt="Автократия" height="32px"/>}
-                        <button className="sidebar-toggle" onClick={toggleSidebar}>
-                            <Icon url='/images/icons/sidebar.svg' width="36px" height="36px"/>
-                        </button>
-                    </div>
-                )}
-                <nav className="sidebar-nav">
-                    <div style={{marginTop:"15px"}}>
-                        {/* Показываем все пункты или загрузку */}
-                        <div className="loading-menu">Загрузка...</div>
-                    </div>
-                </nav>
-            </div>
-        );
-    }
-
     return (
         <div className={`sidebar 
             ${isCollapsed ? 'collapsed' : ''} 
@@ -153,8 +148,8 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
         `}>
             {!isMobile && (
                 <div className="sidebar-header">
-                    {!isCollapsed && <img onClick={openMainPage} src="/images/logo_light.png" alt="Автократия" height="32px"/>}
-                    {isCollapsed && <img onClick={openMainPage} src="/images/logo_mini_light.svg" alt="Автократия" height="32px"/>}
+                    {!isCollapsed && <img onClick={openMainPage} src={isAvtokratiyaPage ? "/images/logo_avtokratiya_light.svg" : "/images/logo_light.png"} alt="Автократия" height="32px"/>}
+                    {isCollapsed && <img onClick={openMainPage} src={isAvtokratiyaPage ? "/images/logo_avtokratiya_mini_light.svg" : "/images/logo_mini_light.svg"} alt="Автократия" height="32px"/>}
                     <button className="sidebar-toggle" onClick={toggleSidebar}>
                         <Icon url='/images/icons/sidebar.svg' width="36px" height="36px"/>
                     </button>

@@ -1,0 +1,17 @@
+@import '../../../../styles/variables.css';
+
+.login-submit-button {
+  width: calc(100%);
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 22px;
+  padding: 13px 25px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.auth-form{
+  margin: 20px 0px;
+}

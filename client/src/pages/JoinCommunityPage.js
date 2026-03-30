@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import AuthModal from '../components/AuthModal/AuthModal';
+import AuthModal from '../components/Modal/AcademyAvtokratiya/AuthModal/AuthModal';
 import './JoinCommunityPage.css';
 import Icon from '../components/UI/Icon/Icon';
 

@@ -1,0 +1,224 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import './CoursePage.css';
+import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
+import Icon from '../../../../components/UI/Icon/Icon';
+import Metric from '../../../../components/UI/Metric/Metric';
+import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
+import { getHoursText } from '../../../../utils/pluralize';
+
+const CoursePage = () => {
+    const navigate = useNavigate();
+    const { courseId } = useParams();
+    const [course, setCourse] = useState(null);
+    const [lesson, setLesson] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    const userData = localStorage.getItem('user');
+    const token = localStorage.getItem('token');
+
+    const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
+    
+    if (!userData || !token){
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = "/";
+    }
+    if (token){
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const expiryDate = new Date(payload.exp * 1000);
+        const currentDate = new Date();
+        
+        if (currentDate > expiryDate) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = "/";
+        }
+    }
+
+    useEffect(() => {
+        if (courseId) {
+            loadCourseData(courseId);
+        }
+    }, [courseId]);
+
+
+    const loadCourseData = async (id) => {
+        try {
+            const token = localStorage.getItem('token');
+            // Загружаем курс
+            const courseResponse = await fetch(`/api/courses/${id}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            const courseData = await courseResponse.json();
+            
+            if (courseData.success) {
+                setCourse(courseData.course);
+                setLesson(courseData.current_lesson);
+                document.title = `${courseData.course.name} | Академия Автократии`;
+            } else {
+                console.error('Ошибка загрузки курса:', courseData.message);
+                document.title = `Академия Автократии`;
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки курса:', error);
+            document.title = `Академия Автократии`;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Возвращаемся к курсам
+    const handleBack = () => {
+        navigate(`/courses`);
+    };
+
+    // Страница с отчетами
+    const handleReport = (courseId, e) => {
+        if (e) {
+            e.stopPropagation();
+        }
+        navigate(`/course/${courseId}/report`);
+    };
+
+    // Открываем урок
+    const handleLessonAction = (lesson) => {
+        if (lesson.type === 3) {
+            navigate(`/course/${courseId}/test/${lesson.id}`);
+        } else {
+            navigate(`/course/${courseId}/lesson/${lesson.id}`);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="page">
+                <div className="container">
+                    <div className="loading">Загрузка курса...</div>
+                </div>
+            </div>
+        );
+    }
+
+    if (!course) {
+        return (
+            <div className="page">
+                <div className="container">
+                    <div className="not-found">Курс не найден</div>
+                </div>
+            </div>
+        );
+    }
+
+    const remainingHours = course.duration ? (Math.round((course.duration - (course.duration * course.earned_scores / course.total_scores)) * 10) / 10).toFixed(1) : 0;
+
+    return (
+        <div className="page">
+            <div className="container">
+                <BackNavigation 
+                    text="Назад к Курсам"
+                    onClick={handleBack}
+                />
+
+                <div className='course-description-section'>
+                    <div className='course-description-left'>
+                        <div className='course-header'>
+                            <div className='course-name'>{course.name}</div>
+                            <div className='course-info'>
+                                <Metric 
+                                    value={course.duration} 
+                                    unit="hour" 
+                                    iconUrl='/images/icons/time_video.svg'
+                                />
+                                <Metric 
+                                    value={parseInt(course.lessons_count)} 
+                                    unit="lesson" 
+                                    iconUrl='/images/icons/video.svg'
+                                />
+                                <Metric 
+                                    value={parseInt(course.year)} 
+                                    unit="year" 
+                                    iconUrl='/images/icons/calendar_gray.svg'
+                                />
+                            </div>
+                            <img 
+                                src={`${imageBaseUrl}/courses/${course.id}.png`}
+                                alt={course.name}
+                                className="course-image"
+                                onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = `${imageBaseUrl}/courses/default.png`;
+                                }}
+                            />
+                        </div>
+                        <div className='course-description'>
+                            {course.description}
+                        </div>
+                        <div className='course-actions'>
+                            <div className='course-progress'>
+                                <ProgressBar 
+                                    progress={course.total_scores > 0 ? Math.round(course.earned_scores*100/course.total_scores) : 0}
+                                />
+                                <div className='course-stats'>
+                                    <span>{course.total_scores > 0 ? Math.round(course.earned_scores*100/course.total_scores) : 0} %</span>
+                                    <Icon url='/images/icons/point.svg' width="3px" height="3px"/>
+                                    <span>ещё {remainingHours} {getHoursText(remainingHours)}</span>
+                                </div>
+                            </div>
+                            <div className='courses-buttons'>
+                                <button className='button button-normal button-primary-gradient' onClick={() => handleLessonAction(lesson)}>
+                                    <Icon 
+                                        url={lesson?.number === 1 ? '/images/icons/play_white.svg' : '/images/icons/play_circle.svg'} 
+                                        width={lesson?.number === 1 ? "20" : "28"}
+                                        height={lesson?.number === 1 ? "20" : "28"}
+                                    />
+                                    {lesson?.number === 1 ? 'Начать' : 'Продолжить'}
+                                </button>
+                                <button className='button button-normal button-white' onClick={() => handleReport(courseId)}>
+                                    <Icon url='/images/icons/report.svg' width="24" height="24"/>
+                                    Отчет
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div className='course-description-right'>
+                        <img 
+                            src={`${imageBaseUrl}/courses/${course.id}.png`}
+                            alt={course.name}
+                            className="course-image"
+                            onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = `${imageBaseUrl}/courses/default.png`;
+                            }}
+                        />
+                        <div className='course-author'>
+                            <span className='author-name'>{course.author}</span>
+                            <div className='author-description'>{course.author_description}</div>
+                        </div>
+                        <div className='course-categories'>
+                            <span className='categories-title'>Категории</span>
+                            <div className='categories-list'>
+                            {course.business_types && course.business_types.length > 0 ? (
+                                course.business_types.map((type, index) => (
+                                <span key={index} className='category-tag'>
+                                    {type}
+                                    {index < course.business_types.length - 1 && ' '}
+                                </span>
+                                ))
+                            ) : (
+                                <span className='category-tag'>Нет категорий</span>
+                            )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default CoursePage;

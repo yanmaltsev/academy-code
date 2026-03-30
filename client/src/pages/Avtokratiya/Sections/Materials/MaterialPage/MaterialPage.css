@@ -1,0 +1,77 @@
+@import '../../../../../styles/variables.css';
+
+.material-info{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background-color: var(--bg-white);
+    padding: 30px;
+    border-radius: 30px;
+
+    .material-full-description{
+        font-size: 16px;
+        line-height: 22px;
+        color: #4A4B4C;
+        white-space: pre-line;
+    }
+
+    .material-video{
+        position: relative;
+        padding-top: 56.25%;
+        border-radius: 20px;
+    }
+
+    .material-image{
+        max-width: 50%;
+        border-radius: 20px;
+        margin: 0 auto;
+    }
+
+    .material-files{
+        display: flex;
+        gap: 10px;
+        flex-direction: column;
+
+        .material-file-item{
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            border: 1px solid #E3E3E3;
+            border-radius: 20px;
+            cursor: pointer;
+
+            .material-file-left{
+                display: flex;
+                gap: 15px;
+                align-items: center;
+            }
+
+            .material-file-name{
+                font-size: 16px;
+                line-height: 22px;
+                color: #2E2E2E
+            }
+        }
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+    .material-info{
+        margin: 0px -15px;
+
+        .material-image{
+            max-width: 100%;
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .material-info{
+        margin: 0px -15px;
+        padding: 30px 20px;
+
+        .material-image{
+            max-width: 100%;
+        }
+    }
+}

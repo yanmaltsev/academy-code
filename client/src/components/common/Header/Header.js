@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import { useLocation } from 'react-router-dom';
-import AuthModal from '../../AuthModal/AuthModal';
+import AuthModal from '../../Modal/AcademyAvtokratiya/AuthModal/AuthModal';
 import Icon from '../../UI/Icon/Icon';
 import './Header.css';
 

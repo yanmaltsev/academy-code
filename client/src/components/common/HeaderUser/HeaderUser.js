@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
-import ProfileModal from '../../ProfileModal/ProfileModal';
-import FeedbackModal from '../../FeedbackModal/FeedbackModal';
+import ProfileModal from '../../Modal/AcademyAvtokratiya/ProfileModal/ProfileModal';
+import FeedbackModal from '../../Modal/AcademyAvtokratiya/FeedbackModal/FeedbackModal';
 import Icon from '../../UI/Icon/Icon';
 import './HeaderUser.css';
 
@@ -15,6 +15,8 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [pageAccess, setPageAccess] = useState({});
   const profileDropdownRef = useRef(null);
+
+  const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
@@ -96,7 +98,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
     setUserProfile(null);
     setPageAccess({});
     closeProfileDropdown();
-    window.location.reload();
+    window.location.href = '/';
   };
 
   const handleOpenBot = () => {
@@ -231,6 +233,10 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
     };
   }, [handleClickOutside]);
 
+  const getLogoUrl = () => {
+    return isAvtokratiyaPage ? '/images/logo_avtokratiya_light.svg' : '/images/logo_light.png';
+  };
+
   return (
     <>
       <header className="header">
@@ -240,7 +246,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
             <div className="header-content-left">
               {isMobile && (
                 <img 
-                    src="/images/logo_light.png" 
+                    src={getLogoUrl()}
                     alt="Автократия" 
                     className="logo-image"
                     height="32px"
