@@ -29,8 +29,8 @@ const Footer = () => {
           
           {/* Ссылки на документы */}
           <div className="footer-right">
-            <Link to="/terms" className={`footer-link ${isDarkPageNoUser ? 'footer-link-dark' : 'footer-link-light'}`}>Пользовательское соглашение</Link>
-            <Link to="/privacy" className={`footer-link ${isDarkPageNoUser ? 'footer-link-dark' : 'footer-link-light'}`}>Политика конфиденциальности</Link>
+            <Link to="/terms" onClick={() => window.scrollTo(0, 0)} className={`footer-link ${isDarkPageNoUser ? 'footer-link-dark' : 'footer-link-light'}`}>Пользовательское соглашение</Link>
+            <Link to="/privacy" onClick={() => window.scrollTo(0, 0)} className={`footer-link ${isDarkPageNoUser ? 'footer-link-dark' : 'footer-link-light'}`}>Политика конфиденциальности</Link>
           </div>
         </div>
       </div>

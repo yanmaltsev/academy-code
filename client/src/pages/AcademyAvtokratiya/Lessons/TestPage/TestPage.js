@@ -1,0 +1,373 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import CustomTooltip from '../../../../components/UI/CustomTooltip/CustomTooltip';
+import './TestPage.css';
+import Icon from '../../../../components/UI/Icon/Icon';
+import CourseContent from '../../../../components/CourseContent/CourseContent';
+import ContentMenuModal from '../../../../components/Modal/AcademyAvtokratiya/ContentMenuModal/ContentMenuModal';
+import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
+import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
+import ConfettiEffect from '../../../../components/UI/ConfettiEffect/ConfettiEffect';
+
+const TestPage = () => {
+    const navigate = useNavigate();
+    const { lessonId } = useParams();
+    const [test, setTest] = useState(null);
+    const [questions, setQuestions] = useState([]);
+    const [answers, setAnswers] = useState([]);
+    const [userAnswers, setUserAnswers] = useState({});
+    const [loading, setLoading] = useState(true);
+    const [results, setResults] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
+    const [courseId, setCourseId] = useState(null);
+    const [courseName, setCourseName] = useState(null);
+    const [previousAttempt, setPreviousAttempt] = useState(null);
+    const [showTest, setShowTest] = useState(false);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
+    const [showConfetti, setShowConfetti] = useState(false);
+
+    const userData = localStorage.getItem('user');
+    const token = localStorage.getItem('token');
+    if (!userData || !token){
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = "/";
+    }
+    if (token){
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const expiryDate = new Date(payload.exp * 1000);
+        const currentDate = new Date();
+        
+        if (currentDate > expiryDate) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = "/";
+        }
+    }
+
+    const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
+
+    useEffect(() => {
+        if (lessonId) {
+            loadTestData(lessonId);
+        }
+    }, [lessonId]);
+
+    useEffect(() => {
+        if (results) {
+            const testContent = document.getElementById('test-content');
+            
+            if (testContent) {
+                testContent.scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }
+    }, [results]);
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth <= 1024);
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    const handleOpenMenu = (e) => {
+        e.stopPropagation();
+        setIsMenuOpen(true);
+    };
+
+    const handleCloseMenu = () => {
+        setIsMenuOpen(false);
+    };
+
+    const loadTestData = async (id) => {
+        try {
+            const token = localStorage.getItem('token');
+            // Загружаем данные теста и предыдущие результаты
+            const response = await fetch(`http://localhost:5000/api/tests/${id}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            const data = await response.json();
+            if (data.success) {
+                setTest(data.test);
+                setQuestions(data.questions);
+                setAnswers(data.answers);
+                setCourseId(data.test.id_course);
+                setCourseName(data.test.name_course);
+                document.title = `${data.test.name} | Академия Автократии`;
+                
+                // Если есть предыдущая попытка, показываем результаты
+                if (data.previousAttempt && !showTest) {
+                    setPreviousAttempt(data.previousAttempt);
+                    setResults({
+                        correctAnswers: data.previousAttempt.score,
+                        totalQuestions: data.questions.length,
+                        percentage: Math.round((data.previousAttempt.score / data.questions.length) * 100)
+                    });
+                } else {
+                    // Инициализируем пустые ответы пользователя
+                    const initialAnswers = {};
+                    data.questions.forEach(question => {
+                        initialAnswers[question.id] = '';
+                    });
+                    setUserAnswers(initialAnswers);
+                }
+            } else {
+                console.error('Ошибка загрузки теста:', data.message);
+                document.title = `Академия Автократии`;
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки теста:', error);
+            document.title = `Академия Автократии`;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleBack = () => {
+        if (courseId) {
+            navigate(`/course/${courseId}`);
+        } else {
+            navigate('/course/1');
+        }
+    };
+
+    const handleAnswerChange = (questionId, answerId) => {
+        setUserAnswers(prev => ({
+            ...prev,
+            [questionId]: answerId
+        }));
+    };
+
+    const handleSubmit = async () => {
+        setSubmitting(true);
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`http://localhost:5000/api/tests/${lessonId}/submit`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    answers: userAnswers
+                })
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                setResults(data.results);
+                setShowTest(false); // После отправки скрываем тест и показываем результаты
+
+                if (data.previousAttempt) {
+                    setPreviousAttempt(data.previousAttempt);
+                }
+
+                const percentage = Math.round((data.results.correctAnswers / data.results.totalQuestions) * 100);
+                if (percentage >= 70) {
+                    setShowConfetti(true);
+                }
+
+                window.dispatchEvent(new CustomEvent('refreshCourseContent'));
+            } else {
+                console.error('Ошибка отправки теста:', data.message);
+                alert('Произошла ошибка при отправке теста');
+            }
+        } catch (error) {
+            console.error('Ошибка отправки теста:', error);
+            alert('Произошла ошибка при отправке теста');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleRetry = () => {
+        setResults(null);
+        setPreviousAttempt(null);
+        setShowTest(true);
+        
+        // Сбрасываем ответы пользователя
+        const initialAnswers = {};
+        questions.forEach(question => {
+            initialAnswers[question.id] = '';
+        });
+        setUserAnswers(initialAnswers);
+    };
+
+    // Группируем ответы по вопросам
+    const getAnswersForQuestion = (questionId) => {
+        return answers.filter(answer => answer.id_question === questionId);
+    };
+
+    const getRetryButtonTitle = () => {
+        if (!previousAttempt) return "";
+
+        if (previousAttempt.attempt === 3) {
+            return "Вы использовали все 3 попытки. Следующие 3 попытки откроются в 08:00 по МСК";
+        }
+        
+        return '';
+    };
+
+    if (loading) {
+        return (
+            <div className="page">
+                <div className="container">
+                    <div className="loading">Загрузка теста...</div>
+                </div>
+            </div>
+        );
+    }
+
+    if (!test) {
+        return (
+            <div className="page">
+                <div className="container">
+                    <div className="not-found">Тест не найден</div>
+                </div>
+            </div>
+        );
+    }
+    
+    return (
+        <div className="page">
+            <ConfettiEffect 
+                active={showConfetti} 
+                duration={3000}
+                onComplete={() => setShowConfetti(false)}
+            />
+            <div className="container">
+                <BackNavigation 
+                    text="Назад"
+                    onClick={handleBack}
+                    extra_text={courseName}
+                    right_element={isMobile && (
+                        <div onClick={handleOpenMenu} style={{height: "40px"}}>
+                            <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
+                        </div>
+                    )}
+                />
+
+                <div className='content-lesson-course'>
+                    <div className='content-lesson'>
+                        {(results && !showTest) ?
+                            (<div className="test-content" id="test-content">
+                                <div className='test-header'>
+                                    <div className='test-title'>
+                                        <span>Тест. {test.name}</span>
+                                    </div>
+                                    <div className='badge-completed'>{results.percentage >= 70 ? ("Тест пройден успешно!") : ("Тест не пройден")}</div>
+                                </div>
+                                <div className='test-progress'>
+                                    <div className="test-progress-label">
+                                        <span>Прогресс {results.percentage}%</span>
+                                        <span>Попыток сегодня {previousAttempt.attempt}/3</span>
+                                    </div>
+                                    <ProgressBar progress={results.percentage} />
+                                    <div className="test-progress-stats">Правильных ответов {results.correctAnswers} из {results.totalQuestions}</div>
+                                </div>
+                                <CustomTooltip 
+                                    text={getRetryButtonTitle()}
+                                    position="top"
+                                    width="200px"
+                                    delay={200}
+                                    disabled={previousAttempt.attempt === 3}
+                                >
+                                    <button
+                                        className="button button-normal button-primary-gradient"
+                                        onClick={handleRetry}
+                                        disabled={previousAttempt.attempt === 3}
+                                        style={{ position: 'relative' }}>
+                                        Повторить
+                                    </button>
+                                </CustomTooltip>
+                            </div>) :
+                            (<div className="test-content">
+                                <div className='test-header'>
+                                    <div className='test-title'>
+                                        <span>Тест. {test.name}</span>
+                                    </div>
+                                    <div className='badge-completed'>Проходной балл: <strong>70%</strong></div>
+                                </div>
+                                <div className='questions-list'>
+                                    {questions.map((question, index) => (
+                                        <div className="question-content" key={question.id} >              
+                                            <span className="question">{index + 1}. {question.question}</span>
+
+                                            {question.image && (
+                                                <img 
+                                                    src={`${imageBaseUrl}/questions/${question.id}.png`}
+                                                    alt={question.question} 
+                                                    className="question-img"
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                    }}
+                                                />
+                                            )}
+                                            
+                                            <div className="answers-list">
+                                                {getAnswersForQuestion(question.id).map((answer) => (
+                                                    <label key={answer.id} className="answer-option">
+                                                        <input
+                                                            type="radio"
+                                                            name={`question-${question.id}`}
+                                                            value={answer.id}
+                                                            checked={userAnswers[question.id] === answer.id}
+                                                            onChange={() => handleAnswerChange(question.id, answer.id)}
+                                                            className="answer-radio"
+                                                        />
+                                                        <span className="answer-text">{answer.answer}</span>
+                                                    </label>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                
+                                {questions.length > 0 && (
+                                    <button 
+                                        className="button button-normal button-primary-gradient"
+                                        onClick={handleSubmit}
+                                        disabled={submitting || Object.keys(userAnswers).length === 0 || 
+                                                Object.values(userAnswers).some(answer => answer === '')}
+                                    >
+                                        {submitting ? 'Проверка...' : 'Сдать тест'}
+                                    </button>
+                                )}
+
+                                {questions.length === 0 && (
+                                    <div className="not-found">
+                                        В этом тесте пока нет вопросов
+                                    </div>
+                                )}
+                            </div>)
+                        }
+                    </div>
+                    <div className='content-course'>
+                        <div className='content-course'>
+                            <CourseContent courseId={courseId} lessonId={lessonId}/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <ContentMenuModal 
+                isOpen={isMenuOpen}
+                onClose={handleCloseMenu}
+                courseId={courseId}
+                courseName={courseName}
+            />
+        </div>
+    );
+};
+
+export default TestPage;

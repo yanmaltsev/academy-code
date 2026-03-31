@@ -1,0 +1,15 @@
+@import '../../../../styles/variables.css';
+
+.discounts-catalog-info{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--text-dark);
+
+    ul > li{
+        list-style-position: inside;
+        margin-bottom: 0;
+    }
+}

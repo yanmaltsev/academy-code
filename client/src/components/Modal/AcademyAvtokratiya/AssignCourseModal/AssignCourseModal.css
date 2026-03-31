@@ -1,0 +1,64 @@
+@import '../../../../styles/variables.css';
+
+.assign-modal{
+  .modal-body{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .modal-title{
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+  }
+  
+  .modal-employees-section{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    .employee-group{
+      display: flex;
+      flex-direction: column;
+
+      .group-header{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+
+        .group-header-label{
+          font-size: 18px;
+          line-height: 26px;
+          color: var(--text-dark);
+          font-weight: var(--font-weight-bold);
+        }
+
+        .checkbox-group{
+          background-color: #F4F5F7;
+          border-radius: 10px;
+        }
+      }
+
+      .employees-list{
+        display: flex;
+        flex-direction: column;
+
+        .checkbox-group{
+          border-bottom: 1px solid #EDEEF0;
+        }
+      }
+    }
+
+    .checkbox-group{
+      display: flex;
+      align-items: center;
+      padding: 13px 15px;
+      font-size: 16px;
+      line-height: 22px;
+    }
+  }
+}

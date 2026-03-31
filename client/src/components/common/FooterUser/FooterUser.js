@@ -57,6 +57,12 @@ const FooterUser = () => {
         return access?.id_access === 1 || access?.id_access === 2;
     };
 
+    // Функция для проверки доступа к Автократии
+    const hasAccessToAvtokratiya = () => {
+        // Автократия доступна только LPR
+        return isLprOrDirector;
+    };
+
     // Функции для проверки активного состояния
     const isTrainingActive = (path) => {
         return path.includes('/course') || path.includes('/lesson');
@@ -68,6 +74,10 @@ const FooterUser = () => {
 
     const isDiskActive = (path) => {
         return path.includes('/disk');
+    };
+
+    const isAvtokratiyaActive = (path) => {
+        return path.includes('/avtokratiya');
     };
 
     const checkIsActive = (itemPath) => {
@@ -82,25 +92,37 @@ const FooterUser = () => {
         if (itemPath === '/disk' && isDiskActive(currentPath)) {
             return true;
         }
+        if (itemPath === '/avtokratiya' && isAvtokratiyaActive(currentPath)) {
+            return true;
+        }
         
         return currentPath === itemPath;
     };
 
     // Массив пунктов меню с ID страниц
     const menuItems = [
-        { path: '/', icon: 'main', label: 'Главная', pageId: null },
-        { path: '/courses', icon: 'education', label: 'Обучение', pageId: null },
-        { path: '/disk', icon: 'disk', label: 'Диск', pageId: 1 },
-        { path: '/employees', icon: 'employees', label: 'Сотрудники', pageId: 2 },
+        { path: '/', icon: 'main', label: 'Главная', pageId: null, requireLpr: false }, // Главная доступна всем
+        { path: '/courses', icon: 'education', label: 'Обучение', pageId: null, requireLpr: false }, // Обучение доступно всем
+        { path: '/avtokratiya', icon: 'avtokratiya', label: 'Автократия', pageId: null, requireLpr: true }, // Автократия только для LPR
+        { path: '/disk', icon: 'disk', label: 'Диск', pageId: 1, requireLpr: false },
+        { path: '/employees', icon: 'employees', label: 'Сотрудники', pageId: 2, requireLpr: false },
     ];
 
     // Фильтруем пункты меню по доступам
     const visibleMenuItems = accessLoaded 
         ? menuItems.filter(item => {
+            // Проверка на LPR для Автократии
+            if (item.requireLpr) {
+                return hasAccessToAvtokratiya();
+            }
+            
+            // Главная и Обучение всегда видны
             if (item.pageId === null) return true;
+            
+            // Проверяем доступ к странице
             return hasAccessToPage(item.pageId);
         })
-        : menuItems;
+        : menuItems; // Пока доступы не загружены, показываем все пункты
 
     // Пока доступы не загружены, показываем заглушку или ничего
     if (!accessLoaded) {

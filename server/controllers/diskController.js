@@ -884,6 +884,44 @@ const moveFile = async (req, res) => {
     }
 };
 
+// Получить размер диска компании
+const getDiskSize = async (req, res) => {
+    const companyId = req.user.company_id;
+
+    try {
+        // Получаем общий размер всех файлов компании
+        const result = await pool.query(
+            `SELECT COALESCE(SUM(size), 0) as total_size 
+             FROM files 
+             WHERE company_id = $1`,
+            [companyId]
+        );
+
+        const totalSize = parseInt(result.rows[0].total_size);
+        const maxSize = 1 * 1024 * 1024 * 1024; // 1 ГБ в байтах
+        const remainingSize = maxSize - totalSize;
+
+        res.json({
+            success: true,
+            total_size: totalSize,
+            total_size_formatted: formatFileSize(totalSize),
+            max_size: maxSize,
+            max_size_formatted: '1 ГБ',
+            remaining_size: remainingSize,
+            remaining_size_formatted: formatFileSize(remainingSize),
+            percentage: Math.round((totalSize / maxSize) * 100),
+            is_near_limit: remainingSize < 50 * 1024 * 1024 // меньше 50 МБ
+        });
+
+    } catch (error) {
+        console.error('Ошибка получения размера диска:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка сервера при получении размера диска'
+        });
+    }
+};
+
 
 // ============== ЭКСПОРТ ==============
 
@@ -904,5 +942,7 @@ module.exports = {
     moveFile,
     
     // Поиск
-    searchDisk
+    searchDisk,
+
+    getDiskSize
 };

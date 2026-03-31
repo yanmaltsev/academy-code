@@ -1,15 +1,10 @@
 @import '../styles/variables.css';
 
 .join-community-page {
-  padding-top: calc(var(--header-height) + var(--spacing-xl));
-  padding-bottom: calc(var(--footer-height) + var(--spacing-xl));
-  min-height: 100vh;
+  padding-top: 108px;
+  min-height: calc(100vh - 82px);
   display: flex;
   align-items: center;
-  background-image: url('../../public/images/background/background_access.svg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
 }
 
 .join-community-content {
@@ -49,10 +44,73 @@
   padding: 0px 30px 5px 30px;
 }
 
-@media (max-width: 1024px) {
+.join-community-content > .icon-home{
+  position: absolute;
+}
+
+.join-community-content > .icon-home:first-of-type {
+  right: 90px;
+  top: -20px;
+  width: 55px;
+  height: 55px;
+}
+
+.join-community-content > .icon-home:last-of-type {
+  width: 64px;
+  height: 64px;
+  right: -60px;
+  top: 270px;
+}
+
+.join-community-content{
+  position: relative;
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
   .join-community-page {
-    display: block;
-    background-image: url('../../public/images/background/background_access_mobile.svg');
+    padding-top: 184px;
+    min-height: calc(100dvh - 82px);
+    align-items: start;
+    padding-bottom: 40px;
+  }
+
+  .join-community-title {
+    font-size: 58px;
+    line-height: 74px;
+    margin-bottom: 40px;
+  }
+
+  .join-community-description{
+    font-size: 28px;
+    line-height: 36px;
+    margin-bottom: 40px;
+  }
+
+  .join-community-content {
+    width: 100%;
+  }
+
+  .join-community-content > .icon-home:first-of-type {
+    width: 60px;
+    height: 60px;
+    right: -30px;
+    top: 30px;
+  }
+
+  .join-community-content > .icon-home:last-of-type {
+    width: 75px;
+    height: 75px;
+    right: -30px;
+    top: 210px;
+  }
+}
+
+@media (max-width: 768px) {
+  .join-community-page {
+    padding-top: 114px;
+    padding-bottom: 20px;
+    min-height: calc(100vh - 120px);
+    align-items: start;
   }
 
   .join-community-title {
@@ -73,5 +131,19 @@
 
   .join-community-buttons{
     flex-direction: column;
+  }
+
+  .join-community-content > .icon-home:first-of-type {
+    width: 47px;
+    height: 47px;
+    right: -30px;
+    top: 30px;
+  }
+
+  .join-community-content > .icon-home:last-of-type {
+    width: 64px;
+    height: 64px;
+    right: -30px;
+    top: 210px;
   }
 }

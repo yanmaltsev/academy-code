@@ -1,0 +1,100 @@
+@import '../../../styles/variables.css';
+
+.avtokratiya-card-grid{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+
+    .avtokratiya-card{
+        border-radius: 20px;
+        background: linear-gradient(180deg, rgba(14, 14, 14, 1) 0%, rgba(148, 124, 52, 1) 100%);
+        position: relative;
+        height: 180px;
+        cursor: pointer;
+        transition: var(--transition);
+
+        .avtokratiya-card-count{
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 5px 8px;
+            background-color: rgba(255, 255, 255, 0.2);
+            font-size: 14px;
+            line-height: 20px;
+            color: #ffffff;
+            position: absolute;
+            top: 10px;
+            left: 10px;
+        }
+
+        .avtokratiya-card-title{
+            color: #ffffff;
+            font-size: 20px;
+            line-height: 28px;
+            font-weight: var(--font-weight-bold);
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .avtokratiya-card-icon{
+            position: absolute;
+            top: 35px;
+            right: 35px;
+            width: 75px;
+            height: 75px;
+        }
+    }
+
+    .avtokratiya-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+    .avtokratiya-card-grid{
+        grid-template-columns: repeat(4, 1fr);
+
+        .avtokratiya-card{
+            height: 140px;
+
+            .avtokratiya-card-title{
+                font-size: 16px;
+                line-height: 22px;
+            }
+
+            .avtokratiya-card-icon{
+                position: absolute;
+                top: 30px;
+                right: 30px;
+                width: 60px;
+                height: 60px;
+            }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .avtokratiya-card-grid{
+        grid-template-columns: repeat(2, 1fr);
+
+        .avtokratiya-card{
+            height: 135px;
+
+            .avtokratiya-card-title{
+                font-size: 16px;
+                line-height: 22px;
+            }
+
+            .avtokratiya-card-icon{
+                position: absolute;
+                top: 30px;
+                right: 30px;
+                width: 50px;
+                height: 50px;
+            }
+        }
+    }
+}

@@ -1,0 +1,362 @@
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import './CourseContent.css';
+import Icon from '../UI/Icon/Icon';
+
+const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
+    const navigate = useNavigate();
+    const { courseId: paramCourseId, lessonId: paramLessonId } = useParams();
+
+    const courseId = propCourseId || paramCourseId;
+    const lessonId = propLessonId || paramLessonId;
+    
+    const [course, setCourse] = useState(null);
+    const [lesson, setLesson] = useState(null);
+    const [modules, setModules] = useState([]);
+    const [lessonsByModule, setLessonsByModule] = useState({});
+    const [materials, setMaterials] = useState([]);
+    const [loading, setLoading] = useState(true);
+    
+    // Состояние для активного модуля
+    const [activeModule, setActiveModule] = useState(null);
+
+    useEffect(() => {
+        if (courseId) {
+            loadCourseData(courseId);
+        }
+    }, [courseId]);
+
+    useEffect(() => {
+        const handleRefresh = () => {
+            if (courseId) {
+                loadCourseData(courseId);
+            }
+        };
+        
+        window.addEventListener('refreshCourseContent', handleRefresh);
+        
+        return () => {
+            window.removeEventListener('refreshCourseContent', handleRefresh);
+        };
+    }, [courseId]);
+
+    // Загрузка информации о курсе
+    const loadCourseData = async (id) => {
+        try {
+            const token = localStorage.getItem('token');
+            // Загружаем курс с уроками
+            const courseResponse = await fetch(`http://localhost:5000/api/courses/${id}/lessons`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            const courseData = await courseResponse.json();
+            
+            if (courseData.success) {
+                setCourse(courseData.course);
+                setModules(courseData.modules || []);
+                
+                document.title = `${courseData.course.name} | Академия Автократии`;
+                
+                // Загружаем прогресс пользователя по урокам
+                const progressResponse = await fetch(`http://localhost:5000/api/user/progress`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const progressData = await progressResponse.json();
+                let processedLessonsByModule = {};
+                
+                // Если есть данные о прогрессе, отмечаем пройденные уроки
+                if (progressData.success) {
+                    const completedLessons = progressData.progress;
+                    
+                    // Обрабатываем уроки по модулям
+                    Object.keys(courseData.lessonsByModule).forEach(moduleId => {
+                        processedLessonsByModule[moduleId] = courseData.lessonsByModule[moduleId].map(lesson => {
+                            // Находим прогресс для этого урока
+                            const lessonProgress = completedLessons.find(progress => progress.id_lesson === lesson.id);
+                            return {
+                                ...lesson,
+                                completed: lessonProgress ? true : false,
+                                score: lessonProgress ? lessonProgress.score : 0
+                            };
+                        });
+                    });
+                } else {
+                    processedLessonsByModule = courseData.lessonsByModule;
+                }
+                
+                setLessonsByModule(processedLessonsByModule);
+                setMaterials(courseData.materials || []);
+                
+                // Получаем отсортированные ID модулей
+                const sortedIds = Object.keys(processedLessonsByModule).sort((a, b) => {
+                    if (a === "0") return -1;
+                    if (b === "0") return 1;
+                    return parseInt(a) - parseInt(b);
+                });
+                
+                // Определяем модуль для отображения
+                if (lessonId) {
+                    // Если есть lessonId, ищем модуль с этим уроком
+                    findModuleWithLesson(lessonId, processedLessonsByModule);
+                } else {
+                    // Если нет lessonId (страница доп. материалов), выбираем первый модуль
+                    if (sortedIds.length > 0) {
+                        setActiveModule(sortedIds[0]);
+                    }
+                }
+            } else {
+                console.error('Ошибка загрузки курса:', courseData.message);
+                document.title = `Академия Автократии`;
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки курса:', error);
+            document.title = `Академия Автократии`;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Функция для поиска модуля, содержащего текущий урок
+    const findModuleWithLesson = (targetLessonId, lessonsData) => {
+        for (const moduleId in lessonsData) {
+            const hasLesson = lessonsData[moduleId].some(lesson => lesson.id == targetLessonId);
+            if (hasLesson) {
+                setActiveModule(moduleId);
+                return;
+            }
+        }
+        // Если не нашли, устанавливаем первый модуль
+        const moduleIds = Object.keys(lessonsData).sort((a, b) => {
+            if (a === "0") return -1;
+            if (b === "0") return 1;
+            return parseInt(a) - parseInt(b);
+        });
+        if (moduleIds.length > 0) {
+            setActiveModule(moduleIds[0]);
+        }
+    };
+
+    // Открываем дополнительные материалы
+    const handleAdditionalMaterials = (courseId) => {
+        window.location.href = `/additional-materials/${courseId}`;
+    };
+
+    // Функция для получения дополнительной информации об уроке
+    const getLessonAdditionalInfo = (lesson) => {
+        const parts = [];
+        
+        // Для видео - продолжительность
+        if (lesson.type === 1 && lesson.duration) {
+            parts.push(formatDuration(lesson.duration));
+        }
+        
+        // Для теста - количество вопросов
+        if (lesson.type === 3 && lesson.questions_count > 0) {
+            const questionText = getQuestionText(lesson.questions_count);
+            parts.push(`${lesson.questions_count} ${questionText}`);
+        }
+        
+        // Баллы
+        if (lesson.scores > 0) {
+            const scoreText = getScoreText(lesson.scores);
+            const scoreElement = lesson.type === 3 ?
+                (lesson.completed &&
+                    (
+                        <span key={`score-${lesson.id}`}>
+                            {lesson.score}/{lesson.scores} баллов
+                        </span>
+                    )
+                ) :
+                (<span key={`score-${lesson.id}`}>{lesson.scores} {scoreText}</span>);
+            
+            if (scoreElement) {
+                parts.push(scoreElement);
+            }
+        }
+
+        // Собираем результат с сепараторами между элементами
+        return parts.flatMap((part, index) => {
+            if (index === parts.length - 1) return [part];
+            return [part, <Icon key={`separator-${lesson.id}-${index}`} url='/images/icons/point.svg' width={3} height={3}/>];
+        });
+    };
+
+    // Функция для форматирования продолжительности видео из объекта interval
+    const formatDuration = (duration) => {
+        if (!duration) return '';
+        try {
+            const hours = duration.hours || 0;
+            const minutes = duration.minutes || 0;
+            const seconds = duration.seconds || 0;
+            // Форматируем в HH:MM:SS
+            if (hours > 0) {
+                return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            } else {
+                return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        } catch (error) {
+            console.error('Ошибка форматирования продолжительности:', error);
+            console.log('Duration object:', duration);
+            return '';
+        }
+    };
+
+    // Функция для правильного склонения слова "вопрос"
+    const getQuestionText = (count) => {
+        if (count % 10 === 1 && count % 100 !== 11) {
+            return 'вопрос';
+        } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
+            return 'вопроса';
+        } else {
+            return 'вопросов';
+        }
+    };
+
+    const getScoreText = (count) => {
+        if (count % 10 === 1 && count % 100 !== 11) {
+            return 'балл';
+        } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
+            return 'балла';
+        } else {
+            return 'баллов';
+        }
+    };
+
+    const sortedModuleIds = Object.keys(lessonsByModule).sort((a, b) => {
+        if (a === "0") return -1;
+        if (b === "0") return 1;
+        return parseInt(a) - parseInt(b);
+    });
+
+    // Открываем урок
+    const handleLessonAction = (lesson) => {
+        if (lesson.type === 3) {
+            window.location.href = `/course/${courseId}/test/${lesson.id}`;
+        } else {
+            window.location.href = `/course/${courseId}/lesson/${lesson.id}`;
+        }
+    };
+
+    // Проверка, активен ли урок
+    const isLessonActive = (lesson) => {
+        return lesson.id == lessonId;
+    };
+
+    const isAdditionalMaterialsActive = () => {
+        return !lessonId && materials.length > 0;
+    };
+
+    return (
+        <div className="course-content-menu">
+            {/* Переключатель модулей */}
+            {sortedModuleIds.length > 1 && (
+                <div className="type-toggle">
+                    {sortedModuleIds.map((moduleId, index) => {
+                        const isActive = activeModule === moduleId; 
+                        return (
+                            <button
+                                key={moduleId}
+                                className={`toggle-option ${isActive ? 'active' : ''}`}
+                                onClick={() => setActiveModule(moduleId)}
+                            >
+                                {`Модуль ${index + 1}`}
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+
+            <div className="lessons-list">
+                {/* Показываем только активный модуль */}
+                {activeModule && lessonsByModule[activeModule] && (
+                    <div key={`module-${activeModule}`} className="module-section">
+                        {(() => {
+                            let lessonCounter = 1;
+                            return lessonsByModule[activeModule].map((lesson) => {
+                                const isLesson = lesson.type === 1 || lesson.type === 2;
+                                const currentNumber = isLesson ? lessonCounter : null;
+                                if (isLesson) {
+                                    lessonCounter++;
+                                }
+                                
+                                return (
+                                    <div 
+                                        key={lesson.id} 
+                                        className={`lesson-item ${isLessonActive(lesson) ? 'active-lesson' : ''}`} 
+                                        onClick={() => handleLessonAction(lesson)}
+                                    >
+                                        <div className="lesson-left" style={{display: "flex"}}>
+                                            <Icon 
+                                                url={
+                                                    lesson.type === 1 
+                                                        ? (lesson.id == lessonId ? '/images/icons/lesson_video_yellow.svg' : '/images/icons/lesson_video.svg')
+                                                        : (lesson.id == lessonId ? '/images/icons/lesson_test_yellow.svg' : '/images/icons/lesson_test.svg')
+                                                } 
+                                                width="32" 
+                                                height="32"
+                                            />
+                                            <div className="lesson-info">
+                                                <span>
+                                                    {currentNumber && `${currentNumber}. `}
+                                                    {lesson.type === 3 ? 'Тест «' : ''}
+                                                    {lesson.name}
+                                                    {lesson.type === 3 ? '»' : ''}
+                                                </span>
+                                                    <div className="lesson-details" style={{display: "flex"}}>
+                                                    {getLessonAdditionalInfo(lesson) && (
+                                                        <>
+                                                            {getLessonAdditionalInfo(lesson)}
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="lesson-right">
+                                            {lesson.completed && ((lesson.score * 100 / lesson.scores) > 70) &&
+                                                (<Icon url='/images/icons/check_mark.svg' width={36} height={36}/>)
+                                            }
+                                        </div>
+                                    </div>
+                                );
+                            });
+                        })()}
+                    </div>
+                )}
+
+                {materials.length !== 0 && (
+                    <div 
+                        key="additional-materials"
+                        className={`additional-materials lesson-item ${isAdditionalMaterialsActive() ? 'active-material' : ''}`} 
+                        onClick={() => handleAdditionalMaterials(courseId)}
+                    >
+                        <div className="lesson-left" style={{display: "flex"}}>
+                            <Icon 
+                                url={isAdditionalMaterialsActive() ? '/images/icons/lesson_materials_yellow.svg' : '/images/icons/lesson_materials.svg'}
+                                width="32" 
+                                height="32"
+                            />
+                            <div className="lesson-info">
+                                <div className="lesson-info">
+                                    <span>Доп.материалы к курсу</span>
+                                    <div className="lesson-details" style={{display: "flex"}}>
+                                        {materials.length} шт.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default CourseContent;

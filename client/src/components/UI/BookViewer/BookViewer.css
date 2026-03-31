@@ -1,0 +1,171 @@
+.book-viewer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+
+    .book-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 10px 20px;
+        background: #F4F5F7;
+        border-radius: 30px;
+        position: relative;
+
+        .book-control-btn {
+            background: white;
+            border-radius: 50px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+
+            img{
+                width: 16px;
+                height: 16px;
+            }
+        }
+
+        .book-control-btn:nth-of-type(2) {
+            img{
+                transform: rotate(180deg);
+            }
+        }
+
+        .book-control-btn:hover:not(:disabled) {
+            background: #f0f0f0;
+            transform: scale(1.05);
+        }
+
+        .book-control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .book-page-counter {
+            font-size: 14px;
+            line-height: 22px;
+            color: var(--text-gray);
+            text-align: center;
+        }
+    }
+
+    .book-container {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0px 1px 10px 2px rgba(0, 0, 0, 0.1);
+        border-radius: 20px;
+
+        .book-flip {
+            position: relative;
+            
+            &::before {
+                content: '';
+                position: absolute;
+                left: 50%;
+                top: 0;
+                transform: translateX(-50%);
+                width: 4px;
+                height: 100%;
+                background: linear-gradient(
+                    90deg,
+                    rgba(0, 0, 0, 0.15) 0%,
+                    rgba(0, 0, 0, 0.05) 50%,
+                    rgba(0, 0, 0, 0.15) 100%
+                );
+                z-index: 1;
+                pointer-events: none;
+                border-radius: 2px;
+            }
+
+            .book-page {
+                background: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                position: relative;
+                height: 100% !important;
+                width: 50% !important;
+                top: 0 !important;
+            }
+
+            .book-page.--left{
+                left: 0px !important;
+            }
+
+            .book-page.--right{
+                left: 50% !important;
+            }
+
+            /* Скрываем любые .book-page элементы, которые находятся не внутри .book-flip */
+            .book-page:not(.book-flip .book-page) {
+                display: none !important;
+            }
+
+            /* Также скрываем canvas вне основного контейнера */
+            .book-page-canvas:not(.book-flip .book-page-canvas) {
+                display: none !important;
+            }
+
+            .book-page-canvas {
+                display: block;
+                max-width: 100%;
+                max-height: 100%;
+                background-color: white;
+                height: 100% !important;
+            }
+        }
+    }
+}
+
+.book-viewer-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    gap: 20px;
+    background: #F4F5F7;
+    border-radius: 30px;
+    color: var(--text-gray);
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .book-viewer {
+        .book-container {
+        
+            .book-flip::before {
+                display: none;
+            }
+            
+            .book-flip .book-page::after {
+                display: none;
+            }
+
+            .book-flip{
+                .book-page.--right, .book-page.--left{
+                    left: 0px !important;
+                    width: 100% !important;
+                }
+            }
+        }
+    }
+}
