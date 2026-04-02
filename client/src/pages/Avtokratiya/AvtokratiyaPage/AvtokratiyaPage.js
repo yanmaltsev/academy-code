@@ -5,9 +5,21 @@ import './AvtokratiyaPage.css';
 
 const AvtokratiyaPage = () => {
     const navigate = useNavigate();
+    const [counts, setCounts] = useState({
+        fm: 0,
+        courses: 0,
+        masterclass: 0,
+        live: 0,
+        analysis: 0,
+        materials: 0,
+        books: 0,
+        lectures: 0
+    });
+    const [loading, setLoading] = useState(true);
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
+    document.title = `Автократия`;
     
     if (!userData || !token){
         localStorage.removeItem('token');
@@ -26,64 +38,108 @@ const AvtokratiyaPage = () => {
         }
     }
 
+    useEffect(() => {
+        loadCounts();
+    }, []);
+
+    const loadCounts = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/platform/avtokratiya/counts', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                setCounts(data.counts);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки количества материалов:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const cardsData = [
         {
             id: 1,
             title: 'Автократия FM',
-            count: 13,
+            count: counts.fm,
             icon: 'fm',
+            path: 'fm'
         },
         {
             id: 2,
             title: 'Курсы',
-            count: 12,
+            count: counts.courses,
             icon: 'courses',
+            path: 'courses'
         },
         {
             id: 3,
             title: 'Мастер-классы',
-            count: 15,
+            count: counts.masterclass,
             icon: 'masterclass',
+            path: 'masterclass'
         },
         {
             id: 4,
             title: 'Прямые эфиры',
-            count: 10,
+            count: counts.live,
             icon: 'live',
+            path: 'live'
         },
         {
             id: 5,
             title: 'Разборы',
-            count: 11,
+            count: counts.analysis,
             icon: 'analysis',
+            path: 'analysis'
         },
         {
             id: 6,
             title: 'Полезные материалы',
-            count: 24,
+            count: counts.materials,
             icon: 'materials',
+            path: 'materials'
         },
         {
             id: 7,
             title: 'Саммари книг',
-            count: 12,
+            count: counts.books,
             icon: 'books',
+            path: 'books'
         },
         {
             id: 8,
             title: 'Лекции',
-            count: 5,
+            count: counts.lectures,
             icon: 'lectures',
+            path: 'lectures'
         }
     ];
 
     const handleCardClick = (card) => {
-        navigate(`/avtokratiya/${card.icon}`);
+        navigate(`/avtokratiya/${card.path}`);
     };
 
     const handleClubClick = () => {
         navigate('/avtokratiya/club');
     };
+
+    if (loading) {
+        return (
+            <div className="page">
+                <div className="container">
+                    <div className="loading">Загрузка...</div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="page">

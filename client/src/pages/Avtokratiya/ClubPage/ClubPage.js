@@ -13,6 +13,7 @@ const ClubPage = () => {
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
+    document.title = `Клуб Автократии`;
     
     if (!userData || !token){
         localStorage.removeItem('token');

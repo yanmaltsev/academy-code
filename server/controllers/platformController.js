@@ -78,7 +78,63 @@ const getPages = async (req, res) => {
   }
 };
 
+const getAvtokratiyaCounts = async (req, res) => {
+  try {
+    const queryMaterials = `
+      SELECT 
+        COUNT(CASE WHEN id_category = 1 THEN 1 END) as fm_count,
+        COUNT(CASE WHEN id_category = 2 THEN 1 END) as materials_count,
+        COUNT(CASE WHEN id_category = 3 THEN 1 END) as books_count
+      FROM avtokratiya_materials
+    `;
+
+    const resultMaterials = await pool.query(queryMaterials);
+
+    const queryCourses = `
+      SELECT 
+        COUNT(CASE WHEN cp.id_position = 1 THEN 1 END) as courses_count
+      FROM courses c
+      LEFT JOIN courses_positions cp ON cp.id_course = c.id
+    `;
+
+    const resultCourses = await pool.query(queryCourses);
+
+    const queryLessons = `
+      SELECT 
+        COUNT(CASE WHEN id_category = 2 THEN 1 END) as masterclass_count,
+        COUNT(CASE WHEN id_category = 3 THEN 1 END) as live_count,
+        COUNT(CASE WHEN id_category = 4 THEN 1 END) as analysis_count,
+        COUNT(CASE WHEN id_category = 5 THEN 1 END) as lectures_count
+      FROM lessons
+    `;
+
+    const resultLessons = await pool.query(queryLessons);
+
+    res.json({
+      success: true,
+      counts: {
+        fm: parseInt(resultMaterials.rows[0]?.fm_count) || 0,
+        courses: parseInt(resultCourses.rows[0]?.courses_count) || 0,
+        masterclass: parseInt(resultLessons.rows[0]?.masterclass_count) || 0,
+        live: parseInt(resultLessons.rows[0]?.live_count) || 0,
+        analysis: parseInt(resultLessons.rows[0]?.analysis_count) || 0,
+        materials: parseInt(resultMaterials.rows[0]?.materials_count) || 0,
+        books: parseInt(resultMaterials.rows[0]?.books_count) || 0,
+        lectures: parseInt(resultLessons.rows[0]?.lectures_count) || 0
+      }
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения количества материалов:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении количества материалов'
+    });
+  }
+};
+
 module.exports = {
     sendFeedback,
-    getPages
+    getPages,
+    getAvtokratiyaCounts
 };

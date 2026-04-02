@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import Icon from '../../../../../components/UI/Icon/Icon';
 import BackNavigation from '../../../../../components/UI/BackNavigation/BackNavigation';
 import MaterialsList from '../../../../../components/MaterialsList/MaterialsList';
-import './MaterialsPage.css';
 
 const MaterialsPage = () => {
     const navigate = useNavigate();
@@ -77,6 +76,7 @@ const MaterialsPage = () => {
     };
 
     const config = getCategoryConfig();
+    document.title = config.title + ' | Автократия';
 
     const handleBack = () => {
         navigate('/avtokratiya');

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import './CoursePage.css';
 import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
 import Icon from '../../../../components/UI/Icon/Icon';
@@ -9,6 +9,7 @@ import { getHoursText } from '../../../../utils/pluralize';
 
 const CoursePage = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { courseId } = useParams();
     const [course, setCourse] = useState(null);
     const [lesson, setLesson] = useState(null);
@@ -18,6 +19,7 @@ const CoursePage = () => {
     const token = localStorage.getItem('token');
 
     const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
+    const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
     
     if (!userData || !token){
         localStorage.removeItem('token');
@@ -59,7 +61,10 @@ const CoursePage = () => {
             if (courseData.success) {
                 setCourse(courseData.course);
                 setLesson(courseData.current_lesson);
-                document.title = `${courseData.course.name} | Академия Автократии`;
+                if (isAvtokratiyaPage)
+                    document.title = `${courseData.course.name} | Автократия`;
+                else
+                    document.title = `${courseData.course.name} | Академия Автократии`;
             } else {
                 console.error('Ошибка загрузки курса:', courseData.message);
                 document.title = `Академия Автократии`;
@@ -74,23 +79,33 @@ const CoursePage = () => {
 
     // Возвращаемся к курсам
     const handleBack = () => {
-        navigate(`/courses`);
+        if (isAvtokratiyaPage)
+            navigate(`/avtokratiya/courses`);
+        else
+            navigate(`/courses`);
     };
 
     // Страница с отчетами
     const handleReport = (courseId, e) => {
-        if (e) {
-            e.stopPropagation();
-        }
-        navigate(`/course/${courseId}/report`);
+        if (e) e.stopPropagation();
+        if (isAvtokratiyaPage)
+            navigate(`/avtokratiya/course/${courseId}/report`);
+        else
+            navigate(`/course/${courseId}/report`);
     };
 
     // Открываем урок
     const handleLessonAction = (lesson) => {
         if (lesson.type === 3) {
-            navigate(`/course/${courseId}/test/${lesson.id}`);
+            if (isAvtokratiyaPage)
+                navigate(`/avtokratiya/course/${courseId}/test/${lesson.id}`);
+            else   
+                navigate(`/course/${courseId}/test/${lesson.id}`);
         } else {
-            navigate(`/course/${courseId}/lesson/${lesson.id}`);
+            if (isAvtokratiyaPage)
+                navigate(`/avtokratiya/course/${courseId}/lesson/${lesson.id}`);
+            else
+                navigate(`/course/${courseId}/lesson/${lesson.id}`);
         }
     };
 
@@ -195,9 +210,22 @@ const CoursePage = () => {
                             e.target.src = `${imageBaseUrl}/courses/default.png`;
                             }}
                         />
-                        <div className='course-author'>
-                            <span className='author-name'>{course.author}</span>
-                            <div className='author-description'>{course.author_description}</div>
+
+                        <div className='course-authors'>
+                            {course.authors && course.authors.length > 0 ? (
+                                course.authors.map((author, index) => (
+                                    <div key={author.id} className='course-author'>
+                                        <div className='author-name'>{author.name}</div>
+                                        {author.description && (
+                                            <div className='author-description'>{author.description}</div>
+                                        )}
+                                    </div>
+                                ))
+                            ) : (
+                                <div className='course-author'>
+                                    <div className='author-name'>Автор не указан</div>
+                                </div>
+                            )}
                         </div>
                         <div className='course-categories'>
                             <span className='categories-title'>Категории</span>

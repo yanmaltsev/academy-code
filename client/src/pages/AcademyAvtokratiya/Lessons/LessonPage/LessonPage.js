@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import './LessonPage.css';
 import Icon from '../../../../components/UI/Icon/Icon';
 import CourseContent from '../../../../components/CourseContent/CourseContent';
@@ -9,6 +9,7 @@ import ConfettiEffect from '../../../../components/UI/ConfettiEffect/ConfettiEff
 
 const LessonPage = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { lessonId } = useParams();
     const [course, setCourse] = useState(null);
     const [lesson, setLesson] = useState(null);
@@ -44,6 +45,7 @@ const LessonPage = () => {
     const videoDurationRef = useRef(0);
 
     const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
+    const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
     
@@ -72,39 +74,6 @@ const LessonPage = () => {
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, []);
-
-    // Функция для записи прогресса урока
-    const recordLessonProgress = async (id, type) => {
-        // Если урок уже завершен, не отправляем прогресс
-        if (isLessonCompleted) {
-            return;
-        }
-        
-        try {
-            const token = localStorage.getItem('token');
-            const requestBody = {
-                type: type
-            };
-            
-            const response = await fetch(`/api/lessons/${id}/progress`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(requestBody)
-            });
-
-            const data = await response.json();
-            if (data.success) {
-                progressRecordedRef.current = true;
-            } else {
-                console.error('❌ Ошибка записи прогресса:', data.message);
-            }
-        } catch (error) {
-            console.error('❌ Ошибка записи прогресса:', error);
-        }
-    };
 
     // Функция сохранения времени просмотра
     const saveWatchedTime = useCallback(async () => {
@@ -542,7 +511,9 @@ const LessonPage = () => {
                 });
                 const data = await response.json();
                 if (data.success) {
-                    loadCourseData(data.lesson.id_course);
+                    document.title = data.lesson.name;
+                    if (data.lesson.id_category === 1)
+                        loadCourseData(data.lesson.id_course);
                     
                     // Устанавливаем состояние прогресса
                     setViewing(data.lesson.viewing || false);
@@ -570,7 +541,6 @@ const LessonPage = () => {
                     } else {
                         setActiveTab('materials');
                     }
-                    document.title = `${data.lesson.name} | Академия Автократии`;
                     
                     // Сбрасываем флаги прогресса и таймеры
                     progressRecordedRef.current = false;
@@ -661,7 +631,14 @@ const LessonPage = () => {
     };
 
     const handleBack = () => {
-        navigate(`/course/${lesson?.id_course}`);
+        if (isAvtokratiyaPage)
+            if (lesson?.id_category === 1)
+                navigate(`/avtokratiya/course/${lesson?.id_course}`);
+            else{
+                navigate((location.pathname).substring(0, (location.pathname).lastIndexOf('/')));
+            }
+        else
+            navigate(`/course/${lesson?.id_course}`);
     };
 
     const handleOpenMenu = (e) => {
@@ -763,13 +740,14 @@ const LessonPage = () => {
                     text="Назад"
                     onClick={handleBack}
                     extra_text={course?.name}
-                    right_element={isMobile && (
+                    right_element={isMobile && lesson?.id_category === 1 && (
                         <div onClick={handleOpenMenu} style={{height: "40px"}}>
                             <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
                         </div>
                     )}
+                    h1={lesson?.id_category !== 1 && lesson.name}
                 />
-                <div className='content-lesson-course'>
+                <div className={lesson.id_category === 1 ? 'content-lesson-course' : 'content-lesson-course not-course'}>
                     <div className='content-lesson'>
                         {/* Видео */}
                         {renderLessonContent()}
@@ -789,18 +767,22 @@ const LessonPage = () => {
                         )}
 
                         {/* Модуль и название */}
-                        <div className='lesson-title'>
-                            {lesson.module_description && (
-                                <span className='lesson-module'>
-                                    Модуль {lesson.module_number}. {lesson.module_description}
+                        {lesson?.id_category === 1 &&
+                            <div className='lesson-title'>
+                                {lesson.module_description && (
+                                    <span className='lesson-module'>
+                                        Модуль {lesson.module_number}. {lesson.module_description}
+                                    </span>
+                                )}
+                                <span className='lesson-name'>
+                                    {lesson.module_description 
+                                        ? `${lesson.lesson_in_module_number}. ${lesson.name}`
+                                        : `${lesson.number}. ${lesson.name}`
+                                    }
                                 </span>
-                            )}
-                            <span className='lesson-name'>
-                                {lesson.module_description 
-                                    ? `${lesson.lesson_in_module_number}. ${lesson.name}`
-                                    : `${lesson.number}. ${lesson.name}`}
-                            </span>
-                        </div>
+                            </div>
+                        }    
+                        
 
                         {/* Презентации к уроку */}
                         {presentationFiles.length > 0 && (
@@ -839,8 +821,20 @@ const LessonPage = () => {
                                 className={`tab-btn ${activeTab === 'author' ? 'active' : ''}`}
                                 onClick={() => setActiveTab('author')}
                             >
-                                Об авторе
+                                {(() => {
+                                    if (lesson?.id_category === 3) return 'О госте';
+                                    if (lesson?.id_category === 5) return 'О спикере';
+                                    return 'Об авторе';
+                                })()}
                             </button>
+                            {lesson?.abstract &&
+                                <button 
+                                    className={`tab-btn ${activeTab === 'abstract' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('abstract')}
+                                >
+                                    Конспект
+                                </button>
+                            }  
                         </div>
 
                         {/* Контент табов */}
@@ -874,22 +868,33 @@ const LessonPage = () => {
 
                             {activeTab === 'author' && (
                                 <div className="tab-pane">
-                                    <span className='tab-title'>Об авторе</span>
+                                    <span className='tab-title'>{(() => {
+                                        if (lesson?.id_category === 3) return 'О госте';
+                                        if (lesson?.id_category === 5) return 'О спикере';
+                                        return 'Об авторе';
+                                    })()}</span>
                                     <div className='author-section'>
                                         <img 
-                                            src={`${imageBaseUrl}/users/${course?.author_id}.png`}
-                                            alt={course?.author}
+                                            src={`${imageBaseUrl}/users/${lesson?.id_author}.png`}
+                                            alt={lesson?.author}
                                             className="author-image"
                                             onError={(e) => {
-                                            e.target.onerror = null;
-                                            e.target.src = `${imageBaseUrl}/users/profile_default.svg`;
+                                                e.target.onerror = null;
+                                                e.target.src = `${imageBaseUrl}/users/profile_default.svg`;
                                             }}
                                         />
                                         <div className='author-info'>
-                                            <span>{course?.author}</span>
-                                            <span>{course?.author_description}</span>
+                                            <span>{lesson?.author}</span>
+                                            <span>{lesson?.author_description}</span>
                                         </div>
                                     </div>
+                                </div>
+                            )}
+                            
+                            {activeTab === 'abstract' && (
+                                <div className="tab-pane">
+                                    <span className='tab-title'>Конспект</span>
+                                    <div className='abstract-section' dangerouslySetInnerHTML={{ __html: lesson?.abstract }}></div>
                                 </div>
                             )}
                         </div>

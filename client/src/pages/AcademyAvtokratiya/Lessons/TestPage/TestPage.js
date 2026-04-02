@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import CustomTooltip from '../../../../components/UI/CustomTooltip/CustomTooltip';
 import './TestPage.css';
 import Icon from '../../../../components/UI/Icon/Icon';
@@ -11,6 +11,7 @@ import ConfettiEffect from '../../../../components/UI/ConfettiEffect/ConfettiEff
 
 const TestPage = () => {
     const navigate = useNavigate();
+     const location = useLocation();
     const { lessonId } = useParams();
     const [test, setTest] = useState(null);
     const [questions, setQuestions] = useState([]);
@@ -47,6 +48,7 @@ const TestPage = () => {
     }
 
     const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
+    const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
 
     useEffect(() => {
         if (lessonId) {
@@ -103,7 +105,7 @@ const TestPage = () => {
                 setAnswers(data.answers);
                 setCourseId(data.test.id_course);
                 setCourseName(data.test.name_course);
-                document.title = `${data.test.name} | Академия Автократии`;
+                document.title = data.test.name;
                 
                 // Если есть предыдущая попытка, показываем результаты
                 if (data.previousAttempt && !showTest) {
@@ -134,11 +136,10 @@ const TestPage = () => {
     };
 
     const handleBack = () => {
-        if (courseId) {
+        if (isAvtokratiyaPage)
+            navigate(`/avtokratiya/course/${courseId}`);
+        else
             navigate(`/course/${courseId}`);
-        } else {
-            navigate('/course/1');
-        }
     };
 
     const handleAnswerChange = (questionId, answerId) => {

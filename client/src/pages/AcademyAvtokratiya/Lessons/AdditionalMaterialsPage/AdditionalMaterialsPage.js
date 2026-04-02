@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import './AdditionalMaterialsPage.css';
 import Icon from '../../../../components/UI/Icon/Icon';
 import CourseContent from '../../../../components/CourseContent/CourseContent';
@@ -7,14 +7,20 @@ import ContentMenuModal from '../../../../components/Modal/AcademyAvtokratiya/Co
 import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
 
 const AdditionalMaterialsPage = () => {
-    document.title = `Дополнительные материалы | Академия Автократии`;
     const navigate = useNavigate();
+     const location = useLocation();
     const { courseId } = useParams();
     const [files, setFiles] = useState([]);
     const [courseName, setCourseName] = useState('');
     const [loading, setLoading] = useState(true);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
+
+    const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
+    if (isAvtokratiyaPage)
+        document.title = `Дополнительные материалы | Автократия`;
+    else    
+        document.title = `Дополнительные материалы | Академия Автократии`;
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -75,7 +81,10 @@ const AdditionalMaterialsPage = () => {
     }, []);
 
     const handleBack = () => {
-        navigate(`/course/${courseId}`);
+        if (isAvtokratiyaPage)
+            navigate(`/avtokratiya/course/${courseId}`);
+        else    
+            navigate(`/course/${courseId}`);
     };
 
     const handleOpenMenu = (e) => {

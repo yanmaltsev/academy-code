@@ -1,0 +1,112 @@
+@import '../../styles/variables.css';
+
+.lessons-list{
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+
+    .lesson-item{
+        background-color: var(--bg-white);
+        padding: 20px;
+        border-radius: 20px;
+        display: flex;
+        gap: 20px;
+        cursor: pointer;
+        transition: var(--transition);
+
+        .lesson-image{
+            height: auto;
+            width: 320px;
+            border-radius: 20px;
+        }
+
+        .lesson-item-information{
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+            width: 100%;
+
+            .lesson-item-action{
+                display: flex;
+                justify-content: space-between;
+
+                .lesson-category{
+                    padding: 4px 10px;
+                    color: #616263;
+                    font-size: 14px;
+                    line-height: 20px;
+                    background-color: #EDEEF0;
+                    border-radius: 10px;
+                }
+            }
+
+            .lesson-item-info{
+                display: flex;
+                justify-content: space-between;
+                margin-top: auto;
+
+                .lesson-date{
+                    color: #616263;
+                    font-size: 14px;
+                    line-height: 20px;
+                }
+            }
+
+            .lesson-name{
+                font-size: 20px;
+                line-height: 28px;
+                font-weight: var(--font-weight-bold);
+                color: var(--text-dark);
+            }
+
+            .lesson-description{
+                font-size: 16px;
+                line-height: 22px;
+                color: #4A4B4C;
+            }
+        }
+    }
+
+    .lesson-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+    .lessons-list {
+        margin: 0px -15px;
+
+        .lesson-item {
+            flex-direction: column;
+
+            .lesson-image {
+                width: 100%;
+            }
+
+            .lesson-item-info{
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .lessons-list {
+        margin: 0px -15px;
+        
+        .lesson-item {
+            flex-direction: column;
+
+            .lesson-image {
+                width: 100%;
+            }
+
+            .lesson-item-info{
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    }
+}

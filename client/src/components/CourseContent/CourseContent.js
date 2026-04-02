@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import './CourseContent.css';
 import Icon from '../UI/Icon/Icon';
 
 const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { courseId: paramCourseId, lessonId: paramLessonId } = useParams();
 
     const courseId = propCourseId || paramCourseId;
@@ -19,6 +20,8 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
     
     // Состояние для активного модуля
     const [activeModule, setActiveModule] = useState(null);
+
+    const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
 
     useEffect(() => {
         if (courseId) {
@@ -57,8 +60,6 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
             if (courseData.success) {
                 setCourse(courseData.course);
                 setModules(courseData.modules || []);
-                
-                document.title = `${courseData.course.name} | Академия Автократии`;
                 
                 // Загружаем прогресс пользователя по урокам
                 const progressResponse = await fetch(`/api/user/progress`, {
@@ -114,11 +115,9 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                 }
             } else {
                 console.error('Ошибка загрузки курса:', courseData.message);
-                document.title = `Академия Автократии`;
             }
         } catch (error) {
             console.error('Ошибка загрузки курса:', error);
-            document.title = `Академия Автократии`;
         } finally {
             setLoading(false);
         }
@@ -146,7 +145,10 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
 
     // Открываем дополнительные материалы
     const handleAdditionalMaterials = (courseId) => {
-        window.location.href = `/additional-materials/${courseId}`;
+        if (isAvtokratiyaPage)
+            window.location.href = `/avtokratiya/additional-materials/${courseId}`;
+        else    
+            window.location.href = `/additional-materials/${courseId}`;
     };
 
     // Функция для получения дополнительной информации об уроке
@@ -239,9 +241,15 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
     // Открываем урок
     const handleLessonAction = (lesson) => {
         if (lesson.type === 3) {
-            window.location.href = `/course/${courseId}/test/${lesson.id}`;
+            if (isAvtokratiyaPage)
+                window.location.href = `/avtokratiya/course/${courseId}/test/${lesson.id}`;
+            else   
+                window.location.href = `/course/${courseId}/test/${lesson.id}`;
         } else {
-            window.location.href = `/course/${courseId}/lesson/${lesson.id}`;
+            if (isAvtokratiyaPage)
+                window.location.href = `/avtokratiya/course/${courseId}/lesson/${lesson.id}`;
+            else
+                window.location.href = `/course/${courseId}/lesson/${lesson.id}`;
         }
     };
 
@@ -274,10 +282,10 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                 </div>
             )}
 
-            <div className="lessons-list">
+            <div className="course-lessons-list">
                 {/* Показываем только активный модуль */}
                 {activeModule && lessonsByModule[activeModule] && (
-                    <div key={`module-${activeModule}`} className="module-section">
+                    <div key={`module-${activeModule}`} className="course-module-section">
                         {(() => {
                             let lessonCounter = 1;
                             return lessonsByModule[activeModule].map((lesson) => {
@@ -290,10 +298,10 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                                 return (
                                     <div 
                                         key={lesson.id} 
-                                        className={`lesson-item ${isLessonActive(lesson) ? 'active-lesson' : ''}`} 
+                                        className={`course-lesson-item ${isLessonActive(lesson) ? 'active-lesson' : ''}`} 
                                         onClick={() => handleLessonAction(lesson)}
                                     >
-                                        <div className="lesson-left" style={{display: "flex"}}>
+                                        <div className="course-lesson-left" style={{display: "flex"}}>
                                             <Icon 
                                                 url={
                                                     lesson.type === 1 
@@ -303,14 +311,14 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                                                 width="32" 
                                                 height="32"
                                             />
-                                            <div className="lesson-info">
+                                            <div className="course-lesson-info">
                                                 <span>
                                                     {currentNumber && `${currentNumber}. `}
                                                     {lesson.type === 3 ? 'Тест «' : ''}
                                                     {lesson.name}
                                                     {lesson.type === 3 ? '»' : ''}
                                                 </span>
-                                                    <div className="lesson-details" style={{display: "flex"}}>
+                                                    <div className="course-lesson-details" style={{display: "flex"}}>
                                                     {getLessonAdditionalInfo(lesson) && (
                                                         <>
                                                             {getLessonAdditionalInfo(lesson)}
@@ -319,7 +327,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="lesson-right">
+                                        <div className="course-lesson-right">
                                             {lesson.completed && ((lesson.score * 100 / lesson.scores) > 70) &&
                                                 (<Icon url='/images/icons/check_mark.svg' width={36} height={36}/>)
                                             }
@@ -334,19 +342,19 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                 {materials.length !== 0 && (
                     <div 
                         key="additional-materials"
-                        className={`additional-materials lesson-item ${isAdditionalMaterialsActive() ? 'active-material' : ''}`} 
+                        className={`additional-materials course-lesson-item ${isAdditionalMaterialsActive() ? 'active-material' : ''}`} 
                         onClick={() => handleAdditionalMaterials(courseId)}
                     >
-                        <div className="lesson-left" style={{display: "flex"}}>
+                        <div className="course-lesson-left" style={{display: "flex"}}>
                             <Icon 
                                 url={isAdditionalMaterialsActive() ? '/images/icons/lesson_materials_yellow.svg' : '/images/icons/lesson_materials.svg'}
                                 width="32" 
                                 height="32"
                             />
-                            <div className="lesson-info">
-                                <div className="lesson-info">
+                            <div className="course-lesson-info">
+                                <div className="course-lesson-info">
                                     <span>Доп.материалы к курсу</span>
-                                    <div className="lesson-details" style={{display: "flex"}}>
+                                    <div className="course-lesson-details" style={{display: "flex"}}>
                                         {materials.length} шт.
                                     </div>
                                 </div>

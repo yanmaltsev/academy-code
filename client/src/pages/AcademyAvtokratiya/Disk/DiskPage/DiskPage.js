@@ -6,7 +6,7 @@ import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
 import AddFolderModal from '../../../../components/Modal/AcademyAvtokratiya/AddFolderModal/AddFolderModal';
 
 const DiskPage = () => {
-    document.title = 'Диск файлов - Академия Автократии';
+    document.title = 'Диск | Академия Автократии';
     
     const [currentFolder, setCurrentFolder] = useState(null);
     const [folders, setFolders] = useState([]);

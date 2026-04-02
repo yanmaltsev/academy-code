@@ -13,6 +13,10 @@ const getLesson = async (req, res) => {
             l.link,
             l.id_course,
             l.scores,
+            l.id_category,
+            l.abstract,
+            l.id_author,
+
             m.description as module_description,
             tl.ru_name as type_name,
             (
@@ -41,11 +45,15 @@ const getLesson = async (req, res) => {
             ul.time_view,
             ul.datetime as completed_at,
             ul.score,
-            ul.attempt
+            ul.attempt,
+            u.name as author_name,
+            u.surname as author_surname,
+            u.description as author_description
         FROM lessons l
         LEFT JOIN types_lessons tl ON l.type = tl.id
         LEFT JOIN users_lessons ul ON ul.id_lesson = l.id AND ul.id_user = $2
         LEFT JOIN modules m ON m.id = l.id_module
+        LEFT JOIN users u ON u.id = l.id_author
         WHERE l.id = $1
         `;
 
@@ -100,6 +108,11 @@ const getLesson = async (req, res) => {
             type: lessonData.type,
             link: lessonData.link,
             id_course: lessonData.id_course,
+            id_category: lessonData.id_category,
+            id_author: lessonData.id_author,
+            author: lessonData.author_name + ' ' + lessonData.author_surname,
+            author_description: lessonData.author_description,
+            abstract: lessonData.abstract,
             number: lessonData.number,
             module_description: lessonData.module_description,
             type_name: lessonData.type_name,
@@ -241,8 +254,46 @@ const recordLessonProgress = async (req, res) => {
     }
 };
 
+const getLessons = async (req, res) => {
+    try {
+        const { category } = req.query;
+        
+        let query = `
+            SELECT id, name, description, date
+            FROM lessons
+        `;
+        
+        let queryParams = [];
+        
+        // Если категория передана, добавляем условие
+        if (category) {
+            query += ` WHERE id_category = $1`;
+            queryParams.push(category);
+        }
+        
+        // Сортировка по дате
+        query += ` ORDER BY date DESC`;
+        
+        const result = await pool.query(query, queryParams);
+
+        res.json({
+            success: true,
+            lessons: result.rows
+        });
+
+    } catch (error) {
+        console.error('Ошибка получения уроков:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка сервера при получении уроков'
+        });
+    }
+};
+
+
 module.exports = {
   getLesson,
   recordLessonProgress,
-  getFile
+  getFile,
+  getLessons
 };

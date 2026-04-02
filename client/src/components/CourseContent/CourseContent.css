@@ -12,18 +12,18 @@
         }
     }
 
-    .lessons-list{
+    .course-lessons-list{
         display: flex;
         flex-direction: column;
         gap: 5px;
 
-        .module-section{
+        .course-module-section{
             display: flex;
             flex-direction: column;
             gap: 5px;
         }
 
-        .lesson-item{
+        .course-lesson-item{
             background-color: var(--bg-white);
             border-radius: 15px;
             padding: 15px;
@@ -32,12 +32,12 @@
             align-items: center;
             cursor: pointer;
 
-            .lesson-left{
+            .course-lesson-left{
                 display: flex;
                 align-items: center;
                 gap: 10px;
 
-                .lesson-info{
+                .course-lesson-info{
                     span{
                         display: -webkit-box;
                         -webkit-line-clamp: 1;
@@ -51,7 +51,7 @@
                         color: var(--text-dark);
                     }
 
-                    .lesson-details{
+                    .course-lesson-details{
                         display: flex;
                         align-items: center;
                         gap: 5px;

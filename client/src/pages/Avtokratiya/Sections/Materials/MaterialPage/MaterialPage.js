@@ -56,7 +56,7 @@ const MaterialPage = () => {
                     setMaterial(data.material);
                     const files = data.files || [];
                     setFiles(files);
-                    document.title = `Автократия | ${data.material.name}`;
+                    document.title = `${data.material.name} | Автократия`;
                     
                     // Проверяем категорию и загружаем аудио только для категорий 1 и 3
                     const categoryId = data.material.id_category;

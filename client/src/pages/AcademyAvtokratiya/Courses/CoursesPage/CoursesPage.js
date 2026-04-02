@@ -1,14 +1,15 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import AssignCourseModal from '../../../../components/Modal/AcademyAvtokratiya/AssignCourseModal/AssignCourseModal';
 import Icon from '../../../../components/UI/Icon/Icon';
 import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
+import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
 import './CoursesPage.css';
 import Metric from '../../../../components/UI/Metric/Metric';
 
 const CoursesPage = () => {
-  document.title = `Курсы | Академия Автократии`;
   const navigate = useNavigate();
+  const location = useLocation();
   const [courses, setCourses] = useState([]);
   const [filteredCourses, setFilteredCourses] = useState([]);
   const [types_business, setTypesBusiness] = useState([]);
@@ -31,6 +32,11 @@ const CoursesPage = () => {
 
   const isLPR = JSON.parse(localStorage.getItem('user'))?.positions?.some(position => position?.name === 'lpr');
   const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
+  const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
+  if (isAvtokratiyaPage)
+    document.title = `Курсы | Автократия`;
+  else
+    document.title = `Курсы | Академия Автократии`;
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
@@ -119,6 +125,11 @@ const CoursesPage = () => {
         });
       }
       
+      if (isAvtokratiyaPage)
+        url.searchParams.append('positionFilter', "lpr");
+      else
+        url.searchParams.append('positionFilter', "other");
+
       const response = await fetch(url, {
         method: 'GET',
         headers: {
@@ -146,7 +157,7 @@ const CoursesPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [selectedBusinessType, showOnlyFavorites, favoriteCourses]);
+  }, [isAvtokratiyaPage, selectedBusinessType, showOnlyFavorites, favoriteCourses]);
 
 
  const loadTypesBusiness = async () => {
@@ -296,20 +307,16 @@ const CoursesPage = () => {
     loadPositions(); 
   }, [searchQuery, selectedPositionIds]);
 
-  // Обработчик изменения типа бизнеса
-  const handleBusinessTypeChange = (e) => {
-    const value = e.target.value;
-    setSelectedBusinessType(value);
-    applyAllFilters();
-  };
-
-  // Обработчик изменения чекбокса "Показать избранные"
-  const handleFavoriteFilterChange = (e) => {
-    const checked = e.target.checked;
-    setShowOnlyFavorites(checked);
-    applyAllFilters();
-  };
-
+  useEffect(() => {
+    setSearchQuery('');
+    setSelectedPositionIds([]);
+    setSelectedBusinessType('');
+    setShowOnlyFavorites(false);
+    setCourses([]);
+    setFilteredCourses([]);
+    
+    loadCourses(searchQuery, selectedPositionIds);
+  }, [isAvtokratiyaPage]);
 
   // Обработчик изменения поискового запроса с debounce
   const handleSearchChange = (e) => {
@@ -342,7 +349,10 @@ const CoursesPage = () => {
 
   // Переходим на страницу курса
   const handleCourseClick = (courseId) => {
-    navigate(`/course/${courseId}`);
+    if (isAvtokratiyaPage)
+      navigate(`/avtokratiya/course/${courseId}`);
+    else
+      navigate(`/course/${courseId}`);
   };
 
   // Назначить курс
@@ -425,6 +435,10 @@ const CoursesPage = () => {
     }
   }, [favoriteCourses]);
 
+  const handleBack = () => {
+    navigate('/avtokratiya');
+  };
+
   const FavoriteHeart = ({ courseId }) => {
     const isFavorite = favoriteCourses.includes(courseId);
     
@@ -449,10 +463,16 @@ const CoursesPage = () => {
   return (
     <div className="page">
       <div className="container">
+        {isAvtokratiyaPage &&
+          <BackNavigation 
+            text="Назад"
+            onClick={handleBack}
+          />
+        }
         <div className="header-page">
           <div className='header-top'>
             <div className="header-left">
-              <Icon url='/images/icons/book.svg' width="48px" height="48px"/>
+              {isAvtokratiyaPage ? <Icon url='/images/icons/avtokratiya_sections/courses.svg' width="48px" height="48px"/> : <Icon url='/images/icons/book.svg' width="48px" height="48px"/>}
               <h1 className="h1">
                 {(user?.positions.length > 1 || user?.positions[0].name === 'lpr')
                 ? "Курсы" :
@@ -495,7 +515,7 @@ const CoursesPage = () => {
                   )}
                 </div>
 
-                {(positions.length > 0 && (user?.positions.length > 1 || user?.positions[0].name === 'lpr')) &&
+                {(positions.length > 0 && (user?.positions.length > 1 || user?.positions[0].name === 'lpr')) && !isAvtokratiyaPage &&
                 (
                   <div className="positions-dropdown-filter" ref={dropdownRef}>
                     <div className="dropdown">
@@ -642,7 +662,7 @@ const CoursesPage = () => {
                         <Icon url='/images/icons/play_white.svg' width="14" height="15"/>
                         Открыть
                       </button>
-                      {(isLPR) && (
+                      {(isLPR) && !isAvtokratiyaPage && (
                         <button 
                           className="button button-normal button-white"
                           onClick={(e) => handleAssignCourse(course, e)}

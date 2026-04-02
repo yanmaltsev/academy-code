@@ -18,6 +18,7 @@ import DiskPage from './pages/AcademyAvtokratiya/Disk/DiskPage/DiskPage';
 import AvtokratiyaPage from './pages/Avtokratiya/AvtokratiyaPage/AvtokratiyaPage';
 import ClubPage from './pages/Avtokratiya/ClubPage/ClubPage';
 import MaterialsPage from './pages/Avtokratiya/Sections/Materials/MaterialsPage/MaterialsPage';
+import LessonsPage from './pages/Avtokratiya/Sections/Lessons/LessonsPage/LessonsPage';
 import MaterialPage from './pages/Avtokratiya/Sections/Materials/MaterialPage/MaterialPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import Feedback from './pages/admin/Feedback';
@@ -82,22 +83,50 @@ function App() {
           <Route path="/join" element={<Layout><JoinCommunityPage /></Layout>} />
           <Route path="/employees" element={<Layout><EmployeesPage /></Layout>} />
           <Route path="/employees/:employeeId" element={<Layout><EmployeePage /></Layout>} />
+
           <Route path="/courses" element={<Layout><CoursesPage /></Layout>} />
+          <Route path="/avtokratiya/courses" element={<Layout><CoursesPage /></Layout>} />
+
           <Route path="/course/:courseId" element={<Layout><CoursePage /></Layout>} />
+          <Route path="/avtokratiya/course/:courseId" element={<Layout><CoursePage /></Layout>} />
+
           <Route path="/course/:courseId/lesson/:lessonId" element={<Layout><LessonPage /></Layout>} />
+          <Route path="/avtokratiya/course/:courseId/lesson/:lessonId" element={<Layout><LessonPage /></Layout>} />
+
           <Route path="/additional-materials/:courseId" element={<Layout><AdditionalMaterialsPage /></Layout>} />
+          <Route path="/avtokratiya/additional-materials/:courseId" element={<Layout><AdditionalMaterialsPage /></Layout>} />
+
           <Route path="/course/:courseId/test/:lessonId" element={<Layout><TestPage /></Layout>} />
+          <Route path="/avtokratiya/course/:courseId/test/:lessonId" element={<Layout><TestPage /></Layout>} />
+
           <Route path="/course/:courseId/report" element={<Layout><CourseReportPage /></Layout>} />
+          <Route path="/avtokratiya/course/:courseId/report" element={<Layout><CourseReportPage /></Layout>} />
+
           <Route path="/disk" element={<Layout><DiskPage /></Layout>} />
           <Route path="/disk/folder/:folderId" element={<Layout><DiskPage /></Layout>} />
+
           <Route path="/avtokratiya" element={<Layout><AvtokratiyaPage /></Layout>} />
           <Route path="/avtokratiya/club" element={<Layout><ClubPage /></Layout>} />
+
           <Route path="/avtokratiya/fm" element={<Layout><MaterialsPage /></Layout>} />
           <Route path="/avtokratiya/fm/:materialId" element={<Layout><MaterialPage /></Layout>} />
+
           <Route path="/avtokratiya/materials" element={<Layout><MaterialsPage /></Layout>} />
           <Route path="/avtokratiya/materials/:materialId" element={<Layout><MaterialPage /></Layout>} />
+
           <Route path="/avtokratiya/books" element={<Layout><MaterialsPage /></Layout>} />
           <Route path="/avtokratiya/books/:materialId" element={<Layout><MaterialPage /></Layout>} />
+
+          <Route path="/avtokratiya/masterclass" element={<Layout><LessonsPage /></Layout>} />
+          <Route path="/avtokratiya/live" element={<Layout><LessonsPage /></Layout>} />
+          <Route path="/avtokratiya/lectures" element={<Layout><LessonsPage /></Layout>} />
+          <Route path="/avtokratiya/analysis" element={<Layout><LessonsPage /></Layout>} />
+
+          <Route path="/avtokratiya/masterclass/:lessonId" element={<Layout><LessonPage /></Layout>} />
+          <Route path="/avtokratiya/live/:lessonId" element={<Layout><LessonPage /></Layout>} />
+          <Route path="/avtokratiya/lectures/:lessonId" element={<Layout><LessonPage /></Layout>} />
+          <Route path="/avtokratiya/analysis/:lessonId" element={<Layout><LessonPage /></Layout>} />
+
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
           <Route path="/admin/feedback" element={<AdminLayout><Feedback /></AdminLayout>} />

@@ -103,22 +103,28 @@
   }
 
   .course-description-right{
-    .course-author{
+    .course-authors{
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 10px;
+      
+      .course-author{
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
 
-      .author-name{
-        font-size: 18px;
-        line-height: 26px;
-        color: var(--text-dark);
-        font-weight: var(--font-weight-bold);
-      }
+        .author-name{
+          font-size: 18px;
+          line-height: 26px;
+          color: var(--text-dark);
+          font-weight: var(--font-weight-bold);
+        }
 
-      .author-description{
-        font-size: 16px;
-        line-height: 22px;
-        color: #2E2E2E;
+        .author-description{
+          font-size: 16px;
+          line-height: 22px;
+          color: #2E2E2E;
+        }
       }
     }
 

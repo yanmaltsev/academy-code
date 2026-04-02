@@ -1,7 +1,7 @@
 const pool = require('../config/database');
 
 const getCourses = async (req, res) => {
-  const { search, positions } = req.query;
+  const { search, positions, positionFilter } = req.query;
   const userId = req.user.id;
 
   try {
@@ -116,6 +116,22 @@ const getCourses = async (req, res) => {
         FROM courses c
         WHERE 1=1
       `;
+
+      if (positionFilter === 'lpr') {
+        coursesQuery += ` AND EXISTS (
+          SELECT 1 
+          FROM courses_positions cp 
+          WHERE cp.id_course = c.id 
+          AND cp.id_position = 1
+        )`;
+      } else if (positionFilter === 'other') {
+        coursesQuery += ` AND EXISTS (
+          SELECT 1 
+          FROM courses_positions cp 
+          WHERE cp.id_course = c.id 
+          AND cp.id_position != 1
+        )`;
+      }
   
       // Добавляем фильтр по массиву должностей (если передан positions)
       if (positions && positions.length > 0) {
@@ -315,10 +331,6 @@ const getCourseWithLessons = async (req, res) => {
                           c.name,
                           c.description,
                           c.year,
-                          u.id as id_author,
-                          u.name as name_author,
-                          u.surname as surname_author,
-                          u.description as description_author,
                           COUNT(CASE WHEN l.type = 1 THEN 1 END) as lessons_count,
                           COALESCE(SUM(EXTRACT(EPOCH FROM l.duration)), 0) as total_seconds,
                           ARRAY(
@@ -333,9 +345,8 @@ const getCourseWithLessons = async (req, res) => {
                           ) as business_types
                           FROM courses c
                           LEFT JOIN lessons l ON c.id = l.id_course
-                          LEFT JOIN users u ON c.id_author = u.id
                           WHERE c.id = $1
-                          GROUP BY c.id, u.id`;
+                          GROUP BY c.id`;
     const courseResult = await pool.query(courseQuery, [courseId]);
 
     if (courseResult.rows.length === 0) {
@@ -414,10 +425,7 @@ const getCourseWithLessons = async (req, res) => {
         image: course.image,
         lessons_count: parseInt(course.lessons_count) || 0,
         duration: roundToHalfHour(course.total_seconds),
-        business_types: course.business_types,
-        author_id: course.id_author,
-        author: course.name_author + ' ' + course.surname_author,
-        author_description: course.description_author
+        business_types: course.business_types
       },
       materials: materialsResult.rows,
       modules: modules,
@@ -443,10 +451,6 @@ const getCourseInfo = async (req, res) => {
                           c.name,
                           c.description,
                           c.year,
-                          u.id as id_author,
-                          u.name as name_author,
-                          u.surname as surname_author,
-                          u.description as description_author,
                           COUNT(CASE WHEN l.type = 1 THEN 1 END) as lessons_count,
                           COALESCE(SUM(EXTRACT(EPOCH FROM l.duration)), 0) as total_seconds,
                           ARRAY(
@@ -472,9 +476,8 @@ const getCourseInfo = async (req, res) => {
                           ) as earned_scores
                           FROM courses c
                           LEFT JOIN lessons l ON c.id = l.id_course
-                          LEFT JOIN users u ON c.id_author = u.id
                           WHERE c.id = $1
-                          GROUP BY c.id, u.id`;
+                          GROUP BY c.id`;
     const courseResult = await pool.query(courseQuery, [courseId, userId]);
 
     if (courseResult.rows.length === 0) {
@@ -489,6 +492,28 @@ const getCourseInfo = async (req, res) => {
       const hours = seconds / 3600;
       return Math.round(hours * 2) / 2;
     };
+
+    // Получаем авторов из уроков курса
+    const authorsQuery = `
+      SELECT DISTINCT
+        u.id as author_id,
+        u.name as author_name,
+        u.surname as author_surname,
+        u.description as author_description
+      FROM lessons l
+      JOIN users u ON l.id_author = u.id
+      WHERE l.id_course = $1
+      ORDER BY u.id
+    `;
+    
+    const authorsResult = await pool.query(authorsQuery, [courseId]);
+    
+    // Формируем массив авторов
+    const authors = authorsResult.rows.map(author => ({
+      id: author.author_id,
+      name: `${author.author_name} ${author.author_surname}`,
+      description: author.author_description
+    }));
 
     // Получаем последний пройденный урок
     const lastLessonQuery = `
@@ -535,9 +560,7 @@ const getCourseInfo = async (req, res) => {
         business_types: course.business_types,
         earned_scores: course.earned_scores,
         total_scores: course.total_scores,
-        author_id: course.id_author,
-        author: course.name_author + ' ' + course.surname_author,
-        author_description: course.description_author
+        authors: authors
       },
       current_lesson: currentLesson || null
     });

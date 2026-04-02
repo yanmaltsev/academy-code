@@ -1,18 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import './CourseReportPage.css';
 import Icon from '../../../../components/UI/Icon/Icon';
 import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
 import CircularProgress from '../../../../components/UI/CircularProgress/CircularProgress';
 
 const CourseReportPage = () => {
-  document.title = `Отчет по курсу | Академия Автократии`;
+  const location = useLocation();
   const navigate = useNavigate();
   const { courseId } = useParams();
   const [course, setCourse] = useState(null);
   const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(true);
   const [courseProgress, setCourseProgress] = useState(null);
+
+  const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
+  if (isAvtokratiyaPage)
+    document.title = `Отчет по курсу | Автократия`;
+  else
+    document.title = `Отчет по курсу | Академия Автократии`;
 
   const userData = localStorage.getItem('user');
   const token = localStorage.getItem('token');
@@ -89,7 +95,10 @@ const CourseReportPage = () => {
 
   // Возврат на предыдущую страницу
   const handleBack = () => {
-    navigate(`/course/${courseId}`);
+    if (isAvtokratiyaPage)
+      navigate(`/avtokratiya/course/${courseId}`);
+    else
+      navigate(`/course/${courseId}`);
   };
 
   // Функция для форматирования даты

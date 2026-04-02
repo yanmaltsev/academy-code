@@ -67,7 +67,7 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
 
     // Функции для проверки активного состояния
     const isTrainingActive = (path) => {
-        return path.includes('/course') || path.includes('/lesson') || path.includes('/additional-materials');
+        return (path.includes('/course') || path.includes('/lesson') || path.includes('/additional-materials')) && !path.includes('/avtokratiya');
     };
 
     const isEmployeesActive = (path) => {

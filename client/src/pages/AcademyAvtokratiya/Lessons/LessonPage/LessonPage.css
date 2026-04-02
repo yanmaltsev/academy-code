@@ -176,6 +176,13 @@
                     }
                 }
             }
+
+            .abstract-section{
+                font-size: 18px;
+                line-height: 26px;
+                color: #2E2E2E;
+                white-space: pre-line;
+            }
         }
     }
 
@@ -190,6 +197,10 @@
             font-weight: var(--font-weight-bold);
         }
     }
+}
+
+.content-lesson-course.not-course{
+    display: block !important;
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {
