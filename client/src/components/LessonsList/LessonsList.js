@@ -5,6 +5,7 @@ import './LessonsList.css';
 const LessonsList = ({ categoryId, categoryName, basePath }) => {
     const navigate = useNavigate();
     const [lessons, setLessons] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     const baseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
@@ -32,6 +33,7 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
     useEffect(() => {
         const loadLessons = async () => {
             try {
+                setLoading(true);
                 const token = localStorage.getItem('token');
                 
                 // Формируем URL с категорией
@@ -56,6 +58,8 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
                 }
             } catch (error) {
                 console.error('Ошибка загрузки уроков:', error);
+            } finally {
+                setLoading(false);
             }
         };
 
@@ -65,6 +69,14 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
     const handleCardClick = (lessonId) => {
         navigate(`${basePath}/${lessonId}`);
     };
+
+    if (loading) {
+        return (
+            <div className="loading">
+                <p>Загрузка материалов...</p>
+            </div>
+        );
+    }
 
     if (lessons.length === 0) {
         return (

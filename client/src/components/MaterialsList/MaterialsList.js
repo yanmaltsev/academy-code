@@ -5,6 +5,7 @@ import './MaterialsList.css';
 const MaterialsList = ({ categoryId, categoryName, basePath }) => {
     const navigate = useNavigate();
     const [materials, setMaterials] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     // Функция склонения месяца
     const getMonthDeclension = (monthNumber) => {
@@ -30,6 +31,7 @@ const MaterialsList = ({ categoryId, categoryName, basePath }) => {
     useEffect(() => {
         const loadMaterials = async () => {
             try {
+                setLoading(true);
                 const token = localStorage.getItem('token');
                 
                 // Формируем URL с категорией
@@ -54,6 +56,8 @@ const MaterialsList = ({ categoryId, categoryName, basePath }) => {
                 }
             } catch (error) {
                 console.error('Ошибка загрузки материалов:', error);
+            } finally {
+                setLoading(false);
             }
         };
 
@@ -63,6 +67,14 @@ const MaterialsList = ({ categoryId, categoryName, basePath }) => {
     const handleCardClick = (materialId) => {
         navigate(`${basePath}/${materialId}`);
     };
+
+    if (loading) {
+        return (
+            <div className="loading">
+                <p>Загрузка материалов...</p>
+            </div>
+        );
+    }
 
     if (materials.length === 0) {
         return (
