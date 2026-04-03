@@ -820,7 +820,7 @@ const LessonPage = () => {
                                     Материалы
                                 </button>
                             )}
-                            {lesson?.author &&
+                            {lesson?.id_author &&
                                 <button 
                                     className={`tab-btn ${activeTab === 'author' ? 'active' : ''}`}
                                     onClick={() => setActiveTab('author')}
@@ -871,7 +871,7 @@ const LessonPage = () => {
                                 </div>
                             )}
 
-                            {lesson?.author && activeTab === 'author' && (
+                            {lesson?.id_author && activeTab === 'author' && (
                                 <div className="tab-pane">
                                     <span className='tab-title'>{(() => {
                                         if (lesson?.id_category === 3) return 'О госте';
