@@ -537,7 +537,10 @@ const LessonPage = () => {
                     setPresentationFiles(presentations);
                     setOtherFiles(others);
                     if (others.length === 0) {
-                        setActiveTab('author');
+                        if (data.lesson.id_category === 4)
+                            setActiveTab('abstract');
+                        else
+                            setActiveTab('author');
                     } else {
                         setActiveTab('materials');
                     }
@@ -817,16 +820,18 @@ const LessonPage = () => {
                                     Материалы
                                 </button>
                             )}
-                            <button 
-                                className={`tab-btn ${activeTab === 'author' ? 'active' : ''}`}
-                                onClick={() => setActiveTab('author')}
-                            >
-                                {(() => {
-                                    if (lesson?.id_category === 3) return 'О госте';
-                                    if (lesson?.id_category === 5) return 'О спикере';
-                                    return 'Об авторе';
-                                })()}
-                            </button>
+                            {lesson?.author &&
+                                <button 
+                                    className={`tab-btn ${activeTab === 'author' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('author')}
+                                >
+                                    {(() => {
+                                        if (lesson?.id_category === 3) return 'О госте';
+                                        if (lesson?.id_category === 5) return 'О спикере';
+                                        return 'Об авторе';
+                                    })()}
+                                </button>
+                            }
                             {lesson?.abstract &&
                                 <button 
                                     className={`tab-btn ${activeTab === 'abstract' ? 'active' : ''}`}
@@ -866,7 +871,7 @@ const LessonPage = () => {
                                 </div>
                             )}
 
-                            {activeTab === 'author' && (
+                            {lesson?.author && activeTab === 'author' && (
                                 <div className="tab-pane">
                                     <span className='tab-title'>{(() => {
                                         if (lesson?.id_category === 3) return 'О госте';
@@ -891,7 +896,7 @@ const LessonPage = () => {
                                 </div>
                             )}
                             
-                            {activeTab === 'abstract' && (
+                            {lesson?.abstract && activeTab === 'abstract' && (
                                 <div className="tab-pane">
                                     <span className='tab-title'>Конспект</span>
                                     <div className='abstract-section' dangerouslySetInnerHTML={{ __html: lesson?.abstract }}></div>
