@@ -268,14 +268,16 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
             {sortedModuleIds.length > 1 && (
                 <div className="type-toggle">
                     {sortedModuleIds.map((moduleId, index) => {
-                        const isActive = activeModule === moduleId; 
+                        const isActive = activeModule === moduleId;
+                        const moduleLabel = sortedModuleIds.length > 2 ? `М${index + 1}` : `Модуль ${index + 1}`;
+
                         return (
                             <button
                                 key={moduleId}
                                 className={`toggle-option ${isActive ? 'active' : ''}`}
                                 onClick={() => setActiveModule(moduleId)}
                             >
-                                {`Модуль ${index + 1}`}
+                                {moduleLabel}
                             </button>
                         );
                     })}
