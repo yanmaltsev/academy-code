@@ -1,5 +1,18 @@
 const express = require('express');
-const { getEmployees, getPositions, addEmployee, getEmployee, getEmployeeCoursesWithProgress, getEmployeeActivity, resetEmployeeProgress, updateEmployee, deleteEmployee, getEmployeeUnassignedCourses, getQuantityEmployees, getEmployeeBirthdays, getEmployeeRating, getEmployeeAccess } = require('../controllers/employeeController');
+const { getEmployees,
+        getPositions,
+        addEmployee,
+        getEmployee,
+        getEmployeeCoursesWithProgress,
+        getEmployeeActivity,
+        resetEmployeeProgress,
+        updateEmployee,
+        deleteEmployee,
+        getEmployeeUnassignedCourses,
+        getQuantityEmployees,
+        getEmployeeBirthdays,
+        getEmployeeRating,
+        getEmployeeAccess } = require('../controllers/employeeController');
 const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();

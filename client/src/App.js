@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Layout from './components/common/Layout/Layout';
-import AdminLayout from './components/common/AdminLayout/AdminLayout';
+
+import Layout from './components/common/UserCommon/Layout/Layout';
+import AdminLayout from './components/common/AdminCommon/AdminLayout/AdminLayout';
+
 import HomePage from './pages/HomePage';
 import TermsPage from './pages/TermsPage';
 import JoinCommunityPage from './pages/JoinCommunityPage';
@@ -13,6 +15,7 @@ import CourseReportPage from './pages/AcademyAvtokratiya/Courses/CourseReportPag
 import LessonPage from './pages/AcademyAvtokratiya/Lessons/LessonPage/LessonPage';
 import TestPage from './pages/AcademyAvtokratiya/Lessons/TestPage/TestPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+
 import AdditionalMaterialsPage from './pages/AcademyAvtokratiya/Lessons/AdditionalMaterialsPage/AdditionalMaterialsPage';
 import DiskPage from './pages/AcademyAvtokratiya/Disk/DiskPage/DiskPage';
 import AvtokratiyaPage from './pages/Avtokratiya/AvtokratiyaPage/AvtokratiyaPage';
@@ -20,9 +23,15 @@ import ClubPage from './pages/Avtokratiya/ClubPage/ClubPage';
 import MaterialsPage from './pages/Avtokratiya/Sections/Materials/MaterialsPage/MaterialsPage';
 import LessonsPage from './pages/Avtokratiya/Sections/Lessons/LessonsPage/LessonsPage';
 import MaterialPage from './pages/Avtokratiya/Sections/Materials/MaterialPage/MaterialPage';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import Feedback from './pages/admin/Feedback';
-import AdminLogin from './pages/admin/AdminLogin';
+
+import AdminDashboardPage from './pages/Admin/AdminDashboardPage/AdminDashboardPage';
+import FeedbackPage from './pages/Admin/FeedbackPage/FeedbackPage';
+import AdminLoginPage from './pages/Admin/AdminLoginPage/AdminLoginPage';
+import CarBusinessPage from './pages/Admin/CarBusinessPage/CarBusinessPage';
+import CompaniesPage from './pages/Admin/CompaniesPage/CompaniesPage';
+import PositionsPage from './pages/Admin/PositionsPage/PositionsPage';
+import HashtagsPage from './pages/Admin/HashtagsPage/HashtagsPage';
+
 import './styles/globals.css';
 import './styles/admin.css';
 
@@ -127,9 +136,13 @@ function App() {
           <Route path="/avtokratiya/lectures/:lessonId" element={<Layout><LessonPage /></Layout>} />
           <Route path="/avtokratiya/analysis/:lessonId" element={<Layout><LessonPage /></Layout>} />
 
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
-          <Route path="/admin/feedback" element={<AdminLayout><Feedback /></AdminLayout>} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin" element={<AdminLayout><AdminDashboardPage /></AdminLayout>} />
+          <Route path="/admin/feedback" element={<AdminLayout><FeedbackPage /></AdminLayout>} />
+          <Route path="/admin/car-business" element={<AdminLayout><CarBusinessPage /></AdminLayout>} />
+          <Route path="/admin/companies" element={<AdminLayout><CompaniesPage /></AdminLayout>} />
+          <Route path="/admin/positions" element={<AdminLayout><PositionsPage /></AdminLayout>} />
+          <Route path="/admin/hashtags" element={<AdminLayout><HashtagsPage /></AdminLayout>} />
         </Routes>
       </div>
     </Router>

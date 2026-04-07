@@ -1,0 +1,51 @@
+.side-menu {
+    width: 12%;
+    height: 100%;
+    background: #2E2E2E;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.side-menu-button {
+    background: linear-gradient(270deg, #D72638 0%, #a51422 100%);
+    border-radius: 10px;
+    padding: 10px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    text-decoration: none;
+    max-width: 300px;
+    text-align: center;
+}
+
+.logo-admin {
+    margin-bottom: 10px;
+    width: 100%;
+    max-height: 32px;
+    max-width: fit-content;
+}
+
+@media (max-width: 1550px) {
+    .side-menu {
+        width: 16%;
+    }
+}
+
+@media (max-width: 1170px) {
+    .side-menu {
+        width: 24%;
+    }
+}
+
+@media (max-width: 790px) {
+    .side-menu {
+        width: 100%;
+    }
+}

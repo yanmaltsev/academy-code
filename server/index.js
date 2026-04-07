@@ -13,6 +13,7 @@ const testRoutes = require('./routes/tests');
 const platformRoutes = require('./routes/platform');
 const diskRoutes = require('./routes/disk');
 const materialsRoutes = require('./routes/materials');
+const companyRoutes = require('./routes/company');
 const adminRoutes = require('./routes/admin');
 
 // Telegram бот
@@ -81,6 +82,7 @@ app.use('/api/tests', testRoutes);
 app.use('/api/platform', platformRoutes);
 app.use('/api/disk', diskRoutes);
 app.use('/api/materials', materialsRoutes);
+app.use('/api/company', companyRoutes);
 app.use('/api/admin', adminRoutes);
 
 // Обслуживание статических файлов
