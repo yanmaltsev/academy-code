@@ -20,7 +20,7 @@ const getCourses = async (req, res) => {
     let queryParams = [];
     let paramCounter = 1;
 
-    if (isLPR) {
+    if (isLPR || positionFilter === 'lpr') {
       coursesQuery = `
         SELECT 
           c.id,
@@ -134,7 +134,7 @@ const getCourses = async (req, res) => {
       }
   
       // Добавляем фильтр по массиву должностей (если передан positions)
-      if (positions && positions.length > 0) {
+      if (positions && positions.length > 0 && positionFilter === 'other') {
         const positionIds = Array.isArray(positions) ? positions : [positions];
         
         // Используем EXISTS вместо JOIN
@@ -166,7 +166,7 @@ const getCourses = async (req, res) => {
   
       coursesQuery += ` ORDER BY c.year DESC, c.id DESC`;
     } else {
-      // Для обычного пользователя показываем только назначенные курсы
+      // СОТРУДНИКИ: показываем ТОЛЬКО назначенные курсы, которые соответствуют их должности
       coursesQuery = `
         SELECT 
           c.id,
@@ -188,11 +188,6 @@ const getCourses = async (req, res) => {
             FROM lessons l 
             WHERE l.id_course = c.id
           ) as total_hours,
-          (
-            SELECT COALESCE(SUM(scores), 0)
-            FROM lessons l 
-            WHERE l.id_course = c.id
-          ) as total_scores,
           (
             SELECT COALESCE(SUM(scores), 0)
             FROM lessons l 
@@ -269,13 +264,22 @@ const getCourses = async (req, res) => {
         FROM courses c
         INNER JOIN users_courses uc ON c.id = uc.id_course
         WHERE uc.id_user = $${paramCounter}
+        AND EXISTS (
+          SELECT 1 
+          FROM courses_positions cp 
+          WHERE cp.id_course = c.id 
+          AND cp.id_position IN (
+            SELECT up.id_position 
+            FROM users_positions up 
+            WHERE up.id_user = $${paramCounter}
+          )
+        )
       `;
       
-      const currentUserParamIndex = paramCounter;
       queryParams.push(userId);
       paramCounter++;
       
-      // Добавляем фильтр по массиву должностей
+      // Дополнительный фильтр по должностям из запроса (если передан)
       if (positions && positions.length > 0) {
         const positionIds = Array.isArray(positions) ? positions : [positions];
         coursesQuery += ` AND EXISTS (
@@ -288,7 +292,7 @@ const getCourses = async (req, res) => {
         paramCounter++;
       }
       
-      // Добавляем условие поиска
+      // Фильтр по поиску
       if (search && search.trim()) {
         const searchTerm = `%${search.toLowerCase()}%`;
         coursesQuery += ` AND (

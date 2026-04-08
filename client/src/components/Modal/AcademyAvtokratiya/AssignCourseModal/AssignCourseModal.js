@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './AssignCourseModal.css';
 import CustomTooltip from '../../../UI/CustomTooltip/CustomTooltip';
 import Icon from '../../../UI/Icon/Icon';
+import { API_BASE_URL } from '../../../../api/api';
 
 const AssignCourseModal = ({ 
   isOpen, 
@@ -28,7 +29,7 @@ const AssignCourseModal = ({
       const token = localStorage.getItem('token');
       
       const courseIdParam = isMultipleCourses ? '' : `course_id=${courseIds[0]}`;
-      const url = `/api/employees?${courseIdParam}`;
+      const url = `${API_BASE_URL}/employees?${courseIdParam}`;
 
       const response = await fetch(url, {
         method: 'GET',
@@ -130,7 +131,7 @@ const AssignCourseModal = ({
       const { toAdd, toRemove } = getEmployeesToUpdate();
       const token = localStorage.getItem('token');
       
-      const response = await fetch('/api/courses/assign', {
+      const response = await fetch(`${API_BASE_URL}/courses/assign`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import './CoursePage.css';
+import { API_BASE_URL } from '../../../../api/api';
 import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
 import Icon from '../../../../components/UI/Icon/Icon';
 import Metric from '../../../../components/UI/Metric/Metric';
@@ -49,7 +50,7 @@ const CoursePage = () => {
         try {
             const token = localStorage.getItem('token');
             // Загружаем курс
-            const courseResponse = await fetch(`/api/courses/${id}`, {
+            const courseResponse = await fetch(`${API_BASE_URL}/courses/${id}`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,

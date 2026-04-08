@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import './AddPositionsModal.css';
 import Icon from '../../../UI/Icon/Icon';
 import { adminFetch } from '../../../../api/adminFetch';
+import { API_BASE_URL } from '../../../../api/api';
 import { toast } from 'sonner';
 
 const AddPositionsModal = ({ isOpen, onClose, onPositionAdded }) => {
@@ -14,7 +15,7 @@ const AddPositionsModal = ({ isOpen, onClose, onPositionAdded }) => {
         e.preventDefault();
 
         try {
-            const response = await adminFetch('/api/admin/positions', {
+            const response = await adminFetch(`${API_BASE_URL}/admin/positions`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

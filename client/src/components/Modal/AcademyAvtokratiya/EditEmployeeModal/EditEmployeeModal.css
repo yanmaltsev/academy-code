@@ -31,7 +31,7 @@
 
     .access-container{
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         margin-top: -10px;
 
         .access-block{
@@ -83,11 +83,40 @@
                         color: var(--text-dark);
                     }
                 }
+
+                .access-option.disabled {
+                    opacity: 0.5;
+                    cursor: not-allowed;
+
+                    .radio-input {
+                        cursor: not-allowed;
+                    }
+                }
             }
         }
     }
 }
 
 
-@media (max-width: 768) {
+@media (max-width: 768px) {
+  .form-edit{
+    .access-container{
+      .access-block{
+        .access-options{
+          .access-option{
+            gap: 5px;
+
+            .radio-input{
+              margin-right: 0px;
+            }
+
+            .radio-label{
+              font-size: 12px;
+              line-height: 18px;
+            }
+          }
+        }
+      }
+    }
+  }
 }

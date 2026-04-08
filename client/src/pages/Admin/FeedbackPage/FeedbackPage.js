@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './FeedbackPage.css';
 import { adminFetch } from '../../../api/adminFetch';
+import { API_BASE_URL } from '../../../api/api';
 
 const Feedback = () => {
     const navigate = useNavigate();
@@ -16,7 +17,7 @@ const Feedback = () => {
             setLoading(true);
 
             try {
-                const feedbackRes = await adminFetch('/api/admin/getFeedback', {
+                const feedbackRes = await adminFetch(`${API_BASE_URL}/admin/getFeedback`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },

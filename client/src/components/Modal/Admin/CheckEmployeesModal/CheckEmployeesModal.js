@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './CheckEmployeesModal.css';
 import Icon from '../../../UI/Icon/Icon';
 import { adminFetch } from '../../../../api/adminFetch';
+import { API_BASE_URL } from '../../../../api/api';
 
 const AddHashtag = ({ isOpen, onClose, companyId, companyName }) => {
     const token = localStorage.getItem('adminToken');
@@ -14,7 +15,7 @@ const AddHashtag = ({ isOpen, onClose, companyId, companyName }) => {
             const token = localStorage.getItem('adminToken');
 
             try {
-                const employeesRes = await adminFetch(`/api/company/employees?companyId=${companyId}`, {
+                const employeesRes = await adminFetch(`${API_BASE_URL}/company/employees?companyId=${companyId}`, {
                     method: 'GET',
                     headers: {
                         Authorization: `Bearer ${token}`,

@@ -19,7 +19,7 @@
 
   .access-container{
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     margin-top: -10px;
 
     .access-block{
@@ -28,8 +28,8 @@
       gap: 15px;
 
       .access-block-title{
-        font-size: 18px;
-        line-height: 26px;
+        font-size: 16px;
+        line-height: 22px;
         color: var(--text-dark);
         font-weight: var(--font-weight-bold);
       }
@@ -71,6 +71,15 @@
               color: var(--text-dark);
           }
         }
+
+        .access-option.disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+
+          .radio-input {
+            cursor: not-allowed;
+          }
+        }
       }
     }
   }
@@ -88,4 +97,27 @@
   color: var(--text-gray);
   font-size: 14px;
   font-weight: var(--font-weight-normal);
+}
+
+@media (max-width: 768px) {
+  .add-employee-form{
+    .access-container{
+      .access-block{
+        .access-options{
+          .access-option{
+            gap: 5px;
+
+            .radio-input{
+              margin-right: 0px;
+            }
+
+            .radio-label{
+              font-size: 12px;
+              line-height: 18px;
+            }
+          }
+        }
+      }
+    }
+  }
 }

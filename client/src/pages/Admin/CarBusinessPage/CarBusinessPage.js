@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import AddBusinessTypeModal from '../../../components/Modal/Admin/AddBusinessTypeModal/AddBusinessTypeModal';
 import './CarBusinessPage.css';
 import { adminFetch } from '../../../api/adminFetch';
+import { API_BASE_URL } from '../../../api/api';
 import { toast } from 'sonner';
 import EditBusinessTypeModal from '../../../components/Modal/Admin/EditBusinessTypeModal/EditBusinessTypeModal';
 
@@ -21,7 +22,7 @@ const CarBusiness = () => {
         setLoading(true);
 
         try {
-            const businessTypeRes = await adminFetch('/api/admin/businessTypes', {
+            const businessTypeRes = await adminFetch(`${API_BASE_URL}/admin/businessTypes`, {
                 method: 'GET',
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -47,7 +48,7 @@ const CarBusiness = () => {
         const token = localStorage.getItem('adminToken');
 
         try {
-            const response = await adminFetch('/api/admin/businessTypes', {
+            const response = await adminFetch(`${API_BASE_URL}/admin/businessTypes`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',

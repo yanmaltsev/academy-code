@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
+import { API_BASE_URL } from '../../../../api/api';
 import './CourseReportPage.css';
 import Icon from '../../../../components/UI/Icon/Icon';
 import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
@@ -49,7 +50,7 @@ const CourseReportPage = () => {
   const loadCourseData = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/courses/${id}/with-progress`, {
+      const response = await fetch(`${API_BASE_URL}/courses/${id}/with-progress`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -73,7 +74,7 @@ const CourseReportPage = () => {
   const loadCourseActivity = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/courses/${id}/activity`, {
+      const response = await fetch(`${API_BASE_URL}/courses/${id}/activity`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,

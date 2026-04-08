@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './EditPositionsModal.css';
 import Icon from '../../../UI/Icon/Icon';
 import { adminFetch } from '../../../../api/adminFetch';
+import { API_BASE_URL } from '../../../../api/api';
 import { toast } from 'sonner';
 
 const EditPositionsModal = ({ isOpen, onClose, positionId, onPositionUpdated }) => {
@@ -15,7 +16,7 @@ const EditPositionsModal = ({ isOpen, onClose, positionId, onPositionUpdated }) 
             if (!isOpen || !positionId) return;
 
             try {
-                const positionsRes = await adminFetch(`/api/admin/positions?id=${positionId}`, {
+                const positionsRes = await adminFetch(`${API_BASE_URL}/admin/positions?id=${positionId}`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -45,7 +46,7 @@ const EditPositionsModal = ({ isOpen, onClose, positionId, onPositionUpdated }) 
         e.preventDefault();
 
         try {
-            const response = await adminFetch('/api/admin/positions', {
+            const response = await adminFetch(`${API_BASE_URL}/admin/positions`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

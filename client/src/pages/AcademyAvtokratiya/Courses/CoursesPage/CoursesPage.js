@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import AssignCourseModal from '../../../../components/Modal/AcademyAvtokratiya/AssignCourseModal/AssignCourseModal';
 import Icon from '../../../../components/UI/Icon/Icon';
+import { API_BASE_URL } from '../../../../api/api';
 import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
 import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
 import './CoursesPage.css';
@@ -82,7 +83,7 @@ const CoursesPage = () => {
       const token = localStorage.getItem('token');
       if (!token) return;
 
-      const response = await fetch('/api/user/favorites', {
+      const response = await fetch(`${API_BASE_URL}/user/favorites`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -113,7 +114,7 @@ const CoursesPage = () => {
 
       loadFavoriteCourses();
       
-      const url = new URL(`/api/courses/position`, window.location.origin);
+      const url = new URL(`${API_BASE_URL}/courses/position`, window.location.origin);
       
       if (search.trim()) {
         url.searchParams.append('search', search);
@@ -163,7 +164,7 @@ const CoursesPage = () => {
  const loadTypesBusiness = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/courses/types-business', {
+      const response = await fetch(`${API_BASE_URL}/courses/types-business`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -188,9 +189,9 @@ const CoursesPage = () => {
   const loadPositions = async () => {
     try {
       const token = localStorage.getItem('token');
-      let responseApi = '/api/user/positions';
+      let responseApi = `${API_BASE_URL}/user/positions`;
       if (isLPR){
-        responseApi = '/api/employees/positions';
+        responseApi = `${API_BASE_URL}/employees/positions`;
       }
       const response = await fetch(responseApi, {
         method: 'GET',
@@ -224,7 +225,7 @@ const CoursesPage = () => {
         return;
       }
       
-      const response = await fetch(`/api/user/progress`, {
+      const response = await fetch(`${API_BASE_URL}/user/progress`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -409,7 +410,7 @@ const CoursesPage = () => {
       const token = localStorage.getItem('token');
       const isFavorite = favoriteCourses.includes(courseId);
 
-      const response = await fetch(`/api/user/favorites/${courseId}`, {
+      const response = await fetch(`${API_BASE_URL}/user/favorites/${courseId}`, {
         method: isFavorite ? 'DELETE' : 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

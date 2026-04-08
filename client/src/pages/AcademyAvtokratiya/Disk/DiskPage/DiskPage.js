@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './DiskPage.css';
+import { API_BASE_URL } from '../../../../api/api';
 import Icon from '../../../../components/UI/Icon/Icon';
 import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
 import AddFolderModal from '../../../../components/Modal/AcademyAvtokratiya/AddFolderModal/AddFolderModal';
@@ -163,7 +164,7 @@ const DiskPage = () => {
     const loadDiskSize = useCallback(async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch('/api/disk/size', {
+            const response = await fetch(`${API_BASE_URL}/disk/size`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -183,7 +184,7 @@ const DiskPage = () => {
     const loadUserAccess = useCallback(async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch('/api/user/access', {
+            const response = await fetch(`${API_BASE_URL}/user/access`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -235,8 +236,8 @@ const DiskPage = () => {
         try {
             const token = localStorage.getItem('token');
             const url = folderId 
-                ? `/api/disk/folder/${folderId}`
-                : `/api/disk/folder`;
+                ? `${API_BASE_URL}/disk/folder/${folderId}`
+                : `${API_BASE_URL}/disk/folder`;
                 
             const response = await fetch(url, {
                 headers: {
@@ -275,8 +276,8 @@ const DiskPage = () => {
 
             const url =
                 draggedItem.type === 'folder'
-                    ? `/api/disk/folder/${draggedItem.id}/move`
-                    : `/api/disk/file/${draggedItem.id}/move`;
+                    ? `${API_BASE_URL}/disk/folder/${draggedItem.id}/move`
+                    : `${API_BASE_URL}/disk/file/${draggedItem.id}/move`;
 
             const body =
                 draggedItem.type === 'folder'
@@ -322,7 +323,7 @@ const DiskPage = () => {
         while (currentId) {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch(`/api/disk/folder/${currentId}`, {
+                const response = await fetch(`${API_BASE_URL}/disk/folder/${currentId}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const data = await response.json();
@@ -405,7 +406,7 @@ const DiskPage = () => {
                     formData.append('folderId', currentFolder.id);
                 }
                 
-                const response = await fetch(`/api/disk/file`, {
+                const response = await fetch(`${API_BASE_URL}/disk/file`, {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`
@@ -456,7 +457,7 @@ const DiskPage = () => {
         
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/disk/folder/${folderId}`, {
+            const response = await fetch(`${API_BASE_URL}/disk/folder/${folderId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -487,7 +488,7 @@ const DiskPage = () => {
         
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/disk/file/${fileId}`, {
+            const response = await fetch(`${API_BASE_URL}/disk/file/${fileId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -509,7 +510,7 @@ const DiskPage = () => {
     const downloadFile = async (fileId, fileName) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/disk/file/${fileId}/download`, {
+            const response = await fetch(`${API_BASE_URL}/disk/file/${fileId}/download`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -541,7 +542,7 @@ const DiskPage = () => {
         try {
             const token = localStorage.getItem('token');
             const response = await fetch(
-                `/api/disk/search?query=${encodeURIComponent(searchQuery)}`,
+                `${API_BASE_URL}/disk/search?query=${encodeURIComponent(searchQuery)}`,
                 {
                     headers: { 'Authorization': `Bearer ${token}` }
                 }

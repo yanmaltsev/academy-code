@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './FooterUser.css';
 import Icon from '../../../../UI/Icon/Icon';
+import { API_BASE_URL } from '../../../../../api/api';
 import { Link, useLocation } from 'react-router-dom';
 
 const FooterUser = () => {
@@ -14,7 +15,7 @@ const FooterUser = () => {
         const loadUserAccess = async () => {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch('/api/user/access', {
+                const response = await fetch(`${API_BASE_URL}/user/access`, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -103,7 +104,7 @@ const FooterUser = () => {
     const menuItems = [
         { path: '/', icon: 'main', label: 'Главная', pageId: null, requireLpr: false }, // Главная доступна всем
         { path: '/courses', icon: 'education', label: 'Обучение', pageId: null, requireLpr: false }, // Обучение доступно всем
-        { path: '/avtokratiya', icon: 'avtokratiya', label: 'Автократия', pageId: null, requireLpr: true }, // Автократия только для LPR
+        { path: '/avtokratiya', icon: 'avtokratiya', label: 'Автократия', pageId: 3, requireLpr: false },
         { path: '/disk', icon: 'disk', label: 'Диск', pageId: 1, requireLpr: false },
         { path: '/employees', icon: 'employees', label: 'Сотрудники', pageId: 2, requireLpr: false },
     ];

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './FeedbackModal.css';
 import Icon from '../../../UI/Icon/Icon';
+import { API_BASE_URL } from '../../../../api/api';
 
 const FeedbackModal = ({ isOpen, onClose, userId }) => {
   const [feedbackType, setFeedbackType] = useState(1); // 1 для обратной связи, 2 для тем курсов
@@ -21,7 +22,7 @@ const FeedbackModal = ({ isOpen, onClose, userId }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/platform/feedback', {
+      const response = await fetch(`${API_BASE_URL}/platform/feedback`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

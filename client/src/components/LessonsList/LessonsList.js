@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../../api/api';
 import './LessonsList.css';
 
 const LessonsList = ({ categoryId, categoryName, basePath }) => {
@@ -37,7 +38,7 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
                 const token = localStorage.getItem('token');
                 
                 // Формируем URL с категорией
-                let url = '/api/lessons';
+                let url = `${API_BASE_URL}/lessons`;
                 if (categoryId) {
                     url += `?category=${categoryId}`;
                 }

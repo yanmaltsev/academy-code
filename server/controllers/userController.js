@@ -594,6 +594,13 @@ const getLastCourse = async (req, res) => {
     [courseId, userId]
   );
 
+  if (courseQuery.rows.length === 0) {
+    return res.json({
+      success: false,
+      message: 'Курс не найден или обучение не начато'
+    });
+  }
+
   const course = courseQuery.rows[0];
     
   const roundToHalfHour = (seconds) => {

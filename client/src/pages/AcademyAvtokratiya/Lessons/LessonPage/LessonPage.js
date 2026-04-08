@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import './LessonPage.css';
+import { API_BASE_URL } from '../../../../api/api';
 import Icon from '../../../../components/UI/Icon/Icon';
 import CourseContent from '../../../../components/CourseContent/CourseContent';
 import ContentMenuModal from '../../../../components/Modal/AcademyAvtokratiya/ContentMenuModal/ContentMenuModal';
@@ -84,7 +85,7 @@ const LessonPage = () => {
         if (additionalTime > 0) {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch(`/api/lessons/${lessonId}/progress`, {
+                const response = await fetch(`${API_BASE_URL}/lessons/${lessonId}/progress`, {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -118,7 +119,7 @@ const LessonPage = () => {
                 // Отправляем запрос на установку viewing=true
                 try {
                     const token = localStorage.getItem('token');
-                    const response = await fetch(`/api/lessons/${lessonId}/progress`, {
+                    const response = await fetch(`${API_BASE_URL}/lessons/${lessonId}/progress`, {
                         method: 'POST',
                         headers: {
                             'Authorization': `Bearer ${token}`,
@@ -460,7 +461,7 @@ const LessonPage = () => {
             const additionalTime = totalWatchedTimeRef.current - initialServerTimeRef.current;
             if (additionalTime > 0) {
                 const token = localStorage.getItem('token');
-                fetch(`/api/lessons/${lessonId}/progress`, {
+                fetch(`${API_BASE_URL}/lessons/${lessonId}/progress`, {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -502,7 +503,7 @@ const LessonPage = () => {
         const loadLesson = async (id) => {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch(`/api/lessons/${id}`, {
+                const response = await fetch(`${API_BASE_URL}/lessons/${id}`, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -612,7 +613,7 @@ const LessonPage = () => {
     const loadCourseData = async (id) => {
         try {
             const token = localStorage.getItem('token');
-            const courseResponse = await fetch(`/api/courses/${id}`, {
+            const courseResponse = await fetch(`${API_BASE_URL}/courses/${id}`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -659,7 +660,7 @@ const LessonPage = () => {
 
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/lessons/${lessonId}/progress`, {
+            const response = await fetch(`${API_BASE_URL}/lessons/${lessonId}/progress`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,

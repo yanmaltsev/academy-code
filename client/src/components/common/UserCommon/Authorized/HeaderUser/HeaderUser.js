@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import ProfileModal from '../../../../Modal/AcademyAvtokratiya/ProfileModal/ProfileModal';
 import FeedbackModal from '../../../../Modal/AcademyAvtokratiya/FeedbackModal/FeedbackModal';
 import Icon from '../../../../UI/Icon/Icon';
+import { API_BASE_URL } from '../../../../../api/api';
 import './HeaderUser.css';
 
 const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
@@ -13,7 +14,6 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   const [userProfile, setUserProfile] = useState(null);
   const [remainingDays, setRemainingDays] = useState(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-  const [pageAccess, setPageAccess] = useState({});
   const profileDropdownRef = useRef(null);
 
   const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
@@ -31,7 +31,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   const loadUserProfile = async (userData) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/profile', {
+      const response = await fetch(`${API_BASE_URL}/user/profile`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -53,7 +53,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   const loadUserAccess = async (userId) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/user/access`, {
+      const response = await fetch(`${API_BASE_URL}/user/access`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -67,7 +67,6 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
         data.access.forEach(item => {
           accessMap[item.id_page] = item.id_access;
         });
-        setPageAccess(accessMap);
       }
     } catch (error) {
       console.error('Ошибка загрузки прав доступа:', error);
@@ -96,7 +95,6 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
     localStorage.removeItem('token');
     setUser(null);
     setUserProfile(null);
-    setPageAccess({});
     closeProfileDropdown();
     window.location.href = '/';
   };

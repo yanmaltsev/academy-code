@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './AdminDashboardPage.css';
 import { adminFetch } from '../../../api/adminFetch';
+import { API_BASE_URL } from '../../../api/api';
 
 const AdminDashboard = () => {
     const navigate = useNavigate();
@@ -32,7 +33,7 @@ const AdminDashboard = () => {
             try {
 
                 // Обращение к инфе о пользователях
-                const countRes = await adminFetch('/api/admin/usersCount', {
+                const countRes = await adminFetch(`${API_BASE_URL}/admin/usersCount`, {
                     headers: {
                         Authorization: `Bearer ${token}`
                     }
@@ -49,7 +50,7 @@ const AdminDashboard = () => {
                 }
 
                 // Обращение к инфе о компаниях
-                const companyRes = await adminFetch('/api/admin/companyCount', {
+                const companyRes = await adminFetch(`${API_BASE_URL}/admin/companyCount`, {
                     headers: {
                         Authorization: `Bearer ${token}`
                     }
@@ -61,7 +62,7 @@ const AdminDashboard = () => {
                 }
 
                 // Обращение к инфе об обучении
-                const coursesRes = await adminFetch('/api/admin/educationCount', {
+                const coursesRes = await adminFetch(`${API_BASE_URL}/admin/educationCount`, {
                     headers: {
                         Authorization: `Bearer ${token}`
                     }

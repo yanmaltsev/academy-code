@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import './AdditionalMaterialsPage.css';
+import { API_BASE_URL } from '../../../../api/api';
 import Icon from '../../../../components/UI/Icon/Icon';
 import CourseContent from '../../../../components/CourseContent/CourseContent';
 import ContentMenuModal from '../../../../components/Modal/AcademyAvtokratiya/ContentMenuModal/ContentMenuModal';
@@ -45,7 +46,7 @@ const AdditionalMaterialsPage = () => {
         const loadFiles = async (id) => {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch(`/api/courses/${id}/additional-materials`, {
+                const response = await fetch(`${API_BASE_URL}/courses/${id}/additional-materials`, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './AddEmployeeModal.css';
+import { API_BASE_URL } from '../../../../api/api';
 import Icon from '../../../UI/Icon/Icon';
 
 const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
@@ -18,10 +19,17 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [quantity, setQuantity] = useState(0);
 
+  // ID должностей руководителя
+  const DIRECTOR_POSITION_IDS = [4, 5]; // Руководитель id=4 и id=5
+
+  // Проверяем, есть ли среди выбранных должностей руководитель
+  const hasDirectorPosition = formData.selectedPositions.some(id => DIRECTOR_POSITION_IDS.includes(id));
+
   // Группируем страницы по категориям
   const groupedPages = {
-    'Диски': pages.filter(page => page.name === 'Диски' || page.name === 'Диск'),
-    'Сотрудники': pages.filter(page => page.name === 'Сотрудники' || page.name === 'Сотрудник'),
+    'Диск': pages.filter(page => page.name === 'Диск'),
+    'Сотрудники': pages.filter(page => page.name === 'Сотрудники'),
+    'Автократия': pages.filter(page => page.name === 'Автократия'),
   };
 
   // Загружаем должности и страницы при открытии модального окна
@@ -47,7 +55,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   const loadPositions = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees/positions', {
+      const response = await fetch(`${API_BASE_URL}/employees/positions`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -73,7 +81,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   const loadPages = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/platform/pages', {
+      const response = await fetch(`${API_BASE_URL}/platform/pages`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -93,7 +101,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   const loadQuantityEmployees = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees/quantity', {
+      const response = await fetch(`${API_BASE_URL}/employees/quantity`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -128,9 +136,25 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
         ? prev.selectedPositions.filter(id => id !== positionId)
         : [...prev.selectedPositions, positionId];
       
+      // Проверяем, был ли выбран руководитель и стал ли не выбран
+      const wasDirectorSelected = prev.selectedPositions.some(id => DIRECTOR_POSITION_IDS.includes(id));
+      const isDirectorSelectedNow = newSelectedPositions.some(id => DIRECTOR_POSITION_IDS.includes(id));
+      
+      let newPageAccess = { ...prev.pageAccess };
+      
+      // Если руководитель был выбран, а теперь не выбран - удаляем права доступа к Автократии
+      if (wasDirectorSelected && !isDirectorSelectedNow) {
+        // Находим страницу Автократии
+        const avtokratiyaPage = pages.find(page => page.name === 'Автократия');
+        if (avtokratiyaPage) {
+          delete newPageAccess[avtokratiyaPage.id];
+        }
+      }
+      
       return {
         ...prev,
-        selectedPositions: newSelectedPositions
+        selectedPositions: newSelectedPositions,
+        pageAccess: newPageAccess
       };
     });
   };
@@ -157,43 +181,48 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   };
 
   // Функция для рендера блока доступа для страницы
-  const renderAccessBlock = (page) => {
+  const renderAccessBlock = (page, disabled = false, hideModify = false) => {
     const currentAccess = formData.pageAccess[page.id];
     
     return (
       <div key={page.id} className="access-block">
         <div className="access-block-title">{page.name}</div>
         <div className="access-options">
-          <label className="access-option">
+          <label className={`access-option ${disabled ? 'disabled' : ''}`}>
             <input
               type="radio"
               name={`page-${page.id}`}
               checked={!currentAccess}
               onChange={() => handleAccessChange(page.id, null)}
               className="radio-input"
+              disabled={disabled}
             />
             <span className="radio-label">Нет доступа</span>
           </label>
-          <label className="access-option">
+          <label className={`access-option ${disabled ? 'disabled' : ''}`}>
             <input
               type="radio"
               name={`page-${page.id}`}
               checked={currentAccess === 1}
               onChange={() => handleAccessChange(page.id, 1)}
               className="radio-input"
+              disabled={disabled}
             />
             <span className="radio-label">Просмотр</span>
           </label>
-          <label className="access-option">
-            <input
-              type="radio"
-              name={`page-${page.id}`}
-              checked={currentAccess === 2}
-              onChange={() => handleAccessChange(page.id, 2)}
-              className="radio-input"
-            />
-            <span className="radio-label">Изменение</span>
-          </label>
+          {!hideModify && (
+            <label className={`access-option ${disabled ? 'disabled' : ''}`}>
+              <input
+                type="radio"
+                name={`page-${page.id}`}
+                checked={currentAccess === 2}
+                onChange={() => handleAccessChange(page.id, 2)}
+                className="radio-input"
+                disabled={disabled}
+              />
+              <span className="radio-label">Изменение</span>
+            </label>
+          )}
         </div>
       </div>
     );
@@ -220,7 +249,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees', {
+      const response = await fetch(`${API_BASE_URL}/employees`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -381,17 +410,24 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
 
             <span className='section-title'>Доступы</span>
             <div className="access-container">
-              {/* Диски */}
-              {groupedPages['Диски'] && groupedPages['Диски'].length > 0 && (
+              {/* Диск - доступен всем */}
+              {groupedPages['Диск'] && groupedPages['Диск'].length > 0 && (
                 <>
-                  {groupedPages['Диски'].map(page => renderAccessBlock(page))}
+                  {groupedPages['Диск'].map(page => renderAccessBlock(page, false))}
                 </>
               )}
 
-              {/* Сотрудники */}
+              {/* Сотрудники - доступен всем */}
               {groupedPages['Сотрудники'] && groupedPages['Сотрудники'].length > 0 && (
                 <>
-                  {groupedPages['Сотрудники'].map(page => renderAccessBlock(page))}
+                  {groupedPages['Сотрудники'].map(page => renderAccessBlock(page, false))}
+                </>
+              )}
+
+              {/* Автократия - доступен только для руководителей */}
+              {groupedPages['Автократия'] && groupedPages['Автократия'].length > 0 && (
+                <>
+                  {groupedPages['Автократия'].map(page => renderAccessBlock(page, !hasDirectorPosition, true))}
                 </>
               )}
             </div>

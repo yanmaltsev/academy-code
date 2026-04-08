@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './AuthModal.css';
 import Icon from '../../../UI/Icon/Icon';
+import { API_BASE_URL } from '../../../../api/api';
 
 const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => {
     const [userType, setUserType] = useState('lpr');
@@ -30,7 +31,7 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => {
         setError('');
 
         try {
-            const response = await fetch('/api/auth/login', {
+            const response = await fetch(`${API_BASE_URL}/auth/login`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

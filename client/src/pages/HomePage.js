@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './HomePage.css';
+import { API_BASE_URL } from '../api/api';
 import Icon from '../components/UI/Icon/Icon';
 import CircularProgress from '../components/UI/CircularProgress/CircularProgress';
 import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
@@ -76,7 +77,7 @@ const HomePage = () => {
   const loadBirthdays = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/employees/employee-birthdays`, {
+      const response = await fetch(`${API_BASE_URL}/employees/employee-birthdays`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -97,7 +98,7 @@ const HomePage = () => {
   const loadCourse = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/user/last-course`, {
+      const response = await fetch(`${API_BASE_URL}/user/last-course`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -118,7 +119,7 @@ const HomePage = () => {
   const loadStats = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/user/stats`, {
+      const response = await fetch(`${API_BASE_URL}/user/stats`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -139,7 +140,7 @@ const HomePage = () => {
    const loadRating = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/employees/employee-rating`, {
+      const response = await fetch(`${API_BASE_URL}/employees/employee-rating`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,

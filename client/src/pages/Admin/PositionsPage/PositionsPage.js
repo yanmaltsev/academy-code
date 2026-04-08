@@ -2,6 +2,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import './PositionsPage.css';
 import { adminFetch } from '../../../api/adminFetch';
+import { API_BASE_URL } from '../../../api/api';
 import AddPositionsModal from '../../../components/Modal/Admin/AddPositionsModal/AddPositionsModal';
 import EditPositionsModal from '../../../components/Modal/Admin/EditPositionsModal/EditPositionsModal';
 import { toast } from 'sonner';
@@ -19,7 +20,7 @@ const Positions = () => {
         setLoading(true);
 
         try {
-            const positionsRes = await adminFetch('/api/admin/positions', {
+            const positionsRes = await adminFetch(`${API_BASE_URL}/admin/positions`, {
                 method: 'GET',
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -45,7 +46,7 @@ const Positions = () => {
         const token = localStorage.getItem('adminToken');
 
         try {
-            const response = await adminFetch('/api/admin/positions', {
+            const response = await adminFetch(`${API_BASE_URL}/admin/positions`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',

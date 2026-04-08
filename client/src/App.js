@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 import Layout from './components/common/UserCommon/Layout/Layout';
 import AdminLayout from './components/common/AdminCommon/AdminLayout/AdminLayout';
+import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
 
 import HomePage from './pages/HomePage';
 import TermsPage from './pages/TermsPage';
@@ -90,51 +91,156 @@ function App() {
           <Route path="/terms" element={<Layout><TermsPage /></Layout>} />
           <Route path="/privacy" element={<Layout><PrivacyPolicyPage /></Layout>} />
           <Route path="/join" element={<Layout><JoinCommunityPage /></Layout>} />
+          
           <Route path="/employees" element={<Layout><EmployeesPage /></Layout>} />
           <Route path="/employees/:employeeId" element={<Layout><EmployeePage /></Layout>} />
 
           <Route path="/courses" element={<Layout><CoursesPage /></Layout>} />
-          <Route path="/avtokratiya/courses" element={<Layout><CoursesPage /></Layout>} />
 
           <Route path="/course/:courseId" element={<Layout><CoursePage /></Layout>} />
-          <Route path="/avtokratiya/course/:courseId" element={<Layout><CoursePage /></Layout>} />
 
           <Route path="/course/:courseId/lesson/:lessonId" element={<Layout><LessonPage /></Layout>} />
-          <Route path="/avtokratiya/course/:courseId/lesson/:lessonId" element={<Layout><LessonPage /></Layout>} />
 
           <Route path="/additional-materials/:courseId" element={<Layout><AdditionalMaterialsPage /></Layout>} />
-          <Route path="/avtokratiya/additional-materials/:courseId" element={<Layout><AdditionalMaterialsPage /></Layout>} />
 
           <Route path="/course/:courseId/test/:lessonId" element={<Layout><TestPage /></Layout>} />
-          <Route path="/avtokratiya/course/:courseId/test/:lessonId" element={<Layout><TestPage /></Layout>} />
 
           <Route path="/course/:courseId/report" element={<Layout><CourseReportPage /></Layout>} />
-          <Route path="/avtokratiya/course/:courseId/report" element={<Layout><CourseReportPage /></Layout>} />
 
           <Route path="/disk" element={<Layout><DiskPage /></Layout>} />
-          <Route path="/disk/folder/:folderId" element={<Layout><DiskPage /></Layout>} />
+          <Route path="/disk/folder/:folderId" element={<Layout><DiskPage /></Layout> } />
 
-          <Route path="/avtokratiya" element={<Layout><AvtokratiyaPage /></Layout>} />
-          <Route path="/avtokratiya/club" element={<Layout><ClubPage /></Layout>} />
-
-          <Route path="/avtokratiya/fm" element={<Layout><MaterialsPage /></Layout>} />
-          <Route path="/avtokratiya/fm/:materialId" element={<Layout><MaterialPage /></Layout>} />
-
-          <Route path="/avtokratiya/materials" element={<Layout><MaterialsPage /></Layout>} />
-          <Route path="/avtokratiya/materials/:materialId" element={<Layout><MaterialPage /></Layout>} />
-
-          <Route path="/avtokratiya/books" element={<Layout><MaterialsPage /></Layout>} />
-          <Route path="/avtokratiya/books/:materialId" element={<Layout><MaterialPage /></Layout>} />
-
-          <Route path="/avtokratiya/masterclass" element={<Layout><LessonsPage /></Layout>} />
-          <Route path="/avtokratiya/live" element={<Layout><LessonsPage /></Layout>} />
-          <Route path="/avtokratiya/lectures" element={<Layout><LessonsPage /></Layout>} />
-          <Route path="/avtokratiya/analysis" element={<Layout><LessonsPage /></Layout>} />
-
-          <Route path="/avtokratiya/masterclass/:lessonId" element={<Layout><LessonPage /></Layout>} />
-          <Route path="/avtokratiya/live/:lessonId" element={<Layout><LessonPage /></Layout>} />
-          <Route path="/avtokratiya/lectures/:lessonId" element={<Layout><LessonPage /></Layout>} />
-          <Route path="/avtokratiya/analysis/:lessonId" element={<Layout><LessonPage /></Layout>} />
+          <Route path="/avtokratiya" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><AvtokratiyaPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/courses" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><CoursesPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/course/:courseId" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><CoursePage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/course/:courseId/lesson/:lessonId" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><LessonPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/additional-materials/:courseId" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><AdditionalMaterialsPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/course/:courseId/test/:lessonId" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><TestPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/course/:courseId/report" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><CourseReportPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/club" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><ClubPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/fm" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><MaterialsPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/fm/:materialId" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><MaterialPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/materials" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><MaterialsPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/materials/:materialId" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><MaterialPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/books" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><MaterialsPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/books/:materialId" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><MaterialPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/masterclass" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><LessonsPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/live" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><LessonsPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/lectures" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><LessonsPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/analysis" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><LessonsPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/masterclass/:lessonId" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><LessonPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/live/:lessonId" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><LessonPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/lectures/:lessonId" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><LessonPage /></Layout>
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/avtokratiya/analysis/:lessonId" element={
+            <ProtectedRoute pageId={3}>
+              <Layout><LessonPage /></Layout>
+            </ProtectedRoute>
+          } />
 
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/admin" element={<AdminLayout><AdminDashboardPage /></AdminLayout>} />

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import './CompaniesPage.css';
 import { adminFetch } from '../../../api/adminFetch';
+import { API_BASE_URL } from '../../../api/api';
 import CheckEmployeesModal from '../../../components/Modal/Admin/CheckEmployeesModal/CheckEmployeesModal';
 
 const ITEMS_PER_PAGE = 15;
@@ -36,7 +37,7 @@ const Companies = () => {
 
         try {
             const encodedSearch = encodeURIComponent(debouncedSearch);
-            const companiesRes = await adminFetch(`/api/company/?search=${encodedSearch}`, {
+            const companiesRes = await adminFetch(`${API_BASE_URL}/company/?search=${encodedSearch}`, {
                 method: 'GET',
                 headers: {
                     Authorization: `Bearer ${token}`,

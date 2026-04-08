@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './EditBusinessTypeModal.css';
 import Icon from '../../../UI/Icon/Icon'
 import { adminFetch } from '../../../../api/adminFetch';
+import { API_BASE_URL } from '../../../../api/api';
 import { toast } from 'sonner';
 
 const EditBusinessTypeModal = ({ isOpen, onClose, businessTypeId, onBusinessTypeUpdated }) => {
@@ -13,7 +14,7 @@ const EditBusinessTypeModal = ({ isOpen, onClose, businessTypeId, onBusinessType
             if (!isOpen || !businessTypeId) return;
 
             try {
-                const businessTypeRes = await adminFetch(`/api/admin/businessTypes?id=${businessTypeId}`, {
+                const businessTypeRes = await adminFetch(`${API_BASE_URL}/admin/businessTypes?id=${businessTypeId}`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -41,7 +42,7 @@ const EditBusinessTypeModal = ({ isOpen, onClose, businessTypeId, onBusinessType
         e.preventDefault();
 
         try {
-            const response = await adminFetch('/api/admin/businessTypes', {
+            const response = await adminFetch(`${API_BASE_URL}/admin/businessTypes`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

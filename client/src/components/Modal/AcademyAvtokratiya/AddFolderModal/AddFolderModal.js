@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './AddFolderModal.css';
+import { API_BASE_URL } from '../../../../api/api';
 import Icon from '../../../UI/Icon/Icon';
 
 const AddFolderModal = ({ isOpen, onClose, onFolderAdded, currentFolder }) => {
@@ -27,7 +28,7 @@ const AddFolderModal = ({ isOpen, onClose, onFolderAdded, currentFolder }) => {
 
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/disk/folder`, {
+            const response = await fetch(`${API_BASE_URL}/disk/folder`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,

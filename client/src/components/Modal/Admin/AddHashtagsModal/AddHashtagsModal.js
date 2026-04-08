@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import './AddHashtagsModal.css';
 import Icon from '../../../UI/Icon/Icon';
 import { adminFetch } from '../../../../api/adminFetch';
+import { API_BASE_URL } from '../../../../api/api';
 import { toast } from 'sonner';
 
 const AddHashtag = ({ isOpen, onClose, onHashtagAdded }) => {
@@ -12,7 +13,7 @@ const AddHashtag = ({ isOpen, onClose, onHashtagAdded }) => {
         e.preventDefault();
 
         try {
-            const response = await adminFetch('/api/admin/hashtags', {
+            const response = await adminFetch(`${API_BASE_URL}/admin/hashtags`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

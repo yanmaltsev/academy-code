@@ -9,9 +9,14 @@ import Icon from '../../../UI/Icon/Icon';
 
 const Layout = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
+  
+  // Загружаем сохранённое состояние из localStorage
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    const saved = localStorage.getItem('sidebarCollapsed');
+    return saved === 'true';
+  });
 
   useEffect(() => {
     const handleResize = () => {
@@ -30,7 +35,9 @@ const Layout = ({ children }) => {
     if (isMobile) {
       setIsMobileMenuOpen(!isMobileMenuOpen);
     } else {
-      setIsSidebarCollapsed(!isSidebarCollapsed);
+      const newState = !isSidebarCollapsed;
+      setIsSidebarCollapsed(newState);
+      localStorage.setItem('sidebarCollapsed', newState); // Сохраняем
     }
   };
 

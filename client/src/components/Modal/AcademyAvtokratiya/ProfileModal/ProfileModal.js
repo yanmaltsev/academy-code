@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './ProfileModal.css';
 import Icon from '../../../UI/Icon/Icon';
+import { API_BASE_URL } from '../../../../api/api';
 
 const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   const navigate = useNavigate();
@@ -43,7 +44,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/profile', {
+      const response = await fetch(`${API_BASE_URL}/user/profile`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -112,7 +113,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
       console.log('Отправляемые данные:', updateData);
 
-      const response = await fetch('/api/user/profile', {
+      const response = await fetch(`${API_BASE_URL}/user/profile`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -175,7 +176,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     try {
       // Проверяем, есть ли у пользователя chat_id
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/check-telegram-chat', {
+      const response = await fetch(`${API_BASE_URL}/user/check-telegram-chat`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -219,7 +220,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/password/request-change', {
+      const response = await fetch(`${API_BASE_URL}/user/password/request-change`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -258,7 +259,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/password/confirm-change', {
+      const response = await fetch(`${API_BASE_URL}/user/password/confirm-change`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AddEmployeeModal from '../../../../components/Modal/AcademyAvtokratiya/AddEmployeeModal/AddEmployeeModal';
 import EditEmployeeModal from '../../../../components/Modal/AcademyAvtokratiya/EditEmployeeModal/EditEmployeeModal';
-import CustomTooltip from '../../../../components/UI/CustomTooltip/CustomTooltip';
+import { API_BASE_URL } from '../../../../api/api';
 import Icon from '../../../../components/UI/Icon/Icon';
 import './EmployeesPage.css';
 
@@ -81,7 +81,7 @@ const EmployeesPage = () => {
   const loadUserAccess = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/access', {
+      const response = await fetch(`${API_BASE_URL}/user/access`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -173,7 +173,7 @@ const EmployeesPage = () => {
   const loadEmployees = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/employees', {
+      const response = await fetch(`${API_BASE_URL}/employees`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -281,7 +281,7 @@ const EmployeesPage = () => {
     if (window.confirm(`Вы уверены, что хотите уволить сотрудника ${employeeName}? Информация о сотруднике и весь его прогресс будет удален. Это действие нельзя отменить.`)) {
       try {
         const token = localStorage.getItem('token');
-        const response = await fetch(`/api/employees/${employee.id}`, {
+        const response = await fetch(`${API_BASE_URL}/employees/${employee.id}`, {
           method: 'DELETE',
           headers: {
             'Authorization': `Bearer ${token}`,

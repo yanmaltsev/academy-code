@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import './AddBusinessTypeModal.css';
 import Icon from '../../../UI/Icon/Icon';
 import { adminFetch } from '../../../../api/adminFetch';
+import { API_BASE_URL } from '../../../../api/api';
 import { toast } from 'sonner';
 
 const AddBusinessType = ({ isOpen, onClose, onBusinessTypeAdded }) => {
@@ -12,7 +13,7 @@ const AddBusinessType = ({ isOpen, onClose, onBusinessTypeAdded }) => {
         e.preventDefault();
 
         try {
-            const response = await adminFetch('/api/admin/businessTypes', {
+            const response = await adminFetch(`${API_BASE_URL}/admin/businessTypes`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

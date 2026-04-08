@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import Icon from '../../../../UI/Icon/Icon';
+import { API_BASE_URL } from '../../../../../api/api';
 import './Menu.css';
 
 const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileMenu }) => {
@@ -8,15 +9,17 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
     const [userAccess, setUserAccess] = useState([]);
     const [isLprOrDirector, setIsLprOrDirector] = useState(false);
     const [accessLoaded, setAccessLoaded] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
 
     // Загружаем доступы из localStorage при монтировании
     useEffect(() => {
         const loadUserAccess = async () => {
+            setLoading(true);
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch('/api/user/access', {
+                const response = await fetch(`${API_BASE_URL}/user/access`, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -42,6 +45,7 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
                 console.error('Ошибка загрузки прав доступа:', error);
             } finally {
                 setAccessLoaded(true);
+                setLoading(false);
             }
         };
 
@@ -113,12 +117,12 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
     const menuItems = [
         { path: '/', icon: 'main', label: 'Главная', pageId: null, requireLpr: false }, // Главная доступна всем
         { path: '/courses', icon: 'education', label: 'Обучение', pageId: null, requireLpr: false }, // Обучение доступно всем
-        { path: '/avtokratiya', icon: 'avtokratiya', label: 'Автократия', pageId: null, requireLpr: true }, // Автократия только для LPR
+        { path: '/avtokratiya', icon: 'avtokratiya', label: 'Автократия', pageId: 3, requireLpr: false },
         { path: '/disk', icon: 'disk', label: 'Диск', pageId: 1, requireLpr: false },
         { path: '/employees', icon: 'employees', label: 'Сотрудники', pageId: 2, requireLpr: false },
     ];
 
-    // Фильтруем пункты меню по доступам
+    // Фильтруем пункты меню по доступам (только после загрузки)
     const visibleMenuItems = accessLoaded 
         ? menuItems.filter(item => {
             // Проверка на LPR для Автократии
@@ -132,13 +136,37 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
             // Проверяем доступ к странице
             return hasAccessToPage(item.pageId);
         })
-        : menuItems; // Пока доступы не загружены, показываем все пункты
+        : []; // Пока доступы не загружены, показываем пустой массив (ничего не показываем)
 
     const handleLinkClick = () => {
         if (isMobile) {
             closeMobileMenu();
         }
     };
+
+    if (loading) {
+        return (
+            <div className={`sidebar 
+                ${isCollapsed ? 'collapsed' : ''} 
+                ${isMobile ? 'mobile' : ''} 
+                ${isMobileOpen ? 'mobile-open' : ''}
+            `}>
+                {!isMobile && (
+                    <div className="sidebar-header">
+                        {!isCollapsed && <img onClick={openMainPage} src={isAvtokratiyaPage ? "/images/logo_avtokratiya_light.svg" : "/images/logo_light.png"} alt="Автократия" height="32px"/>}
+                        {isCollapsed && <img onClick={openMainPage} src={isAvtokratiyaPage ? "/images/logo_avtokratiya_mini_light.svg" : "/images/logo_mini_light.svg"} alt="Автократия" height="32px"/>}
+                        <button className="sidebar-toggle" onClick={toggleSidebar}>
+                            <Icon url='/images/icons/sidebar.svg' width="36px" height="36px"/>
+                        </button>
+                    </div>
+                )}
+                <nav className="sidebar-nav">
+                    <div style={{marginTop:"15px"}}>
+                    </div>
+                </nav>
+            </div>
+        );
+    }
 
     return (
         <div className={`sidebar 

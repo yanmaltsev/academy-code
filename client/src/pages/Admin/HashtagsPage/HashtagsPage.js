@@ -2,6 +2,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import './HashtagsPage.css';
 import { adminFetch } from '../../../api/adminFetch';
+import { API_BASE_URL } from '../../../api/api';
 import { toast } from 'sonner';
 import AddHashtagsModal from '../../../components/Modal/Admin/AddHashtagsModal/AddHashtagsModal';
 import EditHashtagsModal from '../../../components/Modal/Admin/EditHashtagsModal/EditHashtagsModal';
@@ -22,7 +23,7 @@ const Hashtags = () => {
         setLoading(true);
 
         try {
-            const hashtagsRes = await adminFetch(`/api/admin/hashtags`, {
+            const hashtagsRes = await adminFetch(`${API_BASE_URL}/admin/hashtags`, {
                 method: 'GET',
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -49,7 +50,7 @@ const Hashtags = () => {
         const token = localStorage.getItem('adminToken');
 
         try {
-            const response = await adminFetch('/api/admin/hashtags', {
+            const response = await adminFetch(`${API_BASE_URL}/admin/hashtags`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',

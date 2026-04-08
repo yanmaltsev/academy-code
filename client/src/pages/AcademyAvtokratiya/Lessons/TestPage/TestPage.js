@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import CustomTooltip from '../../../../components/UI/CustomTooltip/CustomTooltip';
 import './TestPage.css';
+import { API_BASE_URL } from '../../../../api/api';
 import Icon from '../../../../components/UI/Icon/Icon';
 import CourseContent from '../../../../components/CourseContent/CourseContent';
 import ContentMenuModal from '../../../../components/Modal/AcademyAvtokratiya/ContentMenuModal/ContentMenuModal';
@@ -91,7 +92,7 @@ const TestPage = () => {
         try {
             const token = localStorage.getItem('token');
             // Загружаем данные теста и предыдущие результаты
-            const response = await fetch(`/api/tests/${id}`, {
+            const response = await fetch(`${API_BASE_URL}/tests/${id}`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -153,7 +154,7 @@ const TestPage = () => {
         setSubmitting(true);
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`/api/tests/${lessonId}/submit`, {
+            const response = await fetch(`${API_BASE_URL}/tests/${lessonId}/submit`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,

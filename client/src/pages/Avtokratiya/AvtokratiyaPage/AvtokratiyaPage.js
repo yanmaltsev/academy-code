@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Icon from '../../../components/UI/Icon/Icon';
+import { API_BASE_URL } from '../../../api/api';
 import './AvtokratiyaPage.css';
 
 const AvtokratiyaPage = () => {
@@ -45,7 +46,7 @@ const AvtokratiyaPage = () => {
     const loadCounts = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch('/api/platform/avtokratiya/counts', {
+            const response = await fetch(`${API_BASE_URL}/platform/avtokratiya/counts`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,

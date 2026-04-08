@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import CustomTooltip from '../../../../components/UI/CustomTooltip/CustomTooltip';
+import { API_BASE_URL } from '../../../../api/api';
 import CircularProgress from '../../../../components/UI/CircularProgress/CircularProgress';
 import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
 import Icon from '../../../../components/UI/Icon/Icon';
@@ -77,7 +77,7 @@ const EmployeesPage = () => {
   const loadUserAccess = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/user/access', {
+      const response = await fetch(`${API_BASE_URL}/user/access`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -134,7 +134,7 @@ const EmployeesPage = () => {
       const token = localStorage.getItem('token');
 
       // Загружаем информацию о сотруднике
-      const employeeResponse = await fetch(`/api/employees/${employeeId}`, {
+      const employeeResponse = await fetch(`${API_BASE_URL}/employees/${employeeId}`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -145,7 +145,7 @@ const EmployeesPage = () => {
       const employeeData = await employeeResponse.json();
       
       // Загружаем курсы
-      const coursesResponse = await fetch(`/api/employees/${employeeId}/courses-with-progress`, {
+      const coursesResponse = await fetch(`${API_BASE_URL}/employees/${employeeId}/courses-with-progress`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -156,7 +156,7 @@ const EmployeesPage = () => {
       const coursesData = await coursesResponse.json();
       
       // Загружаем активность
-      const activityResponse = await fetch(`/api/employees/${employeeId}/activity`, {
+      const activityResponse = await fetch(`${API_BASE_URL}/employees/${employeeId}/activity`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -167,7 +167,7 @@ const EmployeesPage = () => {
       const activityData = await activityResponse.json();
 
       // Загружаем неназначенные курсы
-      const unassignedResponse = await fetch(`/api/employees/${employeeId}/unassigned-courses`, {
+      const unassignedResponse = await fetch(`${API_BASE_URL}/employees/${employeeId}/unassigned-courses`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -204,7 +204,7 @@ const EmployeesPage = () => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/employees/${employeeId}/reset-progress`, {
+      const response = await fetch(`${API_BASE_URL}/employees/${employeeId}/reset-progress`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -234,7 +234,7 @@ const EmployeesPage = () => {
     try {
       const token = localStorage.getItem('token');
       
-      const response = await fetch('/api/courses/assign', {
+      const response = await fetch(`${API_BASE_URL}/courses/assign`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

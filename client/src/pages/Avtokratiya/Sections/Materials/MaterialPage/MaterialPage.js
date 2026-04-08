@@ -4,6 +4,7 @@ import Icon from '../../../../../components/UI/Icon/Icon';
 import BackNavigation from '../../../../../components/UI/BackNavigation/BackNavigation';
 import AudioPlayer from '../../../../../components/UI/AudioPlayer/AudioPlayer';
 import BookViewer from '../../../../../components/UI/BookViewer/BookViewer';
+import { API_BASE_URL } from '../../../../../api/api';
 import './MaterialPage.css';
 
 const MaterialPage = () => {
@@ -44,7 +45,7 @@ const MaterialPage = () => {
             try {
                 setLoading(true);
                 const token = localStorage.getItem('token');
-                const response = await fetch(`/api/materials/${materialId}`, {
+                const response = await fetch(`${API_BASE_URL}/materials/${materialId}`, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './EditHashtagsModal.css';
 import Icon from '../../../UI/Icon/Icon';
 import { adminFetch } from '../../../../api/adminFetch';
+import { API_BASE_URL } from '../../../../api/api';
 import { toast } from 'sonner';
 
 const EditHashtagModal = ({ isOpen, onClose, hashtagId, onHashtagUpdated }) => {
@@ -13,7 +14,7 @@ const EditHashtagModal = ({ isOpen, onClose, hashtagId, onHashtagUpdated }) => {
             if (!isOpen || !hashtagId) return;
 
             try {
-                const hashtagsRes = await adminFetch(`/api/admin/hashtags?id=${hashtagId}`, {
+                const hashtagsRes = await adminFetch(`${API_BASE_URL}/admin/hashtags?id=${hashtagId}`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -41,7 +42,7 @@ const EditHashtagModal = ({ isOpen, onClose, hashtagId, onHashtagUpdated }) => {
         e.preventDefault();
 
         try {
-            const response = await adminFetch('/api/admin/hashtags', {
+            const response = await adminFetch(`${API_BASE_URL}/admin/hashtags`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
