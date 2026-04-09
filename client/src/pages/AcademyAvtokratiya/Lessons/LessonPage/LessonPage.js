@@ -538,7 +538,7 @@ const LessonPage = () => {
                     setPresentationFiles(presentations);
                     setOtherFiles(others);
                     if (others.length === 0) {
-                        if (data.lesson.id_category === 4)
+                        if (data.lesson.abstract && data.lesson.abstract.trim() !== '')
                             setActiveTab('abstract');
                         else
                             setActiveTab('author');
@@ -743,13 +743,12 @@ const LessonPage = () => {
                 <BackNavigation 
                     text="Назад"
                     onClick={handleBack}
-                    extra_text={course?.name}
+                    extra_text={lesson?.id_category === 1 ? course?.name : lesson.name}
                     right_element={isMobile && lesson?.id_category === 1 && (
                         <div onClick={handleOpenMenu} style={{height: "40px"}}>
                             <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
                         </div>
                     )}
-                    h1={lesson?.id_category !== 1 && lesson.name}
                 />
                 <div className={lesson.id_category === 1 ? 'content-lesson-course' : 'content-lesson-course not-course'}>
                     <div className='content-lesson'>
@@ -821,6 +820,14 @@ const LessonPage = () => {
                                     Материалы
                                 </button>
                             )}
+                            {lesson?.abstract &&
+                                <button 
+                                    className={`tab-btn ${activeTab === 'abstract' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('abstract')}
+                                >
+                                    Описание
+                                </button>
+                            }
                             {lesson?.id_author &&
                                 <button 
                                     className={`tab-btn ${activeTab === 'author' ? 'active' : ''}`}
@@ -833,14 +840,6 @@ const LessonPage = () => {
                                     })()}
                                 </button>
                             }
-                            {lesson?.abstract &&
-                                <button 
-                                    className={`tab-btn ${activeTab === 'abstract' ? 'active' : ''}`}
-                                    onClick={() => setActiveTab('abstract')}
-                                >
-                                    Конспект
-                                </button>
-                            }  
                         </div>
 
                         {/* Контент табов */}
@@ -872,6 +871,13 @@ const LessonPage = () => {
                                 </div>
                             )}
 
+                            {lesson?.abstract && activeTab === 'abstract' && (
+                                <div className="tab-pane">
+                                    <span className='tab-title'>Описание</span>
+                                    <div className='abstract-section' dangerouslySetInnerHTML={{ __html: lesson?.abstract }}></div>
+                                </div>
+                            )}
+
                             {lesson?.id_author && activeTab === 'author' && (
                                 <div className="tab-pane">
                                     <span className='tab-title'>{(() => {
@@ -894,13 +900,6 @@ const LessonPage = () => {
                                             <span>{lesson?.author_description}</span>
                                         </div>
                                     </div>
-                                </div>
-                            )}
-                            
-                            {lesson?.abstract && activeTab === 'abstract' && (
-                                <div className="tab-pane">
-                                    <span className='tab-title'>Конспект</span>
-                                    <div className='abstract-section' dangerouslySetInnerHTML={{ __html: lesson?.abstract }}></div>
                                 </div>
                             )}
                         </div>
