@@ -3,7 +3,6 @@
     position: relative;
     vertical-align: middle;
     line-height: 16px;
-    margin-left: 3px;
     width: fit-content;
 }
 
@@ -23,8 +22,6 @@
 
 .custom-tooltip-top {
     bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%);
     margin-bottom: 8px;
 }
 

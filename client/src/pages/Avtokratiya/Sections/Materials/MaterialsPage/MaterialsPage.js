@@ -54,7 +54,8 @@ const MaterialsPage = () => {
                     categoryName: 'Автократия FM',
                     icon: '/images/icons/avtokratiya_sections/fm.svg',
                     title: 'Автократия FM',
-                    basePath: '/avtokratiya/fm'
+                    basePath: '/avtokratiya/fm',
+                    img: '/images/icons/fm_icon.svg'
                 };
             case 'materials':
                 return {
@@ -62,7 +63,8 @@ const MaterialsPage = () => {
                     categoryName: 'Полезные материалы',
                     icon: '/images/icons/avtokratiya_sections/materials.svg',
                     title: 'Полезные материалы',
-                    basePath: '/avtokratiya/materials'
+                    basePath: '/avtokratiya/materials',
+                    img: '/images/icons/material_icon.svg'
                 };
             case 'books':
                 return {
@@ -70,7 +72,8 @@ const MaterialsPage = () => {
                     categoryName: 'Саммари книг',
                     icon: '/images/icons/avtokratiya_sections/books.svg',
                     title: 'Саммари книг',
-                    basePath: '/avtokratiya/books'
+                    basePath: '/avtokratiya/books',
+                    img: '/images/icons/book_icon.svg'
                 };
         }
     };
@@ -102,6 +105,7 @@ const MaterialsPage = () => {
                     categoryId={config.categoryId}
                     categoryName={config.categoryName}
                     basePath={config.basePath}
+                    icon={config.img}
                 />
             </div>
         </div>

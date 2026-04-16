@@ -1,12 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../../api/api';
 import './MaterialsList.css';
+import Icon from '../UI/Icon/Icon';
+import Pagination from '../UI/Pagination/Pagination';
 
-const MaterialsList = ({ categoryId, categoryName, basePath }) => {
+const ITEMS_PER_PAGE = 10;
+
+const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
     const navigate = useNavigate();
     const [materials, setMaterials] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [pagination, setPagination] = useState({
+        currentPage: 1,
+        totalPages: 1,
+        totalItems: 0,
+        itemsPerPage: ITEMS_PER_PAGE,
+        hasNextPage: false,
+        hasPrevPage: false
+    });
 
     // Функция склонения месяца
     const getMonthDeclension = (monthNumber) => {
@@ -29,44 +41,58 @@ const MaterialsList = ({ categoryId, categoryName, basePath }) => {
         return `${day} ${month} ${year}`;
     };
 
-    useEffect(() => {
-        const loadMaterials = async () => {
-            try {
-                setLoading(true);
-                const token = localStorage.getItem('token');
-                
-                // Формируем URL с категорией
-                let url = `${API_BASE_URL}/materials`;
-                if (categoryId) {
-                    url += `?category=${categoryId}`;
-                }
-                
-                const response = await fetch(url, {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                });
-                
-                const data = await response.json();
-                if (data.success) {
-                    setMaterials(data.materials || []);
-                } else {
-                    setMaterials([]);
-                }
-            } catch (error) {
-                console.error('Ошибка загрузки материалов:', error);
-            } finally {
-                setLoading(false);
+    const loadMaterials = useCallback(async (page = 1) => {
+        try {
+            setLoading(true);
+            const token = localStorage.getItem('token');
+            
+            let url = `${API_BASE_URL}/materials?page=${page}&limit=${ITEMS_PER_PAGE}`;
+            if (categoryId) {
+                url += `&category=${categoryId}`;
             }
-        };
+            
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                setMaterials(data.materials || []);
+                setPagination(data.pagination || {
+                    currentPage: page,
+                    totalPages: 1,
+                    totalItems: 0,
+                    itemsPerPage: ITEMS_PER_PAGE,
+                    hasNextPage: false,
+                    hasPrevPage: false
+                });
+            } else {
+                setMaterials([]);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки материалов:', error);
+        } finally {
+            setLoading(false);
+        }
+    }, [categoryId]);
 
-        loadMaterials();
+    // Загружаем материалы при изменении категории или страницы
+    useEffect(() => {
+        loadMaterials(1);
     }, [categoryId]);
 
     const handleCardClick = (materialId) => {
         navigate(`${basePath}/${materialId}`);
+    };
+
+    const handlePageChange = (page) => {
+        loadMaterials(page);
+        // Прокрутка к началу списка
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     if (loading) {
@@ -86,27 +112,40 @@ const MaterialsList = ({ categoryId, categoryName, basePath }) => {
     }
 
     return (
-        <div className="materials-list">
-            {materials.map((material) => (
-                <div 
-                    key={material.id} 
-                    className="material-item"
-                    onClick={() => handleCardClick(material.id)}
-                >
-                    <div className="material-item-action">
-                        <div className="material-category">
-                            {categoryName || 'Материал'}
+        <>
+            <div className="materials-list">
+                {materials.map((material) => (
+                    <div 
+                        key={material.id} 
+                        className="material-item"
+                        onClick={() => handleCardClick(material.id)}
+                    >
+                        <Icon url={icon} width={60} height={60}/>
+                        <div className='matrial-item-information'>
+                            <div className="material-item-action">
+                                <div className="material-category">
+                                    {categoryName || 'Материал'}
+                                </div>
+                            </div>
+                            <div className="material-name">{material.name}</div>
+                            <div className="material-description">{material.description}</div>
+                            <div className="material-item-info">
+                                <div></div>
+                                <div className="material-date">{formatDate(material.date)}</div>
+                            </div>
                         </div>
                     </div>
-                    <div className="material-name">{material.name}</div>
-                    <div className="material-description">{material.description}</div>
-                    <div className="material-item-info">
-                        <div></div>
-                        <div className="material-date">{formatDate(material.date)}</div>
-                    </div>
-                </div>
-            ))}
-        </div>
+                ))}
+            </div>
+
+            {pagination.totalPages > 1 && (
+                <Pagination
+                    currentPage={pagination.currentPage}
+                    totalPages={pagination.totalPages}
+                    onPageChange={handlePageChange}
+                />
+            )}
+        </>
     );
 };
 

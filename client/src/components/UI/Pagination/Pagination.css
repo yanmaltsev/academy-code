@@ -1,0 +1,64 @@
+@import '../../../styles/variables.css';
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    margin-bottom: -20px;
+    flex-wrap: wrap;
+
+    .pagination-btn {
+        height: 44px;
+        width: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        background: white;
+        border-radius: 50px;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 22px;
+        color: #29292A;
+        transition: all 0.2s ease;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+        background: #e8e8e8b0;
+    }
+
+    .pagination-btn.active {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .pagination-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .pagination-btn:last-child img {
+        transform: rotate(180deg);
+    }
+
+    .pagination-dots {
+        color: #29292A;
+        font-size: 16px;
+        line-height: 22px;
+    }
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .pagination {
+        margin-bottom: 0px;
+        margin-bottom: 10px;
+
+        .pagination-btn {
+            height: 32px;
+            width: 32px;
+        }
+    }
+}

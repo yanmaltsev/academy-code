@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './EditEmployeeModal.css';
+import CustomTooltip from '../../../UI/CustomTooltip/CustomTooltip';
 import Icon from '../../../UI/Icon/Icon';
 import { API_BASE_URL } from '../../../../api/api';
 
@@ -256,43 +257,45 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
         return (
             <div key={page.id} className="access-block">
                 <div className="access-block-title">{page.name}</div>
-                <div className="access-options">
-                    <label className={`access-option ${disabled ? 'disabled' : ''}`}>
-                        <input
-                            type="radio"
-                            name={`page-${page.id}`}
-                            checked={!currentAccess}
-                            onChange={() => handleAccessChange(page.id, null)}
-                            className="radio-input"
-                            disabled={disabled}
-                        />
-                        <span className="radio-label">Нет доступа</span>
-                    </label>
-                    <label className={`access-option ${disabled ? 'disabled' : ''}`}>
-                        <input
-                            type="radio"
-                            name={`page-${page.id}`}
-                            checked={currentAccess === 1}
-                            onChange={() => handleAccessChange(page.id, 1)}
-                            className="radio-input"
-                            disabled={disabled}
-                        />
-                        <span className="radio-label">Просмотр</span>
-                    </label>
-                    {!hideModify && (
+                <CustomTooltip text={disabled ? 'Доступ открывается только при выборе должности "Руководитель"' : ''} position="top" width="120px">
+                    <div className="access-options">
                         <label className={`access-option ${disabled ? 'disabled' : ''}`}>
                             <input
                                 type="radio"
                                 name={`page-${page.id}`}
-                                checked={currentAccess === 2}
-                                onChange={() => handleAccessChange(page.id, 2)}
+                                checked={!currentAccess}
+                                onChange={() => handleAccessChange(page.id, null)}
                                 className="radio-input"
                                 disabled={disabled}
                             />
-                            <span className="radio-label">Изменение</span>
+                            <span className="radio-label">Нет доступа</span>
                         </label>
-                    )}
-                </div>
+                        <label className={`access-option ${disabled ? 'disabled' : ''}`}>
+                            <input
+                                type="radio"
+                                name={`page-${page.id}`}
+                                checked={currentAccess === 1}
+                                onChange={() => handleAccessChange(page.id, 1)}
+                                className="radio-input"
+                                disabled={disabled}
+                            />
+                            <span className="radio-label">Просмотр</span>
+                        </label>
+                        {!hideModify && (
+                            <label className={`access-option ${disabled ? 'disabled' : ''}`}>
+                                <input
+                                    type="radio"
+                                    name={`page-${page.id}`}
+                                    checked={currentAccess === 2}
+                                    onChange={() => handleAccessChange(page.id, 2)}
+                                    className="radio-input"
+                                    disabled={disabled}
+                                />
+                                <span className="radio-label">Изменение</span>
+                            </label>
+                        )}
+                    </div>
+                </CustomTooltip>
             </div>
         );
     };

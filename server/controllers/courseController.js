@@ -1,10 +1,44 @@
 const pool = require('../config/database');
 
 const getCourses = async (req, res) => {
-  const { search, positions, positionFilter } = req.query;
+  const { search, positions, positionFilter, page = 1, limit = 12, favorites = 'false', businessType } = req.query;
   const userId = req.user.id;
+  const offset = (parseInt(page) - 1) * parseInt(limit);
+  const showOnlyFavorites = favorites === 'true';
 
   try {
+    // Получаем информацию о пользователе с готовым условием фильтрации
+    const userQuery = `
+      SELECT 
+        u.id_type,
+        u.date_unsubscription,
+        CASE 
+          WHEN u.id_type = 1 THEN 1
+          WHEN u.id_type != 1 AND u.date_unsubscription = '3000-12-31'::date THEN 2
+          WHEN u.id_type != 1 AND (u.date_unsubscription IS NULL OR u.date_unsubscription != '3000-12-31'::date) THEN 3
+        END as user_category,
+        CASE 
+          WHEN u.id_type = 1 THEN 'c.id_type_user = 1'
+          WHEN u.id_type != 1 AND u.date_unsubscription = '3000-12-31'::date THEN 'c.id_type_user = ' || u.id_type
+          WHEN u.id_type != 1 AND (u.date_unsubscription IS NULL OR u.date_unsubscription != '3000-12-31'::date) THEN '(c.id_type_user = ' || u.id_type || ' OR c.id_type_user = 1)'
+        END as type_condition
+      FROM users u
+      WHERE u.id = $1
+    `;
+    
+    const userResult = await pool.query(userQuery, [userId]);
+    const user = userResult.rows[0];
+    
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'Пользователь не найден'
+      });
+    }
+
+    const typeCondition = user.type_condition;
+    
+    // Проверяем, является ли пользователь LPR
     const checkLPRQuery = `
       SELECT EXISTS(
         SELECT 1 FROM users_positions up
@@ -16,17 +50,45 @@ const getCourses = async (req, res) => {
     const lprResult = await pool.query(checkLPRQuery, [userId]);
     const isLPR = lprResult.rows[0]?.is_lpr || false;
 
+    // Получаем избранные курсы пользователя
+    let favoriteCourseIds = [];
+    if (showOnlyFavorites) {
+      const favResult = await pool.query(
+        `SELECT id_course FROM users_favorite_courses WHERE id_user = $1`,
+        [userId]
+      );
+      favoriteCourseIds = favResult.rows.map(row => row.id_course);
+      
+      if (favoriteCourseIds.length === 0) {
+        return res.json({
+          success: true,
+          courses: [],
+          pagination: {
+            currentPage: parseInt(page),
+            totalPages: 0,
+            totalItems: 0,
+            itemsPerPage: parseInt(limit),
+            hasNextPage: false,
+            hasPrevPage: false
+          }
+        });
+      }
+    }
+
     let coursesQuery;
+    let countQuery;
     let queryParams = [];
     let paramCounter = 1;
 
     if (isLPR || positionFilter === 'lpr') {
-      coursesQuery = `
+      // Основной запрос для LPR
+      let baseQuery = `
         SELECT 
           c.id,
           c.name,
           c.description,
           c.year,
+          c.id_type_user,
           (
             SELECT COUNT(*) 
             FROM lessons l 
@@ -115,64 +177,113 @@ const getCourses = async (req, res) => {
           true as has_access
         FROM courses c
         WHERE 1=1
+        AND ${typeCondition}
       `;
 
+      let baseCountQuery = `SELECT COUNT(*) as total FROM courses c WHERE 1=1 AND ${typeCondition}`;
+
+      // Добавляем фильтр positionFilter
       if (positionFilter === 'lpr') {
-        coursesQuery += ` AND EXISTS (
-          SELECT 1 
-          FROM courses_positions cp 
-          WHERE cp.id_course = c.id 
-          AND cp.id_position = 1
+        const condition = ` AND EXISTS (
+          SELECT 1 FROM courses_positions cp 
+          WHERE cp.id_course = c.id AND cp.id_position = 1
         )`;
+        baseQuery += condition;
+        baseCountQuery += condition;
       } else if (positionFilter === 'other') {
-        coursesQuery += ` AND EXISTS (
-          SELECT 1 
-          FROM courses_positions cp 
-          WHERE cp.id_course = c.id 
-          AND cp.id_position != 1
+        const condition = ` AND EXISTS (
+          SELECT 1 FROM courses_positions cp 
+          WHERE cp.id_course = c.id AND cp.id_position != 1
         )`;
+        baseQuery += condition;
+        baseCountQuery += condition;
       }
   
-      // Добавляем фильтр по массиву должностей (если передан positions)
+      // Добавляем фильтр по должностям
       if (positions && positions.length > 0 && positionFilter === 'other') {
         const positionIds = Array.isArray(positions) ? positions : [positions];
-        
-        // Используем EXISTS вместо JOIN
-        coursesQuery += ` AND EXISTS (
-          SELECT 1 
-          FROM courses_positions cp 
-          WHERE cp.id_course = c.id 
-          AND cp.id_position = ANY($${paramCounter})
+        const condition = ` AND EXISTS (
+          SELECT 1 FROM courses_positions cp 
+          WHERE cp.id_course = c.id AND cp.id_position = ANY($${paramCounter})
         )`;
+        baseQuery += condition;
+        baseCountQuery += condition;
         queryParams.push(positionIds);
         paramCounter++;
       }
   
-      // Добавляем условие поиска, если есть search параметр
+      // Добавляем условие поиска
       if (search && search.trim()) {
         const searchTerm = `%${search.toLowerCase()}%`;
-        coursesQuery += ` AND (
+        const condition = ` AND (
           LOWER(c.name) LIKE $${paramCounter} OR 
           LOWER(c.description) LIKE $${paramCounter} OR
           EXISTS (
             SELECT 1 FROM lessons l2 
-            WHERE l2.id_course = c.id 
-            AND LOWER(l2.name) LIKE $${paramCounter}
+            WHERE l2.id_course = c.id AND LOWER(l2.name) LIKE $${paramCounter}
           )
         )`;
+        baseQuery += condition;
+        baseCountQuery += condition;
         queryParams.push(searchTerm);
         paramCounter++;
       }
-  
-      coursesQuery += ` ORDER BY c.year DESC, c.id DESC`;
+
+      // Добавляем фильтр по типу бизнеса
+      if (businessType && businessType !== '') {
+        const condition = ` AND EXISTS (
+          SELECT 1 FROM courses_business cb
+          JOIN types_business tb ON cb.id_business = tb.id
+          WHERE cb.id_course = c.id AND tb.name = $${paramCounter}
+        )`;
+        baseQuery += condition;
+        baseCountQuery += condition;
+        queryParams.push(businessType);
+        paramCounter++;
+      }
+
+      // Добавляем условие избранного
+      if (showOnlyFavorites && favoriteCourseIds.length > 0) {
+        const favCondition = ` AND c.id = ANY($${paramCounter})`;
+        baseQuery += favCondition;
+        baseCountQuery += favCondition;
+        queryParams.push(favoriteCourseIds);
+        paramCounter++;
+      }
+
+      // Получаем общее количество
+      const countResult = await pool.query(baseCountQuery, queryParams);
+      const totalCount = parseInt(countResult.rows[0]?.total) || 0;
+      const totalPages = Math.ceil(totalCount / parseInt(limit));
+
+      // Добавляем пагинацию
+      coursesQuery = baseQuery + ` ORDER BY c.year DESC, c.id DESC LIMIT $${paramCounter} OFFSET $${paramCounter + 1}`;
+      queryParams.push(parseInt(limit), offset);
+      
+      const coursesResult = await pool.query(coursesQuery, queryParams);
+
+      return res.json({
+        success: true,
+        courses: coursesResult.rows,
+        pagination: {
+          currentPage: parseInt(page),
+          totalPages: totalPages,
+          totalItems: totalCount,
+          itemsPerPage: parseInt(limit),
+          hasNextPage: parseInt(page) < totalPages,
+          hasPrevPage: parseInt(page) > 1
+        }
+      });
+      
     } else {
-      // СОТРУДНИКИ: показываем ТОЛЬКО назначенные курсы, которые соответствуют их должности
-      coursesQuery = `
+      // Запрос для сотрудников
+      let baseQuery = `
         SELECT 
           c.id,
           c.name,
           c.description,
           c.year,
+          c.id_type_user,
           (
             SELECT COUNT(*) 
             FROM lessons l 
@@ -274,49 +385,111 @@ const getCourses = async (req, res) => {
             WHERE up.id_user = $${paramCounter}
           )
         )
+        AND ${typeCondition}
       `;
       
-      queryParams.push(userId);
-      paramCounter++;
-      
-      // Дополнительный фильтр по должностям из запроса (если передан)
-      if (positions && positions.length > 0) {
-        const positionIds = Array.isArray(positions) ? positions : [positions];
-        coursesQuery += ` AND EXISTS (
+      let baseCountQuery = `
+        SELECT COUNT(*) as total
+        FROM courses c
+        INNER JOIN users_courses uc ON c.id = uc.id_course
+        WHERE uc.id_user = $1
+        AND EXISTS (
           SELECT 1 
           FROM courses_positions cp 
           WHERE cp.id_course = c.id 
-          AND cp.id_position = ANY($${paramCounter})
+          AND cp.id_position IN (
+            SELECT up.id_position 
+            FROM users_positions up 
+            WHERE up.id_user = $1
+          )
+        )
+        AND ${typeCondition}
+      `;
+      
+      queryParams.push(userId);
+      let countParams = [userId];
+      let countParamCounter = 2;
+
+      // Добавляем фильтр по должностям
+      if (positions && positions.length > 0) {
+        const positionIds = Array.isArray(positions) ? positions : [positions];
+        const condition = ` AND EXISTS (
+          SELECT 1 FROM courses_positions cp 
+          WHERE cp.id_course = c.id AND cp.id_position = ANY($${countParamCounter})
         )`;
+        baseQuery += condition;
+        baseCountQuery += condition;
         queryParams.push(positionIds);
-        paramCounter++;
+        countParams.push(positionIds);
+        countParamCounter++;
       }
       
-      // Фильтр по поиску
+      // Добавляем условие поиска
       if (search && search.trim()) {
         const searchTerm = `%${search.toLowerCase()}%`;
-        coursesQuery += ` AND (
-          LOWER(c.name) LIKE $${paramCounter} OR 
-          LOWER(c.description) LIKE $${paramCounter} OR
+        const condition = ` AND (
+          LOWER(c.name) LIKE $${countParamCounter} OR 
+          LOWER(c.description) LIKE $${countParamCounter} OR
           EXISTS (
             SELECT 1 FROM lessons l2 
-            WHERE l2.id_course = c.id 
-            AND LOWER(l2.name) LIKE $${paramCounter}
+            WHERE l2.id_course = c.id AND LOWER(l2.name) LIKE $${countParamCounter}
           )
         )`;
+        baseQuery += condition;
+        baseCountQuery += condition;
         queryParams.push(searchTerm);
-        paramCounter++;
+        countParams.push(searchTerm);
+        countParamCounter++;
       }
+
+      // Добавляем фильтр по типу бизнеса
+      if (businessType && businessType !== '') {
+        const condition = ` AND EXISTS (
+          SELECT 1 FROM courses_business cb
+          JOIN types_business tb ON cb.id_business = tb.id
+          WHERE cb.id_course = c.id AND tb.name = $${countParamCounter}
+        )`;
+        baseQuery += condition;
+        baseCountQuery += condition;
+        queryParams.push(businessType);
+        countParams.push(businessType);
+        countParamCounter++;
+      }
+
+      // Добавляем условие избранного
+      if (showOnlyFavorites && favoriteCourseIds.length > 0) {
+        const favCondition = ` AND c.id = ANY($${countParamCounter})`;
+        baseQuery += favCondition;
+        baseCountQuery += favCondition;
+        queryParams.push(favoriteCourseIds);
+        countParams.push(favoriteCourseIds);
+        countParamCounter++;
+      }
+
+      // Получаем общее количество
+      const countResult = await pool.query(baseCountQuery, countParams);
+      const totalCount = parseInt(countResult.rows[0]?.total) || 0;
+      const totalPages = Math.ceil(totalCount / parseInt(limit));
+
+      // Добавляем пагинацию
+      coursesQuery = baseQuery + ` ORDER BY c.year DESC, c.id DESC LIMIT $${queryParams.length + 1} OFFSET $${queryParams.length + 2}`;
+      queryParams.push(parseInt(limit), offset);
       
-      coursesQuery += ` ORDER BY c.year DESC, c.id DESC`;
+      const coursesResult = await pool.query(coursesQuery, queryParams);
+
+      res.json({
+        success: true,
+        courses: coursesResult.rows,
+        pagination: {
+          currentPage: parseInt(page),
+          totalPages: totalPages,
+          totalItems: totalCount,
+          itemsPerPage: parseInt(limit),
+          hasNextPage: parseInt(page) < totalPages,
+          hasPrevPage: parseInt(page) > 1
+        }
+      });
     }
-
-    const coursesResult = await pool.query(coursesQuery, queryParams);
-
-    res.json({
-      success: true,
-      courses: coursesResult.rows
-    });
 
   } catch (error) {
     console.error('Ошибка получения курсов:', error);

@@ -171,7 +171,7 @@ const addEmployee = async (req, res) => {
     }
 
     // Получаем данные текущего пользователя
-    const currentUserQuery = 'SELECT id_company, date_subscription, date_unsubscription FROM users WHERE id = $1';
+    const currentUserQuery = 'SELECT id_company, date_subscription, date_unsubscription, id_type FROM users WHERE id = $1';
     const currentUserResult = await pool.query(currentUserQuery, [req.user.id]);
 
     if (currentUserResult.rows.length === 0) {
@@ -181,7 +181,7 @@ const addEmployee = async (req, res) => {
       });
     }
 
-    const { id_company, date_subscription, date_unsubscription } = currentUserResult.rows[0];
+    const { id_company, date_subscription, date_unsubscription, id_type } = currentUserResult.rows[0];
 
     // Проверяем количество сотрудников в компании
     const countEmployeesQuery = `
@@ -208,8 +208,8 @@ const addEmployee = async (req, res) => {
 
     // Добавляем сотрудника
     const insertQuery = `
-      INSERT INTO users (login, password, name, surname, id_company, date_subscription, date_unsubscription)
-      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      INSERT INTO users (login, password, name, surname, id_company, date_subscription, date_unsubscription, id_type)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING id, login, name, surname
     `;
 
@@ -220,7 +220,8 @@ const addEmployee = async (req, res) => {
       surname,
       id_company,
       date_subscription,
-      date_unsubscription
+      date_unsubscription,
+      id_type,
     ]);
 
     const newUserId = insertResult.rows[0].id;

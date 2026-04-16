@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import ProfileModal from '../../../../Modal/AcademyAvtokratiya/ProfileModal/ProfileModal';
 import FeedbackModal from '../../../../Modal/AcademyAvtokratiya/FeedbackModal/FeedbackModal';
+import PaymentModal from '../../../../Modal/AcademyAvtokratiya/PaymentModal/PaymentModal';
 import Icon from '../../../../UI/Icon/Icon';
 import { API_BASE_URL } from '../../../../../api/api';
 import './HeaderUser.css';
@@ -10,6 +11,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   const location = useLocation();
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [remainingDays, setRemainingDays] = useState(null);
@@ -17,6 +19,17 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   const profileDropdownRef = useRef(null);
 
   const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
+
+  // Проверка, является ли пользователь LPR
+  const isLprUser = () => {
+    if (!user) return false;
+    return user?.positions?.some(position => position?.name === 'lpr') || false;
+  };
+
+  // Проверка, нужно ли показывать тарифы и оплату
+  const shouldShowPayment = () => {
+    return isLprUser() && user?.date_unsubscription !== "3000-12-31";
+  };
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
@@ -80,6 +93,15 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
 
   const closeProfileModal = () => {
     setIsProfileModalOpen(false);
+  };
+
+  const openPaymentModal = () => {
+    setIsPaymentModalOpen(true);
+    setIsProfileDropdownOpen(false);
+  };
+
+  const closePaymentModal = () => {
+    setIsPaymentModalOpen(false);
   };
 
   const toggleProfileDropdown = () => {
@@ -200,22 +222,11 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   };
 
   const openMainPage = () => {
-    // Если мы уже на главной, делаем reload
     if (location.pathname === '/') {
       window.location.reload();
     } else {
-      // Если не на главной, переходим на главную и делаем reload
       window.location.href = '/';
     }
-  };
-
-  const isSubscriptionClickable = () => {
-    if (!userProfile || !userProfile.unsubscription_until) return false;
-    
-    if (userProfile.unsubscription_until === '31.12.3000') return false;
-    
-    const days = remainingDays !== null ? remainingDays : getRemainingDays(userProfile.unsubscription_until);
-    return days !== null && days <= 3;
   };
 
   const handleClickOutside = useCallback((event) => {
@@ -231,10 +242,6 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
     };
   }, [handleClickOutside]);
 
-  const getLogoUrl = () => {
-    return isAvtokratiyaPage ? '/images/logo_avtokratiya_light.svg' : '/images/logo_light.png';
-  };
-
   return (
     <>
       <header className="header">
@@ -244,7 +251,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
             <div className="header-content-left">
               {isMobile && (
                 <img 
-                    src={getLogoUrl()}
+                    src='/images/logo_light.png'
                     alt="Автократия" 
                     className="logo-image"
                     height="32px"
@@ -254,23 +261,10 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
             </div>
             
             <div className="user-menu">
-              {/* {isMobile && (
-                <button className="mobile-menu-button">
-                  <Icon 
-                    url='/images/icons/star_circle.svg'
-                    width="40px" 
-                    height="40px"
-                  />
-                </button>
-              )} */}
               {!isMobile && (
-                <div className="subscription-info">
+                <div className="subscription-info" onClick={shouldShowPayment() ? openPaymentModal : undefined }>
                   <Icon url={`/images/icons/${formatSubscriptionIcon(userProfile)}.svg`}/>
-                  <span 
-                    className={getSubscriptionClass(userProfile)} 
-                    onClick={isSubscriptionClickable() ? handleOpenBot : undefined} 
-                    style={{cursor: isSubscriptionClickable() ? 'pointer' : 'default'}}
-                  >
+                  <span className={getSubscriptionClass(userProfile)}>
                     {formatSubscriptionText(userProfile)}
                   </span>
                 </div>
@@ -295,6 +289,13 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
                       <Icon url='/images/icons/profile_menu.svg' width="15px"/>
                       <span>Мой профиль</span>
                     </div>
+
+                    {shouldShowPayment() &&
+                      <div className="profile-dropdown-item" onClick={openPaymentModal}>
+                        <Icon url='/images/icons/payment_menu.svg' width="15px"/>
+                        <span>Тариф и оплата</span>
+                      </div>
+                    }
                     
                     <div className="profile-dropdown-item" onClick={handleOpenSupportChat}>
                       <Icon url='/images/icons/chat_menu.svg' width="15px"/>
@@ -319,17 +320,26 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
           </div>
         </div>
       </header>
+      
       <ProfileModal 
         isOpen={isProfileModalOpen} 
         onClose={closeProfileModal}
         user={user}
         onLogout={handleLogout}
       />
+      
       <FeedbackModal 
         isOpen={isFeedbackModalOpen} 
         onClose={closeFeedbackModal}
         userId={user?.id}
       />
+
+      {shouldShowPayment() && (
+        <PaymentModal 
+          isOpen={isPaymentModalOpen}
+          onClose={closePaymentModal}
+        />
+      )}
     </>
   );
 };

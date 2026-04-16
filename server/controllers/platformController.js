@@ -133,8 +133,76 @@ const getAvtokratiyaCounts = async (req, res) => {
   }
 };
 
+const getLatestContent = async (req, res) => {
+  try {
+    // Получаем последние 10 записей из lessons (исключая id_category = 1)
+    const lessonsQuery = `
+      SELECT 
+        'lesson' as type,
+        l.id,
+        l.name,
+        l.description,
+        l.id_category,
+        l.date,
+        c.name as category_name
+      FROM lessons l
+      LEFT JOIN types_category_lessons c ON c.id = l.id_category
+      WHERE l.id_category != 1
+      ORDER BY l.date DESC
+      LIMIT 10
+    `;
+
+    // Получаем последние 10 записей из avtokratiya_materials
+    const materialsQuery = `
+      SELECT 
+        'material' as type,
+        am.id,
+        am.name,
+        am.description,
+        am.id_category,
+        am.date,
+        mc.ru_name as category_name
+      FROM avtokratiya_materials am
+      LEFT JOIN type_avtokratiya_materials mc ON mc.id = am.id_category
+      ORDER BY am.date DESC
+      LIMIT 10
+    `;
+
+    // Выполняем оба запроса параллельно
+    const [lessonsResult, materialsResult] = await Promise.all([
+      pool.query(lessonsQuery),
+      pool.query(materialsQuery)
+    ]);
+
+    // Объединяем результаты
+    let allContent = [
+      ...lessonsResult.rows,
+      ...materialsResult.rows
+    ];
+
+    // Сортируем по created_at (от новых к старым)
+    allContent.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    // Берем последние 10 записей
+    const latestContent = allContent.slice(0, 10);
+
+    res.json({
+      success: true,
+      content: latestContent
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения последних записей:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении последних записей'
+    });
+  }
+};
+
 module.exports = {
     sendFeedback,
     getPages,
-    getAvtokratiyaCounts
+    getAvtokratiyaCounts,
+    getLatestContent
 };

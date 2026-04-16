@@ -11,8 +11,6 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
     const [accessLoaded, setAccessLoaded] = useState(false);
     const [loading, setLoading] = useState(true);
 
-    const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
-
     // Загружаем доступы из localStorage при монтировании
     useEffect(() => {
         const loadUserAccess = async () => {
@@ -153,8 +151,8 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
             `}>
                 {!isMobile && (
                     <div className="sidebar-header">
-                        {!isCollapsed && <img onClick={openMainPage} src={isAvtokratiyaPage ? "/images/logo_avtokratiya_light.svg" : "/images/logo_light.png"} alt="Автократия" height="32px"/>}
-                        {isCollapsed && <img onClick={openMainPage} src={isAvtokratiyaPage ? "/images/logo_avtokratiya_mini_light.svg" : "/images/logo_mini_light.svg"} alt="Автократия" height="32px"/>}
+                        {!isCollapsed && <img onClick={openMainPage} src="/images/logo_light.png" alt="Академия Автократии" height={32}/>}
+                        {isCollapsed && <img onClick={openMainPage} src="/images/logo_mini_light.svg" alt="Академия Автократии" height={32}/>}
                         <button className="sidebar-toggle" onClick={toggleSidebar}>
                             <Icon url='/images/icons/sidebar.svg' width="36px" height="36px"/>
                         </button>
@@ -176,8 +174,8 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
         `}>
             {!isMobile && (
                 <div className="sidebar-header">
-                    {!isCollapsed && <img onClick={openMainPage} src={isAvtokratiyaPage ? "/images/logo_avtokratiya_light.svg" : "/images/logo_light.png"} alt="Автократия" height="32px"/>}
-                    {isCollapsed && <img onClick={openMainPage} src={isAvtokratiyaPage ? "/images/logo_avtokratiya_mini_light.svg" : "/images/logo_mini_light.svg"} alt="Автократия" height="32px"/>}
+                    {!isCollapsed && <img onClick={openMainPage} src="/images/logo_light.png" alt="Автократия" height="32px" />}
+                    {isCollapsed && <img onClick={openMainPage} src="/images/logo_mini_light.svg" alt="Автократия" height="32px" />}
                     <button className="sidebar-toggle" onClick={toggleSidebar}>
                         <Icon url='/images/icons/sidebar.svg' width="36px" height="36px"/>
                     </button>

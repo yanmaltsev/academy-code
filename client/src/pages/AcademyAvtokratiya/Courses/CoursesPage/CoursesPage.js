@@ -5,6 +5,7 @@ import Icon from '../../../../components/UI/Icon/Icon';
 import { API_BASE_URL } from '../../../../api/api';
 import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
 import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
+import Pagination from '../../../../components/UI/Pagination/Pagination';
 import './CoursesPage.css';
 import Metric from '../../../../components/UI/Metric/Metric';
 
@@ -29,15 +30,26 @@ const CoursesPage = () => {
   const [loadingFavorites, setLoadingFavorites] = useState(false);
   const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
   const [viewMode, setViewMode] = useState('grid');
+  const [pagination, setPagination] = useState({
+    currentPage: 1,
+    totalPages: 1,
+    totalItems: 0,
+    itemsPerPage: 6,
+    hasNextPage: false,
+    hasPrevPage: false
+  });
   const dropdownRef = useRef(null);
 
   const isLPR = JSON.parse(localStorage.getItem('user'))?.positions?.some(position => position?.name === 'lpr');
   const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
   const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
-  if (isAvtokratiyaPage)
-    document.title = `Курсы | Автократия`;
-  else
-    document.title = `Курсы | Академия Автократии`;
+  
+  useEffect(() => {
+    if (isAvtokratiyaPage)
+      document.title = `Курсы | Автократия`;
+    else
+      document.title = `Курсы | Академия Автократии`;
+  }, [isAvtokratiyaPage]);
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
@@ -102,8 +114,7 @@ const CoursesPage = () => {
     }
   }, []);
 
-
-  const loadCourses = useCallback(async (search = '', selectedPositionIds = []) => {
+  const loadCourses = useCallback(async (search = '', selectedPositionIds = [], page = 1, showOnlyFav = showOnlyFavorites, businessType = selectedBusinessType) => {
     try {
       setLoading(true);
       const token = localStorage.getItem('token');
@@ -130,6 +141,17 @@ const CoursesPage = () => {
         url.searchParams.append('positionFilter', "lpr");
       else
         url.searchParams.append('positionFilter', "other");
+      
+      url.searchParams.append('page', page);
+      url.searchParams.append('limit', 6);
+      
+      if (showOnlyFav) {
+        url.searchParams.append('favorites', 'true');
+      }
+      
+      if (businessType && businessType !== '') {
+        url.searchParams.append('businessType', businessType);
+      }
 
       const response = await fetch(url, {
         method: 'GET',
@@ -147,7 +169,15 @@ const CoursesPage = () => {
       
       if (data.success) {
         setCourses(data.courses);
-        applyAllFilters(data.courses);
+        setFilteredCourses(data.courses);
+        setPagination(data.pagination || {
+          currentPage: page,
+          totalPages: 1,
+          totalItems: 0,
+          itemsPerPage: 6,
+          hasNextPage: false,
+          hasPrevPage: false
+        });
         
         await loadUserProgress(data.courses);
       } else {
@@ -158,10 +188,9 @@ const CoursesPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [isAvtokratiyaPage, selectedBusinessType, showOnlyFavorites, favoriteCourses]);
+  }, [isAvtokratiyaPage, showOnlyFavorites, selectedBusinessType]);
 
-
- const loadTypesBusiness = async () => {
+  const loadTypesBusiness = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(`${API_BASE_URL}/courses/types-business`, {
@@ -181,10 +210,8 @@ const CoursesPage = () => {
       }
     } catch (error) {
       console.error('Ошибка загрузки типов бизнеса:', error);
-      console.error('Ошибка подключения к серверу');
     }
   };
-
 
   const loadPositions = async () => {
     try {
@@ -204,7 +231,6 @@ const CoursesPage = () => {
       const data = await response.json();
       
       if (data.success) {
-        // Фильтруем должности, исключая LPR (id=1)
         const filteredPositions = data.positions.filter(position => position.id !== 1);
         setPositions(filteredPositions);
       } else {
@@ -212,10 +238,8 @@ const CoursesPage = () => {
       }
     } catch (error) {
       console.error('Ошибка загрузки должностей:', error);
-      console.error('Ошибка подключения к серверу');
     }
-  }; 
-
+  };
 
   const loadUserProgress = async (courses) => {
     try {
@@ -239,23 +263,20 @@ const CoursesPage = () => {
 
       const data = await response.json();
       if (data.success) {
-        // Создаем объект прогресса по курсам
         const progressByCourse = {};
         
         courses.forEach(course => {
-          // Фильтруем прогресс по урокам этого курса
           const courseProgress = data.progress.filter(p => 
             course.lessons && course.lessons.some(lesson => lesson.id === p.id_lesson)
           );
           
           const totalScores = course.total_scores || 0;
           const earnedScores = courseProgress.reduce((sum, p) => sum + (p.score || 0), 0);
-          const percentage = totalScores > 0 ? Math.round((earnedScores / totalScores) * 100) : 0;
           
           progressByCourse[course.id] = {
             earnedScores,
             totalScores,
-            percentage,
+            percentage: totalScores > 0 ? Math.round((earnedScores / totalScores) * 100) : 0,
             completedLessons: courseProgress.length,
             totalLessons: course.lessons_count || 0
           };
@@ -267,59 +288,21 @@ const CoursesPage = () => {
       console.error('Ошибка загрузки прогресса:', error);
     }
   };
-  
-
-  const applyAllFilters = useCallback((coursesToFilter = courses) => {
-    let filtered = [...coursesToFilter];
-    
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(course => 
-        course.name?.toLowerCase().includes(query) ||
-        course.description?.toLowerCase().includes(query) ||
-        course.lessons?.some(lesson => 
-          lesson.name?.toLowerCase().includes(query) ||
-          lesson.description?.toLowerCase().includes(query)
-        )
-      );
-    }
-    
-    // Фильтр по типу бизнеса
-    if (selectedBusinessType) {
-      filtered = filtered.filter(course => 
-        course.types_business && course.types_business.some(type => 
-          type.toLowerCase() === selectedBusinessType.toLowerCase()
-        )
-      );
-    }
-    
-    // Фильтр по избранным курсам
-    if (showOnlyFavorites) {
-      filtered = filtered.filter(course => favoriteCourses.includes(course.id));
-    }
-    
-    setFilteredCourses(filtered);
-  }, [searchQuery, selectedBusinessType, showOnlyFavorites, favoriteCourses, courses]);
-
 
   useEffect(() => {
-    loadCourses(searchQuery, selectedPositionIds);
+    loadCourses(searchQuery, selectedPositionIds, 1, showOnlyFavorites, selectedBusinessType);
     loadTypesBusiness();
     loadPositions(); 
-  }, [searchQuery, selectedPositionIds]);
+  }, [searchQuery, selectedPositionIds, showOnlyFavorites, selectedBusinessType]);
 
   useEffect(() => {
     setSearchQuery('');
     setSelectedPositionIds([]);
     setSelectedBusinessType('');
     setShowOnlyFavorites(false);
-    setCourses([]);
-    setFilteredCourses([]);
-    
-    loadCourses(searchQuery, selectedPositionIds);
+    loadCourses('', [], 1, false, '');
   }, [isAvtokratiyaPage]);
 
-  // Обработчик изменения поискового запроса с debounce
   const handleSearchChange = (e) => {
     const value = e.target.value;
     setSearchQuery(value);
@@ -329,13 +312,12 @@ const CoursesPage = () => {
     }
     
     const timeout = setTimeout(() => {
-      loadCourses(value, selectedPositionIds);
+      loadCourses(value, selectedPositionIds, 1, showOnlyFavorites, selectedBusinessType);
     }, 500);
     
     setSearchTimeout(timeout);
   };
 
-  // Очищаем таймаут при размонтировании
   useEffect(() => {
     return () => {
       if (searchTimeout) {
@@ -344,11 +326,6 @@ const CoursesPage = () => {
     };
   }, [searchTimeout]);
 
-  useEffect(() => {
-    applyAllFilters();
-  }, [searchQuery, selectedBusinessType, showOnlyFavorites, favoriteCourses, courses]);
-
-  // Переходим на страницу курса
   const handleCourseClick = (courseId) => {
     if (isAvtokratiyaPage)
       navigate(`/avtokratiya/course/${courseId}`);
@@ -356,14 +333,12 @@ const CoursesPage = () => {
       navigate(`/course/${courseId}`);
   };
 
-  // Назначить курс
   const handleAssignCourse = (course, e) => {
     e.stopPropagation();
     setSelectedCourse([course]);
     setAssignModalOpen(true);
   };
 
-  // Закрыть модальное окно
   const handleCloseAssignModal = () => {
     setAssignModalOpen(false);
     setSelectedCourse(null);
@@ -373,14 +348,13 @@ const CoursesPage = () => {
     setDropdownOpen(!dropdownOpen);
   };
   
-  // Обработчик изменения чекбокса должности
   const handlePositionCheckboxChange = (positionId) => {
     const newSelectedPositionIds = selectedPositionIds.includes(positionId) 
       ? selectedPositionIds.filter(id => id !== positionId)
       : [...selectedPositionIds, positionId];
     
     setSelectedPositionIds(newSelectedPositionIds);
-    loadCourses(searchQuery, newSelectedPositionIds);
+    loadCourses(searchQuery, newSelectedPositionIds, 1, showOnlyFavorites, selectedBusinessType);
   };
 
   const handleClickOutside = useCallback((event) => {
@@ -401,9 +375,8 @@ const CoursesPage = () => {
     };
   }, [dropdownOpen, handleClickOutside]);
 
-  // Добавить/удалить курс из избранного
   const toggleFavorite = useCallback(async (courseId, e) => {
-    e.stopPropagation(); // Предотвращаем клик по карточке курса
+    e.stopPropagation();
     
     try {
       setLoadingFavorites(true);
@@ -421,12 +394,12 @@ const CoursesPage = () => {
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
-          // Обновляем список избранных курсов
           if (isFavorite) {
             setFavoriteCourses(prev => prev.filter(id => id !== courseId));
           } else {
             setFavoriteCourses(prev => [...prev, courseId]);
           }
+          loadCourses(searchQuery, selectedPositionIds, pagination.currentPage, showOnlyFavorites, selectedBusinessType);
         }
       }
     } catch (error) {
@@ -434,10 +407,29 @@ const CoursesPage = () => {
     } finally {
       setLoadingFavorites(false);
     }
-  }, [favoriteCourses]);
+  }, [favoriteCourses, searchQuery, selectedPositionIds, pagination.currentPage, showOnlyFavorites, selectedBusinessType]);
 
   const handleBack = () => {
     navigate('/avtokratiya');
+  };
+
+  const handlePageChange = (page) => {
+    loadCourses(searchQuery, selectedPositionIds, page, showOnlyFavorites, selectedBusinessType);
+    const headerElement = document.getElementById('header-page');
+    if (headerElement) {
+      headerElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleBusinessTypeChange = (type) => {
+    setSelectedBusinessType(type);
+    loadCourses(searchQuery, selectedPositionIds, 1, showOnlyFavorites, type);
+  };
+
+  const handleFavoriteFilter = () => {
+    const newShowOnlyFavorites = !showOnlyFavorites;
+    setShowOnlyFavorites(newShowOnlyFavorites);
+    loadCourses(searchQuery, selectedPositionIds, 1, newShowOnlyFavorites, selectedBusinessType);
   };
 
   const FavoriteHeart = ({ courseId }) => {
@@ -470,14 +462,14 @@ const CoursesPage = () => {
             onClick={handleBack}
           />
         }
-        <div className="header-page">
+        <div className="header-page" id='header-page'>
           <div className='header-top'>
             <div className="header-left">
               {isAvtokratiyaPage ? <Icon url='/images/icons/avtokratiya_sections/courses.svg' width="48px" height="48px"/> : <Icon url='/images/icons/book.svg' width="48px" height="48px"/>}
               <h1 className="h1">
-                {(user?.positions.length > 1 || user?.positions[0].name === 'lpr')
+                {(user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')
                 ? "Курсы" :
-                user?.positions[0].ru_name
+                user?.positions[0]?.ru_name
                 }
               </h1>
             </div>
@@ -501,7 +493,7 @@ const CoursesPage = () => {
                     <div className="favorite-filter">
                       <button 
                         className={`favorite-toggle-btn ${showOnlyFavorites ? 'active' : ''}`}
-                        onClick={() => setShowOnlyFavorites(!showOnlyFavorites)}
+                        onClick={handleFavoriteFilter}
                       >
                         <img 
                           src="/images/icons/heart_gray.svg" 
@@ -516,7 +508,7 @@ const CoursesPage = () => {
                   )}
                 </div>
 
-                {(positions.length > 0 && (user?.positions.length > 1 || user?.positions[0].name === 'lpr')) && !isAvtokratiyaPage &&
+                {(positions.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage &&
                 (
                   <div className="positions-dropdown-filter" ref={dropdownRef}>
                     <div className="dropdown">
@@ -572,122 +564,123 @@ const CoursesPage = () => {
         </div>
 
         {types_business.length > 0 && (
-        <div className="business-types-section">
-          <button 
-            className={`business-type-btn ${selectedBusinessType === '' ? 'active' : ''}`}
-            onClick={() => {
-              setSelectedBusinessType('');
-              applyAllFilters();
-            }}
-          >
-            Все
-          </button>
-          
-          {types_business.map((type, index) => (
-            <button
-              key={index}
-              className={`business-type-btn ${selectedBusinessType === type.name ? 'active' : ''}`}
-              onClick={() => {
-                setSelectedBusinessType(type.name);
-                applyAllFilters();
-              }}
+          <div className="business-types-section">
+            <button 
+              className={`business-type-btn ${selectedBusinessType === '' ? 'active' : ''}`}
+              onClick={() => handleBusinessTypeChange('')}
             >
-              {type.name}
+              Все
             </button>
-          ))}
-        </div>
-      )}
+            
+            {types_business.map((type, index) => (
+              <button
+                key={index}
+                className={`business-type-btn ${selectedBusinessType === type.name ? 'active' : ''}`}
+                onClick={() => handleBusinessTypeChange(type.name)}
+              >
+                {type.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div>
-            <div className={`courses-grid ${viewMode}`}>
-              {filteredCourses.map((course) => {
-                const progress = userProgress[course.id] || {
-                  earnedScores: 0,
-                  totalScores: course.total_scores || 0,
-                  percentage: 0,
-                  completedLessons: 0,
-                  totalLessons: course.lessons_count || 0
-                };
+          <div className={`courses-grid ${viewMode}`}>
+            {filteredCourses.map((course) => {
+              const progress = userProgress[course.id] || {
+                earnedScores: 0,
+                totalScores: course.total_scores || 0,
+                percentage: 0,
+                completedLessons: 0,
+                totalLessons: course.lessons_count || 0
+              };
 
-                return (
-                  <div 
-                    key={course.id} 
-                    className="card"
-                    onClick={() => handleCourseClick(course.id)}
-                  >
-                    <div className="course-image-container">
-                      <div className="course-type">{course.business_type}</div>
-                      <img 
-                        src={`${imageBaseUrl}/courses/${course.id}.png`}
-                        alt={course.name}
-                        className="course-image"
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = `${imageBaseUrl}/courses/default.png`;
-                        }}
-                      />
-                      <div className="course-favorite">
-                        <FavoriteHeart courseId={course.id} />
-                      </div>
-                    </div>
-                    <div className="course-header">
-                      <div className='course-info'>
-                        <Metric 
-                          value={Math.round(course.total_hours * 10) / 10} 
-                          unit="hour" 
-                          iconUrl='/images/icons/time_video.svg'
-                        />
-                        <Metric 
-                          value={parseInt(course.lessons_count)} 
-                          unit="lesson" 
-                          iconUrl='/images/icons/video.svg'
-                        />
-                        <Metric 
-                          value={parseInt(course.year)} 
-                          unit="year" 
-                          iconUrl='/images/icons/calendar_gray.svg'
-                        />
-                      </div>
-                      <div className="course-title-row">{course.name}</div>
-                      <div className='course-description'>{course.description || "Описание отсутствует"}</div>
-
-                      <ProgressBar 
-                        progress={(progress.totalScores && progress.earnedScores) ? Math.round((progress.earnedScores / progress.totalScores * 100), 0) : 0}
-                        earned_scores = {progress.earnedScores ? progress.earnedScores : 0}
-                        total_scores = {progress.totalScores ? progress.totalScores : 0}
-                      />
-                    </div>
-
-                    <div className="courses-actions">
-                      <button className="button button-normal button-primary-gradient">
-                        <Icon url='/images/icons/play_white.svg' width="14" height="15"/>
-                        Открыть
-                      </button>
-                      {(isLPR) && !isAvtokratiyaPage && (
-                        <button 
-                          className="button button-normal button-white"
-                          onClick={(e) => handleAssignCourse(course, e)}
-                        >
-                          <Icon url='/images/icons/add_employee_yellow.svg' width="16" height="16"/>
-                          Назначить
-                        </button>
-                      )}
+              return (
+                <div 
+                  key={course.id} 
+                  className="card"
+                  onClick={() => handleCourseClick(course.id)}
+                >
+                  <div className="course-image-container">
+                    <div className="course-type">{course.business_type}</div>
+                    <img 
+                      src={`${imageBaseUrl}/courses/${course.id}.png`}
+                      alt={course.name}
+                      className="course-image"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = `${imageBaseUrl}/courses/default.png`;
+                      }}
+                    />
+                    <div className="course-favorite">
+                      <FavoriteHeart courseId={course.id} />
                     </div>
                   </div>
-                );
-              })}
-              {/* Сообщение если нет курсов */}
-              {filteredCourses.length === 0 && !loading && (
-                <div className="not-found">
-                  {searchQuery.trim() || selectedBusinessType || selectedPositionIds.length > 0
-                    ? `По вашему запросу ничего не найдено`
-                    : 'Курсы не найдены'}
+                  <div className="course-header">
+                    <div className='course-info'>
+                      <Metric 
+                        value={Math.round(course.total_hours * 10) / 10} 
+                        unit="hour" 
+                        iconUrl='/images/icons/time_video.svg'
+                      />
+                      <Metric 
+                        value={parseInt(course.lessons_count)} 
+                        unit="lesson" 
+                        iconUrl='/images/icons/video.svg'
+                      />
+                      <Metric 
+                        value={parseInt(course.year)} 
+                        unit="year" 
+                        iconUrl='/images/icons/calendar_gray.svg'
+                      />
+                    </div>
+                    <div className="course-title-row">{course.name}</div>
+                    <div className='course-description'>{course.description || "Описание отсутствует"}</div>
+
+                    <ProgressBar 
+                      progress={(progress.totalScores && progress.earnedScores) ? Math.round((progress.earnedScores / progress.totalScores * 100), 0) : 0}
+                      earned_scores = {progress.earnedScores ? progress.earnedScores : 0}
+                      total_scores = {progress.totalScores ? progress.totalScores : 0}
+                    />
+                  </div>
+
+                  <div className="courses-actions">
+                    <button className="button button-normal button-primary-gradient">
+                      <Icon url='/images/icons/play_white.svg' width="14" height="15"/>
+                      Открыть
+                    </button>
+                    {(isLPR) && !isAvtokratiyaPage && (
+                      <button 
+                        className="button button-normal button-white"
+                        onClick={(e) => handleAssignCourse(course, e)}
+                      >
+                        <Icon url='/images/icons/add_employee_yellow.svg' width="16" height="16"/>
+                        Назначить
+                      </button>
+                    )}
+                  </div>
                 </div>
-              )}
-            </div>
+              );
+            })}
+            {filteredCourses.length === 0 && !loading && (
+              <div className="not-found">
+                {searchQuery.trim() || selectedBusinessType || selectedPositionIds.length > 0
+                  ? `По вашему запросу ничего не найдено`
+                  : 'Курсы не найдены'}
+              </div>
+            )}
           </div>
+
+          {pagination.totalPages > 1 && (
+            <Pagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              onPageChange={handlePageChange}
+            />
+          )}
+        </div>
       </div>
-      {/* Модальное окно назначения курса */}
+      
       {selectedCourse && (
         <AssignCourseModal
           isOpen={assignModalOpen}

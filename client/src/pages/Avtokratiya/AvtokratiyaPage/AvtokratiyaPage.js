@@ -16,11 +16,36 @@ const AvtokratiyaPage = () => {
         books: 0,
         lectures: 0
     });
+    const [latestContent, setLatestContent] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadingLatest, setLoadingLatest] = useState(true);
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
     document.title = `Автократия`;
+
+    const baseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
+
+    // Функция склонения месяца
+    const getMonthDeclension = (monthNumber) => {
+        const months = [
+            'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+            'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+        ];
+        return months[monthNumber];
+    };
+
+    // Функция форматирования даты
+    const formatDate = (dateString) => {
+        if (!dateString) return '';
+        
+        const date = new Date(dateString);
+        const day = date.getDate();
+        const month = getMonthDeclension(date.getMonth());
+        const year = date.getFullYear();
+        
+        return `${day} ${month} ${year}`;
+    };
     
     if (!userData || !token){
         localStorage.removeItem('token');
@@ -41,6 +66,7 @@ const AvtokratiyaPage = () => {
 
     useEffect(() => {
         loadCounts();
+        loadLatestContent();
     }, []);
 
     const loadCounts = async () => {
@@ -62,6 +88,28 @@ const AvtokratiyaPage = () => {
             console.error('Ошибка загрузки количества материалов:', error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const loadLatestContent = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`${API_BASE_URL}/platform/avtokratiya/latest`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                setLatestContent(data.content);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки последних материалов:', error);
+        } finally {
+            setLoadingLatest(false);
         }
     };
 
@@ -132,6 +180,32 @@ const AvtokratiyaPage = () => {
         navigate('/avtokratiya/club');
     };
 
+    const handleContentClick = (item) => {
+        switch (item.category_name) {
+            case 'Мастер-класс':
+                navigate(`/avtokratiya/masterclass/${item.id}`);
+                break;
+            case 'Прямой эфир':
+                navigate(`/avtokratiya/live/${item.id}`);
+                break;
+            case 'Разбор':
+                navigate(`/avtokratiya/analysis/${item.id}`);
+                break;
+            case 'Лекция':
+                navigate(`/avtokratiya/lectures/${item.id}`);
+                break;
+            case 'Полезные материалы':
+                navigate(`/avtokratiya/materials/${item.id}`);
+                break;
+            case 'Саммари книг':
+                navigate(`/avtokratiya/books/${item.id}`);
+                break;
+            case 'Автократия FM':
+                navigate(`/avtokratiya/fm/${item.id}`);
+                break;
+            }
+    };
+
     if (loading) {
         return (
             <div className="page">
@@ -178,6 +252,66 @@ const AvtokratiyaPage = () => {
                             />
                         </div>
                     ))}
+                </div>
+
+                <div className="latest-content-section">
+                    {loadingLatest ? (
+                        <div className="loading">Загрузка материалов...</div>
+                        ) : (
+                            <div className="lessons-list">
+                                {latestContent.map((item, index) => (
+                                    <div 
+                                        key={`${item.type}-${item.id}-${index}`}
+                                        className="lesson-item"
+                                        onClick={() => handleContentClick(item)}
+                                        style={{
+                                            ...(item.type === 'material' && {
+                                                alignItems: "center",
+                                                flexDirection: 'row'
+                                            })
+                                        }}>
+                                        {item.type === 'lesson' && 
+                                            <img 
+                                                src={`${baseUrl}/lessons/${item.id}.png `}
+                                                alt={item.name}
+                                                className="lesson-image"
+                                                onError={(e) => {
+                                                    e.target.style.display = 'none';
+                                                }}
+                                            />
+                                        }
+                                        {item.type === 'material' && (
+                                            <>
+                                                {(() => {
+                                                    switch(item.category_name) {
+                                                        case 'Автократия FM':
+                                                            return <Icon url='/images/icons/fm_icon.svg' width={60} height={60}/>;
+                                                        case 'Полезные материалы':
+                                                            return <Icon url='/images/icons/material_icon.svg' width={60} height={60}/>;
+                                                        case 'Саммари книг':
+                                                            return <Icon url='/images/icons/book_icon.svg' width={60} height={60}/>;
+                                                    }
+                                                })()}
+                                            </>
+                                        )}
+                                        <div className='lesson-item-information'>
+                                            <div className="lesson-item-action">
+                                                <div className="lesson-category">
+                                                    {item.category_name}
+                                                </div>
+                                            </div>
+                                            <div className="lesson-name">{item.name}</div>
+                                            <div className="lesson-description">{item.description}</div>
+                                            <div className="lesson-item-info">
+                                                <div></div>
+                                                <div className="lesson-date">{formatDate(item.date)}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )
+                    }
                 </div>
             </div>
         </div>

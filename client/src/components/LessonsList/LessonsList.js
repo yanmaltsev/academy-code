@@ -1,12 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../../api/api';
 import './LessonsList.css';
+import Pagination from '../UI/Pagination/Pagination';
+
+const ITEMS_PER_PAGE = 10;
 
 const LessonsList = ({ categoryId, categoryName, basePath }) => {
     const navigate = useNavigate();
     const [lessons, setLessons] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [pagination, setPagination] = useState({
+        currentPage: 1,
+        totalPages: 1,
+        totalItems: 0,
+        itemsPerPage: ITEMS_PER_PAGE,
+        hasNextPage: false,
+        hasPrevPage: false
+    });
 
     const baseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
@@ -31,44 +42,59 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
         return `${day} ${month} ${year}`;
     };
 
-    useEffect(() => {
-        const loadLessons = async () => {
-            try {
-                setLoading(true);
-                const token = localStorage.getItem('token');
-                
-                // Формируем URL с категорией
-                let url = `${API_BASE_URL}/lessons`;
-                if (categoryId) {
-                    url += `?category=${categoryId}`;
-                }
-                
-                const response = await fetch(url, {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                });
-                
-                const data = await response.json();
-                if (data.success) {
-                    setLessons(data.lessons || []);
-                } else {
-                    setLessons([]);
-                }
-            } catch (error) {
-                console.error('Ошибка загрузки уроков:', error);
-            } finally {
-                setLoading(false);
+    const loadLessons = useCallback(async (page = 1) => {
+        try {
+            setLoading(true);
+            const token = localStorage.getItem('token');
+            
+            // Формируем URL с категорией и пагинацией
+            let url = `${API_BASE_URL}/lessons?page=${page}&limit=${ITEMS_PER_PAGE}`;
+            if (categoryId) {
+                url += `&category=${categoryId}`;
             }
-        };
+            
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                setLessons(data.lessons || []);
+                setPagination(data.pagination || {
+                    currentPage: page,
+                    totalPages: 1,
+                    totalItems: 0,
+                    itemsPerPage: ITEMS_PER_PAGE,
+                    hasNextPage: false,
+                    hasPrevPage: false
+                });
+            } else {
+                setLessons([]);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки уроков:', error);
+        } finally {
+            setLoading(false);
+        }
+    }, [categoryId]);
 
-        loadLessons();
+    // Загружаем уроки при изменении категории
+    useEffect(() => {
+        loadLessons(1); // При смене категории всегда на первую страницу
     }, [categoryId]);
 
     const handleCardClick = (lessonId) => {
         navigate(`${basePath}/${lessonId}`);
+    };
+
+    const handlePageChange = (page) => {
+        loadLessons(page);
+        // Прокрутка к началу списка
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     if (loading) {
@@ -88,37 +114,47 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
     }
 
     return (
-        <div className="lessons-list">
-            {lessons.map((lesson) => (
-                <div 
-                    key={lesson.id} 
-                    className="lesson-item"
-                    onClick={() => handleCardClick(lesson.id)}
-                >
-                    <img 
-                        src={`${baseUrl}/lessons/${lesson.id}.png`}
-                        alt={lesson.name}
-                        className="lesson-image"
-                        onError={(e) => {
-                            e.target.style.display = 'none';
-                        }}
-                    />
-                    <div className='lesson-item-information'>
-                        <div className="lesson-item-action">
-                            <div className="lesson-category">
-                                {categoryName || 'Урок'}
+        <>
+            <div className="lessons-list">
+                {lessons.map((lesson) => (
+                    <div 
+                        key={lesson.id} 
+                        className="lesson-item"
+                        onClick={() => handleCardClick(lesson.id)}
+                    >
+                        <img 
+                            src={`${baseUrl}/lessons/${lesson.id}.png`}
+                            alt={lesson.name}
+                            className="lesson-image"
+                            onError={(e) => {
+                                e.target.style.display = 'none';
+                            }}
+                        />
+                        <div className='lesson-item-information'>
+                            <div className="lesson-item-action">
+                                <div className="lesson-category">
+                                    {categoryName || 'Урок'}
+                                </div>
+                            </div>
+                            <div className="lesson-name">{lesson.name}</div>
+                            <div className="lesson-description">{lesson.description}</div>
+                            <div className="lesson-item-info">
+                                <div></div>
+                                <div className="lesson-date">{formatDate(lesson.date)}</div>
                             </div>
                         </div>
-                        <div className="lesson-name">{lesson.name}</div>
-                        <div className="lesson-description">{lesson.description}</div>
-                        <div className="lesson-item-info">
-                            <div></div>
-                            <div className="lesson-date">{formatDate(lesson.date)}</div>
-                        </div>
                     </div>
-                </div>
-            ))}
-        </div>
+                ))}
+            </div>
+
+            {pagination.totalPages > 1 && (
+                <Pagination
+                    currentPage={pagination.currentPage}
+                    totalPages={pagination.totalPages}
+                    onPageChange={handlePageChange}
+                />
+            )}
+        </>
     );
 };
 

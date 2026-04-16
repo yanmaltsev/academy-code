@@ -356,7 +356,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                             />
                             <div className="course-lesson-info">
                                 <div className="course-lesson-info">
-                                    <span>Доп.материалы к курсу</span>
+                                    <span>Доп. материалы к курсу</span>
                                     <div className="course-lesson-details" style={{display: "flex"}}>
                                         {materials.length} шт.
                                     </div>

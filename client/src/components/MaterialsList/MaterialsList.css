@@ -10,48 +10,57 @@
         padding: 20px;
         border-radius: 20px;
         display: flex;
-        flex-direction: column;
-        gap: 10px;
+        align-items: center;
+        gap: 20px;
         cursor: pointer;
         transition: var(--transition);
 
-        .material-item-action{
+        .matrial-item-information{
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
 
-            .material-category{
-                padding: 4px 10px;
-                color: #616263;
-                font-size: 14px;
-                line-height: 20px;
-                background-color: #EDEEF0;
-                border-radius: 10px;
+            .material-item-action{
+                display: flex;
+                justify-content: space-between;
+
+                .material-category{
+                    padding: 4px 10px;
+                    color: #616263;
+                    font-size: 14px;
+                    line-height: 20px;
+                    background-color: #EDEEF0;
+                    border-radius: 10px;
+                }
             }
-        }
 
-        .material-item-info{
-            display: flex;
-            justify-content: space-between;
+            .material-item-info{
+                display: flex;
+                justify-content: space-between;
 
-            .material-date{
-                color: #616263;
-                font-size: 14px;
-                line-height: 20px;
+                .material-date{
+                    color: #616263;
+                    font-size: 14px;
+                    line-height: 20px;
+                }
             }
+
+            .material-name{
+                font-size: 20px;
+                line-height: 28px;
+                font-weight: var(--font-weight-bold);
+                color: var(--text-dark);
+            }
+
+            .material-description{
+                font-size: 16px;
+                line-height: 22px;
+                color: #4A4B4C;
+            }     
         }
 
-        .material-name{
-            font-size: 20px;
-            line-height: 28px;
-            font-weight: var(--font-weight-bold);
-            color: var(--text-dark);
-        }
-
-        .material-description{
-            font-size: 16px;
-            line-height: 22px;
-            color: #4A4B4C;
-        }
+        
     }
 
     .material-item:hover {

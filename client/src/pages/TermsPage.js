@@ -122,13 +122,13 @@ const TermsPage = () => {
                         <h3 className="terms-subtitle">
                             10. Контакты
                         </h3>
-                        <p style={{paddingBottom: "0px"}}>
+                        <div style={{paddingBottom: "0px"}}>
                             <div style={{marginBottom: "15px"}}>ИП Волков Константин Геннадьевич</div>
                             <div className='div-terms-contacts'>
                                 <div className='terms-contacts'><Icon url='/images/icons/email.svg' className="terms-icon" width="40px" height="40px"/><a href='mailto:pr_volkovauto@mail.ru'>pr_volkovauto@mail.ru</a></div>
                                 <div className='terms-contacts'><Icon url='/images/icons/tg.svg' className="terms-icon" width="40px" height="40px"/><a href='https://t.me/asist_volkov'>https://t.me/asist_volkov</a></div>
                             </div>
-                        </p>
+                        </div>
                     </div>
                 </div>
             </div>

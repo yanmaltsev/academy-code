@@ -562,7 +562,7 @@ const getLastCourse = async (req, res) => {
   const requestQuery = await pool.query(
     `SELECT id_course FROM public.users_lessons ul
       LEFT JOIN lessons l ON l.id = ul.id_lesson
-      WHERE id_user = $1
+      WHERE id_user = $1 AND l.id_category = 1
     ORDER BY datetime DESC
     LIMIT 1`,
     [userId]
