@@ -7,6 +7,8 @@ import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
 
 import HomePage from './pages/HomePage';
 import TermsPage from './pages/TermsPage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import PublicOfferPage from './pages/PublicOfferPage';
 import JoinCommunityPage from './pages/JoinCommunityPage';
 import EmployeesPage from './pages/AcademyAvtokratiya/Employees/EmployeesPage/EmployeesPage';
 import EmployeePage from './pages/AcademyAvtokratiya/Employees/EmployeePage/EmployeePage';
@@ -15,7 +17,6 @@ import CoursePage from './pages/AcademyAvtokratiya/Courses/CoursePage/CoursePage
 import CourseReportPage from './pages/AcademyAvtokratiya/Courses/CourseReportPage/CourseReportPage';
 import LessonPage from './pages/AcademyAvtokratiya/Lessons/LessonPage/LessonPage';
 import TestPage from './pages/AcademyAvtokratiya/Lessons/TestPage/TestPage';
-import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 
 import AdditionalMaterialsPage from './pages/AcademyAvtokratiya/Lessons/AdditionalMaterialsPage/AdditionalMaterialsPage';
 import DiskPage from './pages/AcademyAvtokratiya/Disk/DiskPage/DiskPage';
@@ -91,6 +92,7 @@ function App() {
           <Route path="/terms" element={<Layout><TermsPage /></Layout>} />
           <Route path="/privacy" element={<Layout><PrivacyPolicyPage /></Layout>} />
           <Route path="/join" element={<Layout><JoinCommunityPage /></Layout>} />
+          <Route path="/offer" element={<Layout><PublicOfferPage /></Layout>} />
           
           <Route path="/employees" element={<Layout><EmployeesPage /></Layout>} />
           <Route path="/employees/:employeeId" element={<Layout><EmployeePage /></Layout>} />

@@ -117,7 +117,7 @@
             align-items: center;
             text-align: center;
             cursor: pointer;
-            transition: var(--transition);
+            transition: all 0.6s ease;
 
             .plan-title{
                 font-size: 16px;
@@ -134,9 +134,7 @@
 
         
         .plan-card:hover, .plan-card.selected {
-            transform: translateY(-2px);
             background-color: #dd9e0028;
-            border: 1px solid var(--primary-color);
 
             .plan-title{
                 color: var(--primary-color);
