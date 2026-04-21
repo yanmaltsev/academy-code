@@ -53,6 +53,7 @@
     border: none;
     font-weight: bold;
     border-radius: 16px !important;
+    justify-content: center;
 }
 
 .header-links {
@@ -82,6 +83,10 @@
     display: none;
 }
 
+.svg-auth {
+    display: none;
+}
+
 @media (max-width: 1220px) {
     .header-links {
         gap: 20px;
@@ -93,6 +98,10 @@
 }
 
 @media (max-width: 1024px) {
+    .svg-auth {
+        display: block;
+    }
+
     .button-login .button-text,
     .header-links {
         display: none !important;
