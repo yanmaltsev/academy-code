@@ -37,4 +37,8 @@
   --container-width: 98%;
   --header-height: 88px;
   --footer-height: 62px;
+
+  /* Лендинг */
+  --primary-landing-color: #F6D05A;
+  --text-dark-landing: #2E3139;
 }

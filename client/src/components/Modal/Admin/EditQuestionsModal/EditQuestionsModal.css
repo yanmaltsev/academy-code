@@ -1,0 +1,41 @@
+.adminTable .hidden {
+    display: none;
+}
+
+.adminTable .visible {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.questions-overlay .form-input {
+    border-radius: 50px 0px 0px 50px !important;
+    height: 30px;
+    width: 90% !important;
+}
+
+.questions-overlay .modal-content {
+    max-width: 800px !important;
+}
+
+.checkbox-answers {
+    border: none;
+    outline: none;
+    width: 30px;
+    height: 30px;
+}
+
+.answers-flex {
+    display: flex;
+    width: 85%;
+}
+
+.answers-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mb-15 {
+    margin-bottom: 15px;
+}

@@ -1,0 +1,13 @@
+.answer {
+    color: #ff3e3e;
+}
+
+.answer.correct {
+    color: #63d763;
+}
+
+.flex-lesson {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}

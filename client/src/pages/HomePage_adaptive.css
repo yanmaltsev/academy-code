@@ -1,0 +1,922 @@
+@media (max-width: 1425px) {
+    .button-system {
+        padding: 24px 20px !important;
+    }
+
+    .system-wrap img {
+        height: 100%;
+    }
+}
+
+@media (max-width: 1340px) {
+    .introduction h1 {
+        font-size: 38px;
+        line-height: 1.3;
+    }
+
+    .introduction p {
+        margin-top: 10px;
+        margin-bottom: 12px;
+    }
+
+    .blur-info {
+        margin-bottom: 14px;
+    }
+
+    .grey-block {
+        padding: 28px 24px 50px 20px;
+    }
+
+    .business-wrap {
+        padding-right: 36%;
+        height: 24vw;
+        line-height: 1.2;
+    }
+
+    .business-wrap h2 {
+        font-size: 24px;
+        margin-bottom: 6px;
+    }
+
+    .business-wrap .bold {
+        margin-top: 6px;
+    }
+
+    .price-block {
+        padding: 25px;
+    }
+
+    #block9 ul {
+        line-height: 1.4;
+    }
+
+    .subscribe-block {
+        padding: 15px;
+    }
+
+    .system-wrap {
+        padding: 50px 80px;
+    }
+}
+
+@media (max-width: 1180px) {
+    .button-start {
+        padding: 16px 26px !important;
+    }
+
+    .video-icon {
+        margin-left: 16px;
+        margin-right: 10px;
+    }
+
+    .introduction h1 {
+        font-size: 28px;
+    }
+
+    .business {
+        padding: 0px 10px;
+        height: 42px;
+    }
+
+    .subscribe-block {
+        padding: 7px 15px;
+        margin-top: 15px;
+        margin-bottom: 15px;
+        width: 50%;
+    }
+
+    .price-block p {
+        margin-bottom: 4px;
+    }
+
+    .price-logo {
+        width: 200px;
+        left: 40%;
+    }
+}
+
+@media (max-width: 1070px) {
+    .middle-none {
+        display: none;    
+    }
+
+    .introduction {
+        width: 90%;
+        margin-left: 5%;
+        justify-content: start;
+        margin-top: 5%;
+    }
+
+    #block1 .right-bottom-img {
+        width: 35%;
+    }
+
+    .cars-image {
+        width: 120%;
+    }
+
+    #block3 .right-bottom-img {
+        width: 125px;
+    }
+
+    #block3 .yellow-gradient {
+        width: 60%;
+    }
+
+    .button-business {
+        margin-top: 10px;
+        padding: 10px 20px !important;
+        line-height: 22px !important;
+    }
+
+    .price-block {
+        padding: 20px;
+    }
+
+    #block9 li {
+        margin-bottom: 3px;
+    }
+
+    .button-price {
+        width: 40% !important;
+        padding: 20px !important;
+    }
+}
+
+@media (max-width: 991px) {
+    .low-middle-none {
+        display: none !important;
+    }
+
+    .low-middle-show {
+        display: block !important;
+    }
+    
+    #block1 {
+        padding: 120px 16px;
+    }
+
+    .cars-image {
+        width: 125%;
+    }
+
+    .intro-button-section {
+        flex-direction: column;
+        align-items: start;
+    }
+
+    .video-icon {
+        margin-left: 0px;
+        margin-right: 16px;
+    }
+
+    .introduction p {
+        font-size: 16px;
+    }
+
+    .blur-info {
+        font-size: 16px;
+        padding: 14px;
+        line-height: 1.4;
+    }
+
+    .introduction .flex p {
+        font-size: 14px;
+    }
+
+    #block1 .bottom {
+        flex-direction: column;
+        padding: 0px 14px;
+        gap: 8px;
+    }
+
+    .grey-block {
+        width: 100%;
+        padding: 18px 78px 21px 20px;
+    }
+
+    .grey-block p {
+        line-height: 1.4;
+    }
+
+    #block2 h2 {
+        font-size: 24px;
+        width: 90%;
+    }
+
+    #block2 p {
+        font-size: 16px;
+        line-height: 1.3;
+        margin-top: 24px;
+        margin-bottom: 43px;
+    }
+
+    #block2 {
+        padding: 51px 14px 40px;
+    }
+
+    .quad-flex {
+        flex-direction: column;
+        margin-top: 50px;
+        row-gap: 10px;
+    }
+
+    .question-card {
+        width: 100%;
+        border: none;
+        padding: 26px;
+        line-height: 1.4;
+        min-height: 300px;
+    }
+
+    .yellow-info {
+        padding: 30px 20px;
+        line-height: 1.45;
+        background: linear-gradient(225deg, #3D351B 21.74%, #FEDB69 213.88%);
+    }
+
+    .yellow-info h2 {
+        font-size: 18px;
+    }
+
+    .yellow-info p {
+        font-size: 16px;
+        margin-top: 17px;
+    }
+
+    #block3 {
+        padding: 50px 15px 29px;
+    }
+
+    .question-card h2 {
+        font-size: 20px;
+    }
+
+    .question-card p {
+        width: 82%;
+        margin-top: 10px;
+    }
+
+    #block3 .right-bottom-img {
+        width: 170px;
+    }
+
+    .block3-middle-title {
+        font-size: 24px;
+        margin-top: 52px;
+        width: 90%;
+        margin-left: 5%;
+        margin-bottom: 18px;
+        line-height: 1.3;
+    }
+
+    .block3-middle-subtitle {
+        font-size: 16px;
+    }
+
+    .rectangle-flex {
+        flex-direction: column;
+        margin-top: 23px;
+    }
+
+    .answer-card {
+        width: 100%;
+        padding: 20px 20px 16px;
+    }
+
+    .answer-card h2 {
+        font-size: 20px;
+        width: 80%;
+    }
+
+    .answer-card p {
+        width: 100%;
+        line-height: 1.4;
+        margin-top: 15px;
+    }
+
+    #block3 .right-top-img {
+        width: 55px;
+        top: 23px;
+        right: 17px;
+    }
+
+    #block4 h2 {
+        font-size: 24px;
+    }
+
+    #block4 p {
+        font-size: 16px;
+    }
+
+    .social-media {
+        flex-direction: column;
+    }
+
+    .social-media-card {
+        width: 100%;
+    }
+
+    #block4 {
+        padding: 21px 15px;
+    }
+
+    .image-wrap {
+        width: 48%;
+    }
+
+    .block5-intro h2 {
+        font-size: 24px;
+    }
+
+    .block5-intro p {
+        font-size: 16px;
+        line-height: 1.4;
+        margin-bottom: 30px;
+    }
+
+    #block5 {
+        padding: 30px 15px;
+    }
+
+    .block6-intro h2 {
+        font-size: 24px;
+    }
+
+    .block6-intro p {
+        font-size: 16px;
+        line-height: 1.4;
+        margin-bottom: 30px;
+    }
+
+    #block6 {
+        padding: 22px 16px;
+        background-color: #131418;
+    }
+
+    .lesson-card {
+        width: 49%;
+        padding: 18px 14px;
+    }
+
+    .block6-intro strong {
+        margin-top: 28px;
+        margin-bottom: 16px;
+    }
+
+    .course-wrap p {
+        font-size: 20px;
+    }
+
+    .business-wrap {
+        background: linear-gradient(357deg, #FEDB69 0%, #2B2B2F 100%);
+        border-radius: 30px;
+        height: auto;
+    }
+
+    .monitor {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        left: 0px;
+    }
+
+    .block7-intro h2 {
+        font-size: 24px;
+    }
+
+    .block7-intro p {
+        font-size: 16px;
+    }
+
+    #block7 {
+        padding: 16px 15px;
+    }
+
+    .block7-intro {
+        width: 100%;
+    }
+
+    .block7-intro p {
+        margin-top: 22px;
+        margin-bottom: 33px;
+        line-height: 1.3;
+    }
+
+    .business-parts {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .business-block {
+        width: 100%;
+        padding: 18px 24px 23px;
+    }
+
+    .block-part-first {
+        min-height: unset;
+    }
+
+    .block-line {
+        margin-top: 22px;
+        margin-bottom: 16px;
+    }
+
+    .business-wrap {
+        padding: 32px 25px 67%;
+    }
+
+    .business-wrap h2 {
+        margin-bottom: 23px;
+    }
+
+    .business-wrap .bold {
+        margin-top: 28px;
+        margin-bottom: 12px;
+    }
+
+    .button-business {
+        padding: 19px 38.5px !important;
+        margin-top: 31px;
+        font-size: 18px !important;
+    }
+
+    #block8 {
+        background-color: #131418;
+        padding: 35px 15px;
+    }
+
+    .block8-intro {
+        width: 94%;
+    }
+
+    .block8-intro h2 {
+        font-size: 24px;
+    }
+
+    .block8-intro p {
+        font-size: 16px;
+    }
+
+    .review-block {
+        width: 100%;
+        background-color: #2A2B2F;
+        padding: 78px 25px 26px;
+    }
+
+    .block8-intro p {
+        margin-bottom: 28px;
+    }
+
+    .reviews-arrow {
+        top: 39%;
+        opacity: 0.5;
+    }
+
+    .reviews-arrow--right {
+        right: -10px;
+    }
+
+    .reviews-arrow--left {
+        left: -10px;
+    }
+
+    .stars {
+        left: 25px;
+        top: 29px;
+    }
+
+    .marks {
+        right: 25px;
+        top: 30px;
+    }
+
+    .reviews-dots {
+        margin-top: 30px;
+    }
+
+    .block9-intro h2 {
+        font-size: 24px;
+        width: 92%;
+    }
+
+    #block9 {
+        padding: 16px 15px;
+    }
+
+    .price-block {
+        margin-top: 32px;
+        padding: 29px 15px 210px;
+        max-width: 350px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .price-block p {
+        font-size: 18px;
+        margin-bottom: 19px;
+    }
+
+    #block9 ul {
+        font-size: 16px;
+    }
+
+    .price-logo {
+        width: 125px;
+        left: unset;
+        right: 5%;
+        top: 6%;
+    }
+
+    #block9 li {
+        margin-bottom: 10px;
+    }
+
+    #block9 li::before {
+        top: unset;
+        height: 100%;
+        left: 4px;
+    }
+
+    .subscribe-block {
+        width: 100%;
+        flex-direction: column;
+        padding: 12px 19px;
+        margin-top: 29px;
+        margin-bottom: 19px;
+    }
+
+    .price {
+        height: unset;
+        bottom: unset;
+    }
+
+    .button-price {
+        width: 100% !important;
+        font-size: 18px !important;
+        padding: 19px !important;
+    }
+
+    #block10 {
+        background-color: #131418;
+    }
+
+    .question-block {
+        background-color: #26292D;
+    }
+
+    .block10-intro h2 {
+        font-size: 24px;
+    }
+
+    #block10 {
+        padding: 26px 15px;
+    }
+
+    .block10-intro {
+        width: 100%;
+    }
+
+    .question-block h2 {
+        font-size: 18px;
+    }
+
+    .questions {
+        margin-top: 30px;
+    }
+
+    .question-block.open {
+        padding: 20px 64px 21px 20px;
+    }
+
+    .question-block {
+        padding: 20px 64px 18px 20px;
+    }
+
+    .open-button {
+        top: 20px;
+    }
+
+    .system-wrap {
+        padding: 40px 60px;
+    }
+
+    .button-system {
+        font-size: 18px !important;
+        padding: 19px !important;
+    }
+}
+
+@media (max-width: 767px) {
+    .mobile-none {
+        display: none !important;    
+    }
+
+    .mobile-show {
+        display: block !important;
+    }
+
+    #block1 {
+        padding: 95px 0px 48px;
+    }
+
+    #block1 .content {
+        border-radius: 26px;
+    }
+
+    .cars-image {
+        width: 96.5em;
+        left: -53em;
+        position: relative;
+    }
+
+    .business {
+        background: transparent;
+        height: auto;
+        padding: 0px;
+    }
+
+    .introduction {
+        width: 89%;
+        margin-left: 5.5%;
+        margin-top: 8%;
+    }
+
+    #block1 .right-bottom-img {
+        width: 100%;
+        right: -17%;
+        bottom: -12%;
+    }
+
+    #block1 .yellow-gradient {
+        width: 100% !important;
+        right: -20%;
+        bottom: -17%;
+    }
+
+    #block1 .dark-gradient {
+        background: linear-gradient(90deg, #171918c7 80%, transparent 110%);
+        width: 100%;
+    }
+
+    .introduction p {
+        margin-top: 14px;
+        margin-bottom: 26px;
+        width: 78%;
+    }
+
+    .blur-info {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .button-start {
+        padding: 19px 47.5px !important;
+    }
+
+    .video-icon {
+        top: -7px;
+        margin-left: 1px;
+        position: relative;
+    }
+
+    p.get-access {
+        width: 100%;
+    }
+
+    .info-line {
+        flex-direction: column;
+        gap: 9px;
+        margin-bottom: 9px;
+    }
+
+    .info-card-50, .info-card-33 {
+        width: 100%;
+        padding: 20px 44px 18px 20px;
+        align-items: start;
+        line-height: 1.4;
+        min-height: unset;
+    }
+
+    #block2 .right-bottom-img {
+        width: 65px;
+        right: 2px;
+    }
+
+    #block3 .right-bottom-img {
+        width: 125px;
+    }
+
+    .gray-info-block {
+        flex-direction: column;
+    }
+    
+    #block4 {
+        background-color: #131418;
+    }
+
+    #block4 p {
+        margin-bottom: 22px;
+    }
+
+    .gray-info-block .left {
+        width: 100%;
+        border-radius: 30px;
+        overflow: hidden;
+        max-height: 93vw;
+    }
+
+    .gray-info-block .left img {
+        width: 110%;
+        position: relative;
+        left: -7%;
+    }
+
+    .gray-info-block {
+        padding: 30px 20px 33px 20px;
+    }
+
+    .gray-info-block .right {
+        width: 100%;
+        margin-top: 21px;
+    }
+
+    .gray-info-block h2 {
+        font-size: 24px !important;
+        margin-bottom: 18px;
+    }
+
+    #block4 ul {
+        line-height: 1.4;
+    }
+
+    .social-media-card {
+        padding: 7px 9px;
+    }
+
+    #block4 li::before {
+        left: -2px;
+        top: 2px;
+    }
+
+    .image-wrap {
+        width: 88.8%;
+    }
+
+    .slider-experts-wrap {
+        width: 100vw;
+        max-width: 100vw;
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+        margin-top: 1px;
+    }
+
+    .slider-experts {
+        padding-left: 14px;
+        scroll-padding-inline: 14px;
+    }
+
+    .slider-track::after {
+        content: '';
+        flex: 0 0 14px;
+        min-width: 14px;
+        margin-left: -22px;
+    }
+
+    .slider-experts-arrow--left {
+        left: 5px;
+        top: 59%;
+        opacity: 0.4;
+    }
+
+    .slider-experts-arrow--right {
+        right: 15px;
+        top: 59%;
+    }
+
+    .slider-track {
+        gap: 20px;
+    }
+
+    .expert-card {
+        padding: 20px 20px 15px;
+    }
+
+    #block1 .white-gradient {
+        display: none;
+    }
+
+    #block1 {
+        position: relative;
+    }
+
+    #block1::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 45%;
+        background: linear-gradient(
+            to bottom,
+            transparent 0%,
+            rgba(17, 17, 17, 0.959) 100%
+        );
+        pointer-events: none;
+    }
+
+    #block1 .bottom {
+        z-index: 10;
+        position: relative;
+    }
+
+    #block3 .mobile-white-gradient {
+        height: 30%;
+        width: 180%;
+        background: radial-gradient(circle at center, #242528 0%, transparent 70%);
+        top: -5%;
+        left: -80%;
+        bottom: unset;
+        right: unset;
+    }
+
+    .yellow-info {
+        z-index: 1;
+        position: relative;
+    }
+
+    #block3 {
+        overflow: hidden;
+    }
+
+    .lessons {
+        flex-direction: column;
+    }
+
+    .lesson-card {
+        width: 100%;
+    }
+
+    .opportunities-block {
+        flex-direction: column;
+        border-radius: 10px;
+        padding: 14px 15px 15px;
+    }
+
+    .opportunities-block p {
+        margin-bottom: 14px;
+    }
+
+    .opportunity {
+        padding: 21px 25px 3px;
+    }
+
+    .opportunities-block .right img {
+        width: 100%;
+        padding-left: 0px;
+        margin-top: 24px;
+        border-radius: 30px;
+    }
+
+    .opportunities-block .right,
+    .opportunities-block .left {
+        width: 100%;
+    }
+
+    .course-wrap {
+        margin-top: 28px;
+        padding-left: 20px;
+    }
+
+    .course-wrap p {
+        width: 70%;
+        display: flex;
+        height: 66px;
+        align-items: center;
+        margin-top: 6%;
+    }
+
+    #block11 {
+        padding: 25px 15px 49px;
+    }
+
+    .system-wrap {
+        border-radius: 30px;
+        padding: 41px 25px;
+    }
+
+    .system-wrap h2 {
+        font-size: 24px;
+    }
+
+    .system-wrap p {
+        font-size: 16px;
+        margin-bottom: 29px;
+    }
+
+    .button-system {
+        border-radius: 10px !important;
+        width: 100% !important;
+    }
+}

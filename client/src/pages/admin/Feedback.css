@@ -1,0 +1,16 @@
+.status-new {
+    background-color: #00ff0021;
+}
+
+.status-in_action {
+    background-color: #0000ff26;
+}
+
+.status-closed {
+    background-color: #ff00003b;
+}
+
+.filter-gap {
+    display: flex;
+    gap: 15px;
+}

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { Toaster } from 'sonner';
 import Layout from './components/common/Layout/Layout';
 import AdminLayout from './components/common/AdminLayout/AdminLayout';
 import HomePage from './pages/HomePage';
@@ -23,6 +24,10 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import Feedback from './pages/admin/Feedback';
 import AdminLogin from './pages/admin/AdminLogin';
 import Companies from './pages/admin/Companies';
+import Positions from './pages/admin/Positions';
+import CarBusiness from './pages/admin/CarBusiness';
+import Hashtags from './pages/admin/Hashtags';
+import Materials from './pages/admin/Materials';
 import './styles/globals.css';
 import './styles/admin.css';
 
@@ -76,6 +81,8 @@ function App() {
   return (
     <Router>
       <div className="App">
+        {/* Уведомлялка для админки */}
+        <Toaster position="top-right" richColors duration={4000} closeButton />
         <Routes>
           <Route path="/" element={<Layout><HomePage /></Layout>} />
           <Route path="/terms" element={<Layout><TermsPage /></Layout>} />
@@ -103,6 +110,10 @@ function App() {
           <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
           <Route path="/admin/feedback" element={<AdminLayout><Feedback /></AdminLayout>} />
           <Route path="/admin/companies" element={<AdminLayout><Companies /></AdminLayout>} />
+          <Route path="/admin/positions" element={<AdminLayout><Positions /></AdminLayout>} />
+          <Route path="/admin/carBusiness" element={<AdminLayout><CarBusiness /></AdminLayout>} />
+          <Route path="/admin/hashtags" element={<AdminLayout><Hashtags /></AdminLayout>} />
+          <Route path="/admin/materials" element={<AdminLayout><Materials /></AdminLayout>} />
         </Routes>
       </div>
     </Router>

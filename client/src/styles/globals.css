@@ -13,8 +13,8 @@ body {
 }
 
 .container-unauthorized {
-  margin: 0 50px;
-  width: -webkit-fill-available;
+    margin: 0 9.7%;
+    width: -webkit-fill-available;
 }
 
 .page-unauthorized > .container-unauthorized{
@@ -522,7 +522,7 @@ body {
   }
 
   .container-unauthorized {
-    margin: 0 20px;
+    margin: 0 16px;
   }
 
   .page-unauthorized{
@@ -589,7 +589,7 @@ body {
   }
 
   .container-unauthorized {
-    margin: 0 20px;
+    margin: 0 16px;
   }
 
   .page-unauthorized{

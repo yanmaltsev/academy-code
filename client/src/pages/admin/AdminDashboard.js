@@ -15,6 +15,7 @@ const AdminDashboard = () => {
     const [todayUsersCount, setTodayUsersCount] = useState(0);
     const [weekUsersCount, setWeekUsersCount] = useState(0);
     const [monthUsersCount, setMonthUsersCount] = useState(0);
+    const [subCount, setSubCount] = useState(0)
 
     // Переменные подсчета компаний
     const [companyCount, setCompanyCount] = useState(0);
@@ -46,6 +47,7 @@ const AdminDashboard = () => {
                     setTodayUsersCount(countData.countToday);
                     setWeekUsersCount(countData.countWeek);
                     setMonthUsersCount(countData.countMonth);
+                    setSubCount(countData.countSub);
                 }
 
                 // Обращение к инфе о компаниях
@@ -115,6 +117,10 @@ const AdminDashboard = () => {
                     <div className='inner-admin-card'>
                         Авторизованных за месяц
                         <p>{monthUsersCount}</p>
+                    </div>
+                    <div className='inner-admin-card'>
+                        Количество активных подписчиков
+                        <p>{subCount}</p>
                     </div>
                 </div>
             </div>

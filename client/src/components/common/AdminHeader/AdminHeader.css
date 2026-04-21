@@ -20,3 +20,9 @@
 .admin-header a {
     display: flex;
 }
+
+.admin-header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
