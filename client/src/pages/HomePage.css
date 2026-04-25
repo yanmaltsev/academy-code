@@ -76,6 +76,7 @@ section {
     border-radius: 20px;
     overflow: hidden;
     position: relative;
+    height: 27em;
 }
 
 #block1 .dark-gradient {
@@ -102,11 +103,11 @@ section {
     position: absolute;
     bottom: 0px;
     right: 0px;
-    width: 53.5%;
+    width: 40%;
 }
 
 #block1 .yellow-gradient {
-    width: 46% !important;
+    width: 36% !important;
 }
 
 #block1 .white-gradient {
@@ -144,6 +145,7 @@ section {
     position: absolute;
     bottom: 0px;
     right: 0px;
+    width: 72px;
 }
 
 .introduction {
@@ -161,8 +163,8 @@ section {
 .introduction p {
     color: #F4F5F7;
     font-size: 20px;
-    margin-top: 19px;
-    margin-bottom: 22px;
+    margin-top: 12px;
+    margin-bottom: 24px;
 }
 
 .introduction h1 {
@@ -220,6 +222,7 @@ section {
     margin: 0px;
     font-size: 14px;
     color: #EDEEF0;
+    line-height: 1.2;
 }
 
 /* Блок 2 */
@@ -369,6 +372,7 @@ section {
     position: absolute;
     bottom: 0;
     right: 0;
+    width: 180px;
 }
 
 #block3 .right-top-img {
@@ -529,6 +533,11 @@ section {
     row-gap: 10px;
 }
 
+.social-media img {
+    width: 50px;
+    height: fit-content;
+}
+
 .social-media-card {
     padding: 9px;
     border: 1px solid #616263;
@@ -538,12 +547,22 @@ section {
     display: flex;
     width: 49.1%;
     text-decoration: none;
+    align-items: center;
 }
 
 .social-media-card p {
     font-size: 14px !important;
     margin: 0px !important;
     line-height: 1;
+    margin-bottom: 6px !important;
+}
+
+.social-media-card i {
+    font-size: 10px;
+    line-height: 1;
+    color: #e3e3e388;
+    display: block;
+    margin-top: 5px;
 }
 
 .social-media-name {
@@ -618,8 +637,7 @@ section {
 }
 
 .gray-expert {
-    background-color: #4A4B4C;
-    border: 1px solid #616263;
+    background: linear-gradient(92.35deg, #A28B44 -90.49%, #4E4526 62.63%, #FEDB69 211.54%);
     border-radius: 28px;
     display: flex;
     align-items: center;
@@ -627,7 +645,22 @@ section {
     color: white;
     font-size: 14px;
     width: fit-content;
-    padding: 3px 15px;
+    padding: 4.5px 16px;
+    position: relative;
+}
+
+.gray-expert::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 28px;
+    padding: 1px;
+    background: linear-gradient(210deg, rgba(61, 53, 27, 0.3) 5.09%, rgba(254, 219, 105, 0.3) 81.7%);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    pointer-events: none;
 }
 
 .expert-name {
@@ -1021,7 +1054,7 @@ section {
 .review-block {
     background-color: #32363c;
     width: calc(50% - 10px);
-    padding: 84px 30px 26px;
+    padding: 62px 30px 20px;
     color: white;
     border-radius: 30px;
     position: relative;
@@ -1033,7 +1066,7 @@ section {
 .review-text {
     font-size: 18px;
     line-height: 1.4;
-    margin-bottom: 23px;
+    margin-bottom: 16px;
 }
 
 .review-name {
@@ -1056,13 +1089,13 @@ section {
 .stars {
     position: absolute;
     left: 30px;
-    top: 34px;
+    top: 20px;
 }
 
 .marks {
     position: absolute;
     right: 30px;
-    top: 35px;
+    top: 20px;
     opacity: 0.5;
 }
 
