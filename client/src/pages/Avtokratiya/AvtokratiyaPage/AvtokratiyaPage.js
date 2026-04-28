@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Icon from '../../../components/UI/Icon/Icon';
 import { API_BASE_URL } from '../../../api/api';
@@ -19,6 +19,7 @@ const AvtokratiyaPage = () => {
     const [latestContent, setLatestContent] = useState([]);
     const [loading, setLoading] = useState(true);
     const [loadingLatest, setLoadingLatest] = useState(true);
+    const [userProfile, setUserProfile] = useState(null);
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -64,9 +65,30 @@ const AvtokratiyaPage = () => {
         }
     }
 
+    const loadUserProfile = useCallback(async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`${API_BASE_URL}/user/profile`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                setUserProfile(data.user);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки профиля:', error);
+        }
+    }, []);
+
     useEffect(() => {
         loadCounts();
         loadLatestContent();
+        loadUserProfile();
     }, []);
 
     const loadCounts = async () => {
@@ -90,6 +112,29 @@ const AvtokratiyaPage = () => {
             setLoading(false);
         }
     };
+
+    const hasAccess = useCallback(() => {
+        let hasSubscriptionAccess = false;
+        
+        if (userProfile) {
+            // Если unlimited = true, доступ есть
+            if (userProfile.unlimited === true) {
+                hasSubscriptionAccess = true;
+            }
+            // Если есть дата подписки и она не просрочена
+            else if (userProfile.date_unsubscription) {
+                const unsubscriptionDate = new Date(userProfile.date_unsubscription);
+                const currentDate = new Date();
+                // Если дата подписки больше или равна текущей дате
+                if (unsubscriptionDate >= currentDate) {
+                    hasSubscriptionAccess = true;
+                }
+            }
+        }
+        
+        // Доступ на редактирование есть только если есть права И есть доступ по подписке
+        return hasSubscriptionAccess;
+    }, [userProfile]);
 
     const loadLatestContent = async () => {
         try {
@@ -225,12 +270,14 @@ const AvtokratiyaPage = () => {
                             <Icon url='/images/icons/suitcase.svg' width="48px" height="48px"/>
                             <h1 className="h1">Автократия</h1>
                         </div>
-                        <div className='header-right'>
-                            <button className='button button-normal button-primary-gradient' onClick={handleClubClick}>
-                                <Icon url='/images/icons/club_person.svg' width={24} height={24}/>
-                                Клуб
-                            </button>
-                        </div>
+                        {hasAccess() &&
+                            <div className='header-right'>
+                                <button className='button button-normal button-primary-gradient' onClick={handleClubClick}>
+                                    <Icon url='/images/icons/club_person.svg' width={24} height={24}/>
+                                    Клуб
+                                </button>
+                            </div>
+                        }
                     </div>
                 </div>
 

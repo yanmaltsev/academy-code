@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { API_BASE_URL } from '../../../../api/api';
 import CircularProgress from '../../../../components/UI/CircularProgress/CircularProgress';
@@ -16,6 +16,7 @@ const EmployeesPage = () => {
   const [isLprOrDirector, setIsLprOrDirector] = useState(false);
   const [accessChecked, setAccessChecked] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
+  const [userProfile, setUserProfile] = useState(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -57,6 +58,26 @@ const EmployeesPage = () => {
       }
     }
   }, [userData, token]);
+
+  const loadUserProfile = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE_URL}/user/profile`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setUserProfile(data.user);
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки профиля:', error);
+    }
+  }, []);
 
   // Проверка должностей пользователя
   const checkUserPositions = () => {
@@ -113,9 +134,29 @@ const EmployeesPage = () => {
   }, []);
 
   // Проверка, есть ли доступ на изменение
-  const hasEditAccess = () => {
-    return isLprOrDirector || userAccess === 2;
-  };
+  const hasEditAccess = useCallback(() => {
+    // Проверяем возможность редактирования по подписке
+    let hasSubscriptionAccess = false;
+    
+    if (userProfile) {
+      // Если unlimited = true, доступ есть
+      if (userProfile.unlimited === true) {
+        hasSubscriptionAccess = true;
+      }
+      // Если есть дата подписки и она не просрочена
+      else if (userProfile.date_unsubscription) {
+        const unsubscriptionDate = new Date(userProfile.date_unsubscription);
+        const currentDate = new Date();
+        // Если дата подписки больше или равна текущей дате
+        if (unsubscriptionDate >= currentDate) {
+          hasSubscriptionAccess = true;
+        }
+      }
+    }
+    
+    // Доступ на редактирование есть только если есть права И есть доступ по подписке
+    return (isLprOrDirector || userAccess === 2) && hasSubscriptionAccess;
+  }, [isLprOrDirector, userAccess, userProfile]);
 
   // Проверка, есть ли доступ на просмотр
   const hasViewAccess = () => {
@@ -125,6 +166,7 @@ const EmployeesPage = () => {
   useEffect(() => {
     if (accessChecked && hasViewAccess()) {
       loadEmployeeDetails(employeeId);
+      loadUserProfile();
     }
   }, [accessChecked, userAccess, isLprOrDirector]);
 

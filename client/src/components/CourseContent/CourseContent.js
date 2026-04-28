@@ -5,19 +5,15 @@ import { API_BASE_URL } from '../../api/api';
 import Icon from '../UI/Icon/Icon';
 
 const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
-    const navigate = useNavigate();
     const location = useLocation();
     const { courseId: paramCourseId, lessonId: paramLessonId } = useParams();
 
     const courseId = propCourseId || paramCourseId;
     const lessonId = propLessonId || paramLessonId;
     
-    const [course, setCourse] = useState(null);
-    const [lesson, setLesson] = useState(null);
-    const [modules, setModules] = useState([]);
     const [lessonsByModule, setLessonsByModule] = useState({});
     const [materials, setMaterials] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [hasFullAccess, setHasFullAccess] = useState(true);
     
     // Состояние для активного модуля
     const [activeModule, setActiveModule] = useState(null);
@@ -59,8 +55,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
             const courseData = await courseResponse.json();
             
             if (courseData.success) {
-                setCourse(courseData.course);
-                setModules(courseData.modules || []);
+                setHasFullAccess(courseData.has_full_access || false);
                 
                 // Загружаем прогресс пользователя по урокам
                 const progressResponse = await fetch(`${API_BASE_URL}/user/progress`, {
@@ -119,8 +114,6 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
             }
         } catch (error) {
             console.error('Ошибка загрузки курса:', error);
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -146,6 +139,11 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
 
     // Открываем дополнительные материалы
     const handleAdditionalMaterials = (courseId) => {
+        if (!hasFullAccess) {
+            alert('Дополнительные материалы доступны только по подписке. Оформите подписку для полного доступа.');
+            return;
+        }
+
         if (isAvtokratiyaPage)
             window.location.href = `/avtokratiya/additional-materials/${courseId}`;
         else    
@@ -241,6 +239,12 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
 
     // Открываем урок
     const handleLessonAction = (lesson) => {
+        // Если урок заблокирован, показываем сообщение
+        if (lesson.disabled) {
+            alert('Этот урок доступен только по подписке. Оформите подписку для полного доступа.');
+            return;
+        }
+
         if (lesson.type === 3) {
             if (isAvtokratiyaPage)
                 window.location.href = `/avtokratiya/course/${courseId}/test/${lesson.id}`;
@@ -301,7 +305,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                                 return (
                                     <div 
                                         key={lesson.id} 
-                                        className={`course-lesson-item ${isLessonActive(lesson) ? 'active-lesson' : ''}`} 
+                                        className={`course-lesson-item ${isLessonActive(lesson) ? 'active-lesson' : ''} ${lesson.disabled ? 'disabled-lesson' : ''}`} 
                                         onClick={() => handleLessonAction(lesson)}
                                     >
                                         <div className="course-lesson-left" style={{display: "flex"}}>
@@ -345,7 +349,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                 {materials.length !== 0 && (
                     <div 
                         key="additional-materials"
-                        className={`additional-materials course-lesson-item ${isAdditionalMaterialsActive() ? 'active-material' : ''}`} 
+                        className={`additional-materials course-lesson-item ${isAdditionalMaterialsActive() ? 'active-material' : ''} ${!hasFullAccess ? 'disabled-lesson' : ''}`} 
                         onClick={() => handleAdditionalMaterials(courseId)}
                     >
                         <div className="course-lesson-left" style={{display: "flex"}}>

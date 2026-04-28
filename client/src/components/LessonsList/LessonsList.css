@@ -71,6 +71,24 @@
         transform: translateY(-2px);
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
     }
+
+    .lesson-item.lesson-disabled {
+        opacity: 0.8;
+        cursor: not-allowed;
+
+        .lesson-name {
+            color: #999;
+        }
+
+        .lesson-description {
+            color: #aaa;
+        }
+    }
+
+    .lesson-item.lesson-disabled:hover {
+        transform: none;
+        box-shadow: none;
+    }
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {

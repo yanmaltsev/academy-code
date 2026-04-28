@@ -1,10 +1,89 @@
 const pool = require('../config/database');
+const { checkUserAccess } = require('../utils/accessCheck');
 
 const getLesson = async (req, res) => {
     const { lessonId } = req.params;
     const userId = req.user.id;
 
     try {
+        const userTypeQuery = `
+            SELECT id_type 
+            FROM users 
+            WHERE id = $1
+        `;
+        const userTypeResult = await pool.query(userTypeQuery, [userId]);
+        const userType = userTypeResult.rows[0]?.id_type || null;
+
+        // Проверяем доступ пользователя
+        let hasAccess = await checkUserAccess(userId);
+        
+        // Получаем информацию об уроке и его позиции в категории
+        const lessonInfoQuery = `
+            SELECT 
+                l.id,
+                l.name,
+                l.id_category,
+                l.type,
+                l.link,
+                l.id_course,
+                l.scores,
+                l.abstract,
+                l.id_author,
+                l.number,
+                c.id_type_user as course_type,
+                (
+                    SELECT COUNT(*) 
+                    FROM lessons l2 
+                    WHERE l2.id_category = l.id_category 
+                    AND l2.id_category != 1
+                    AND l2.date < l.date
+                ) + 1 as position_in_category
+            FROM lessons l
+            LEFT JOIN courses c ON c.id = l.id_course
+            WHERE l.id = $1
+        `;
+        
+        const lessonInfoResult = await pool.query(lessonInfoQuery, [lessonId]);
+        
+        if (lessonInfoResult.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Урок не найден'
+            });
+        }
+        
+        const lessonInfo = lessonInfoResult.rows[0];
+        const courseType = lessonInfo.course_type;
+        
+        if (courseType && courseType !== 1 && courseType === userType) {
+            hasAccess = true;
+        }
+        else if (courseType && courseType !== 1 && courseType !== userType){
+            hasAccess = false;
+        }
+        
+        if (lessonInfo.id_category === 1) {
+            const lessonNumber = parseInt(lessonInfo.number, 10);
+            isFirstLesson = lessonNumber === 1;
+        } else {
+            // Для остальных категорий проверяем позицию
+            const positionInCategory = parseInt(lessonInfo.position_in_category, 10);
+            isFirstLesson = positionInCategory === 1;
+        }
+        
+        // Если нет доступа и это не первый урок в категории - запрещаем
+        if (!hasAccess && !isFirstLesson) {
+            return res.status(403).json({
+                success: false,
+                message: 'Доступ ограничен. Оформите подписку для просмотра этого урока.',
+                need_subscription: true,
+                is_first_lesson: false
+            });
+        }
+        
+        // Если нет доступа, но это первый урок - разрешаем, но с пометкой
+        const isLimitedAccess = !hasAccess && isFirstLesson;
+        
         const query = `
         SELECT 
             l.id,
@@ -124,12 +203,15 @@ const getLesson = async (req, res) => {
             completed_at: lessonData.completed_at,
             score: lessonData.score,
             attempt: lessonData.attempt,
-            files: files
+            files: files,
+            has_full_access: hasAccess,
+            is_limited_access: isLimitedAccess
         };
 
         res.json({
             success: true,
-            lesson
+            lesson,
+            subscription_required: !hasAccess && !isFirstLesson
         });
 
     } catch (error) {
@@ -256,16 +338,37 @@ const recordLessonProgress = async (req, res) => {
 
 const getLessons = async (req, res) => {
     try {
+        const userId = req.user.id;
         const { category, page = 1, limit = 10 } = req.query;
         const offset = (parseInt(page) - 1) * parseInt(limit);
+        
+        // Проверяем доступ
+        const hasAccess = await checkUserAccess(userId);
+        
+        // Получаем общее количество материалов для категории
+        let countQuery = `
+            SELECT COUNT(*) as total
+            FROM lessons
+            WHERE 1=1
+        `;
+        let countParams = [];
+        let countParamCounter = 1;
+        
+        if (category) {
+            countQuery += ` AND id_category = $${countParamCounter}`;
+            countParams.push(category);
+            countParamCounter++;
+        }
+        
+        const countResult = await pool.query(countQuery, countParams);
+        const totalCount = parseInt(countResult.rows[0]?.total) || 0;
         
         let query = `
             SELECT 
                 id, 
                 name, 
                 description, 
-                date,
-                COUNT(*) OVER() as total_count
+                date
             FROM lessons
             WHERE 1=1
         `;
@@ -279,22 +382,48 @@ const getLessons = async (req, res) => {
             paramCounter++;
         }
         
-        // Сортировка по дате и пагинация
-        query += ` ORDER BY date DESC LIMIT $${paramCounter} OFFSET $${paramCounter + 1}`;
+        // Определяем порядок сортировки
+        const sortOrder = hasAccess ? 'DESC' : 'ASC';
+        
+        query += ` ORDER BY date ${sortOrder} LIMIT $${paramCounter} OFFSET $${paramCounter + 1}`;
         queryParams.push(parseInt(limit), offset);
         
         const result = await pool.query(query, queryParams);
         
-        const totalCount = result.rows[0]?.total_count || 0;
+        // Добавляем флаг disabled для материалов (если нет доступа)
+        let lessonsWithDisabled = result.rows;
+        
+        if (!hasAccess) {
+            // Вычисляем глобальный индекс первого элемента на текущей странице
+            const globalStartIndex = offset;
+            
+            lessonsWithDisabled = result.rows.map((lesson, index) => {
+                const globalIndex = globalStartIndex + index;
+                // Только первый элемент в общем списке (глобальный индекс = 0) доступен
+                const isFirstGlobal = globalIndex === 0;
+                
+                return {
+                    ...lesson,
+                    disabled: !isFirstGlobal // true для всех, кроме самого первого материала
+                };
+            });
+        } else {
+            lessonsWithDisabled = result.rows.map(lesson => ({
+                ...lesson,
+                disabled: false
+            }));
+        }
+        
         const totalPages = Math.ceil(totalCount / parseInt(limit));
 
         res.json({
             success: true,
-            lessons: result.rows,
+            lessons: lessonsWithDisabled,
+            has_access: hasAccess,
             pagination: {
                 currentPage: parseInt(page),
                 totalPages: totalPages,
-                totalItems: parseInt(totalCount),
+                totalItems: totalCount,
                 itemsPerPage: parseInt(limit),
                 hasNextPage: parseInt(page) < totalPages,
                 hasPrevPage: parseInt(page) > 1
@@ -302,10 +431,10 @@ const getLessons = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Ошибка получения уроков:', error);
+        console.error('Ошибка получения материалов:', error);
         res.status(500).json({
             success: false,
-            message: 'Ошибка сервера при получении уроков'
+            message: 'Ошибка сервера при получении материалов'
         });
     }
 };

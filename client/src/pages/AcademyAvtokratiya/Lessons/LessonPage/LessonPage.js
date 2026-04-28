@@ -22,6 +22,7 @@ const LessonPage = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
     const [showConfetti, setShowConfetti] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
     
     // Новые состояния
     const [viewing, setViewing] = useState(false);
@@ -561,6 +562,7 @@ const LessonPage = () => {
                 } else {
                     console.error('❌ Ошибка загрузки урока:', data.message);
                     document.title = `Академия Автократии`;
+                    setErrorMessage(data.message);
                 }
             } catch (error) {
                 console.error('❌ Ошибка загрузки урока:', error);
@@ -726,7 +728,7 @@ const LessonPage = () => {
         return (
             <div className="page">
                 <div className="container">
-                    <div className="not-found">Урок не найден</div>
+                    <div className="not-found">{errorMessage || 'Урок не найден'}</div>
                 </div>
             </div>
         );

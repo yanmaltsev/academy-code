@@ -9,6 +9,7 @@ import HomePage from './pages/HomePage';
 import TermsPage from './pages/TermsPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import PublicOfferPage from './pages/PublicOfferPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import JoinCommunityPage from './pages/JoinCommunityPage';
 import EmployeesPage from './pages/AcademyAvtokratiya/Employees/EmployeesPage/EmployeesPage';
 import EmployeePage from './pages/AcademyAvtokratiya/Employees/EmployeePage/EmployeePage';
@@ -17,6 +18,7 @@ import CoursePage from './pages/AcademyAvtokratiya/Courses/CoursePage/CoursePage
 import CourseReportPage from './pages/AcademyAvtokratiya/Courses/CourseReportPage/CourseReportPage';
 import LessonPage from './pages/AcademyAvtokratiya/Lessons/LessonPage/LessonPage';
 import TestPage from './pages/AcademyAvtokratiya/Lessons/TestPage/TestPage';
+import ConfirmEmailPage from './pages/AcademyAvtokratiya/ConfirmEmailPage/ConfirmEmailPage';
 
 import AdditionalMaterialsPage from './pages/AcademyAvtokratiya/Lessons/AdditionalMaterialsPage/AdditionalMaterialsPage';
 import DiskPage from './pages/AcademyAvtokratiya/Disk/DiskPage/DiskPage';
@@ -93,24 +95,19 @@ function App() {
           <Route path="/privacy" element={<Layout><PrivacyPolicyPage /></Layout>} />
           <Route path="/join" element={<Layout><JoinCommunityPage /></Layout>} />
           <Route path="/offer" element={<Layout><PublicOfferPage /></Layout>} />
+          <Route path="/reset-password" element={<Layout><ResetPasswordPage /></Layout>} />
           
           <Route path="/employees" element={<Layout><EmployeesPage /></Layout>} />
           <Route path="/employees/:employeeId" element={<Layout><EmployeePage /></Layout>} />
-
           <Route path="/courses" element={<Layout><CoursesPage /></Layout>} />
-
           <Route path="/course/:courseId" element={<Layout><CoursePage /></Layout>} />
-
           <Route path="/course/:courseId/lesson/:lessonId" element={<Layout><LessonPage /></Layout>} />
-
           <Route path="/additional-materials/:courseId" element={<Layout><AdditionalMaterialsPage /></Layout>} />
-
           <Route path="/course/:courseId/test/:lessonId" element={<Layout><TestPage /></Layout>} />
-
           <Route path="/course/:courseId/report" element={<Layout><CourseReportPage /></Layout>} />
-
           <Route path="/disk" element={<Layout><DiskPage /></Layout>} />
           <Route path="/disk/folder/:folderId" element={<Layout><DiskPage /></Layout> } />
+          <Route path="/confirm-email" element={<Layout><ConfirmEmailPage /></Layout>} />
 
           <Route path="/avtokratiya" element={
             <ProtectedRoute pageId={3}>

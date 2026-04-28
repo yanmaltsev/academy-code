@@ -15,3 +15,33 @@
 .auth-form{
   margin: 20px 0px;
 }
+
+.register-link-container{
+    margin-top: 16px;
+    text-align: center;
+
+    .register-text {
+      font-size: 14px;
+    }
+
+    .register-link-button{
+      background: none;
+      border: none;
+      color: #007bff;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: underline;
+      padding: 0;
+    }
+}
+
+.forgot-password-container{
+  .forgot-password-button{
+    background-color: transparent;
+    border: none;
+    color: var(--text-gray);
+    text-align: right;
+    width: 100%;
+    cursor: pointer;
+  }
+}

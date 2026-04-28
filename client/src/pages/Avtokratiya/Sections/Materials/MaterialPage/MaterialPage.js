@@ -6,6 +6,7 @@ import AudioPlayer from '../../../../../components/UI/AudioPlayer/AudioPlayer';
 import BookViewer from '../../../../../components/UI/BookViewer/BookViewer';
 import { API_BASE_URL } from '../../../../../api/api';
 import './MaterialPage.css';
+import { data } from 'jquery';
 
 const MaterialPage = () => {
     const navigate = useNavigate();
@@ -17,6 +18,7 @@ const MaterialPage = () => {
     const [materialAudioUrl, setMaterialAudioUrl] = useState(null);
     const [materialLoading, setMaterialLoading] = useState(true);
     const [files, setFiles] = useState([]);
+    const [errorMessage, setErrorMessage] = useState('');
 
     const baseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
@@ -66,6 +68,9 @@ const MaterialPage = () => {
                     } else {
                         setMaterialLoading(false);
                     }
+                }
+                else{
+                    setErrorMessage(data.message);
                 }
             } catch (error) {
                 console.error('Ошибка загрузки материала:', error);
@@ -160,7 +165,7 @@ const MaterialPage = () => {
         return (
             <div className="page">
                 <div className="container">
-                    <div className="not-found">Материал не найден</div>
+                    <div className="not-found">{errorMessage || "Материал не найден"}</div>
                 </div>
             </div>
         );

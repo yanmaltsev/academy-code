@@ -42,6 +42,7 @@ const DiskPage = () => {
     const [draggedItem, setDraggedItem] = useState(null);
     const [dragOverId, setDragOverId] = useState(null);
     const [dragOverCrumbId, setDragOverCrumbId] = useState(null);
+    const [userProfile, setUserProfile] = useState(null);
     
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
@@ -115,6 +116,26 @@ const DiskPage = () => {
         
         return { valid: true };
     };
+
+    const loadUserProfile = useCallback(async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`${API_BASE_URL}/user/profile`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                setUserProfile(data.user);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки профиля:', error);
+        }
+    }, []);
 
     // Проверка авторизации
     useEffect(() => {
@@ -217,8 +238,28 @@ const DiskPage = () => {
 
     // Проверка, есть ли доступ на изменение
     const hasEditAccess = useCallback(() => {
-        return isLprOrDirector || userAccess === 2;
-    }, [isLprOrDirector, userAccess]);
+        // Проверяем возможность редактирования по подписке
+        let hasSubscriptionAccess = false;
+        
+        if (userProfile) {
+            // Если unlimited = true, доступ есть
+            if (userProfile.unlimited === true) {
+                hasSubscriptionAccess = true;
+            }
+            // Если есть дата подписки и она не просрочена
+            else if (userProfile.date_unsubscription) {
+                const unsubscriptionDate = new Date(userProfile.date_unsubscription);
+                const currentDate = new Date();
+                // Если дата подписки больше или равна текущей дате
+                if (unsubscriptionDate >= currentDate) {
+                    hasSubscriptionAccess = true;
+                }
+            }
+        }
+        
+        // Доступ на редактирование есть только если есть права И есть доступ по подписке
+        return (isLprOrDirector || userAccess === 2) && hasSubscriptionAccess;
+    }, [isLprOrDirector, userAccess, userProfile]);
 
     // Проверка, есть ли доступ на просмотр
     const hasViewAccess = useCallback(() => {
@@ -605,11 +646,12 @@ const DiskPage = () => {
                 
                 loadFolderContents(folderId);
                 loadDiskSize();
+                loadUserProfile();
             } else {
                 setLoading(false);
             }
         }
-    }, [accessChecked, hasViewAccess, loadFolderContents, loadDiskSize]);
+    }, [accessChecked, hasViewAccess, loadFolderContents, loadDiskSize, loadUserProfile]);
 
     // Debounce для поиска
     useEffect(() => {

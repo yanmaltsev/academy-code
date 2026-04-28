@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navigate } from 'react-router-dom';
 import { API_BASE_URL } from '../../api/api';
 
 const ProtectedRoute = ({ children, pageId, fallbackPath = '/' }) => {
     const [accessChecked, setAccessChecked] = useState(false);
     const [hasAccess, setHasAccess] = useState(false);
+    const checkPerformed = useRef(false);
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -23,11 +24,15 @@ const ProtectedRoute = ({ children, pageId, fallbackPath = '/' }) => {
     };
 
     useEffect(() => {
+        // Предотвращаем повторную проверку
+        if (checkPerformed.current) return;
+        
         const checkAccess = async () => {
             // Проверяем авторизацию
             if (!userData || !token) {
                 setHasAccess(false);
                 setAccessChecked(true);
+                checkPerformed.current = true;
                 return;
             }
 
@@ -42,12 +47,14 @@ const ProtectedRoute = ({ children, pageId, fallbackPath = '/' }) => {
                     localStorage.removeItem('user');
                     setHasAccess(false);
                     setAccessChecked(true);
+                    checkPerformed.current = true;
                     return;
                 }
             } catch (error) {
                 console.error('Ошибка проверки токена:', error);
                 setHasAccess(false);
                 setAccessChecked(true);
+                checkPerformed.current = true;
                 return;
             }
 
@@ -56,6 +63,7 @@ const ProtectedRoute = ({ children, pageId, fallbackPath = '/' }) => {
             if (isLpr) {
                 setHasAccess(true);
                 setAccessChecked(true);
+                checkPerformed.current = true;
                 return;
             }
 
@@ -82,14 +90,15 @@ const ProtectedRoute = ({ children, pageId, fallbackPath = '/' }) => {
                 setHasAccess(false);
             } finally {
                 setAccessChecked(true);
+                checkPerformed.current = true;
             }
         };
 
         checkAccess();
-    }, [pageId]);
+    }, [pageId, userData, token]);
 
     if (!accessChecked) {
-        return <div className="loading">Проверка доступа...</div>;
+        return null;
     }
 
     if (!hasAccess) {

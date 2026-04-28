@@ -1,6 +1,24 @@
 const pool = require('../config/database');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const nodemailer = require('nodemailer');
+
+// Настройка транспортера для отправки писем
+const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: process.env.SMTP_PORT,
+    secure: process.env.SMTP_SECURE,
+    auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASSWORD
+    },
+    tls: {
+        rejectUnauthorized: false
+    },
+    connectionTimeout: 30000,
+    greetingTimeout: 30000,
+    socketTimeout: 30000
+});
 
 const authUser = async (req, res) => {
     const { login, password, userType } = req.body;
@@ -13,7 +31,6 @@ const authUser = async (req, res) => {
             });
         }
 
-        // Сначала получаем пользователя по логину, чтобы узнать platform_id
         let userQuery;
         let userQueryParams;
 
@@ -71,85 +88,6 @@ const authUser = async (req, res) => {
             });
         }
 
-        // Получаем данные о подписке из внешнего API
-        let subscriptionStartDate = null;
-        let subscriptionEndDate = null;
-        
-        if (user.id) {
-            try {
-                const apiKey = 'E6U0CWeYZwBt9c5Cgli3xD3OATfGFMh6y8ZpDByN';
-                const response = await fetch(`https://api.club-avtokratiya.ru/w/subscriptions?platform_id=${user.id}&limit=1`, {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'api-key': apiKey
-                    }
-                });
-
-                if (response.ok) {
-                    const subscriptions = await response.json();
-                    if (subscriptions && subscriptions.length > 0) {
-                        const latestSubscription = subscriptions[0];
-                        // Форматируем даты в YYYY-MM-DD HH:mm:ss
-                        if (latestSubscription.start_date) {
-                            const startDate = new Date(latestSubscription.start_date);
-                            subscriptionStartDate = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-${String(startDate.getDate()).padStart(2, '0')} ${String(startDate.getHours()).padStart(2, '0')}:${String(startDate.getMinutes()).padStart(2, '0')}:${String(startDate.getSeconds()).padStart(2, '0')}`;
-                        }
-                        if (latestSubscription.end_date) {
-                            const endDate = new Date(latestSubscription.end_date);
-                            subscriptionEndDate = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')} ${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}:${String(endDate.getSeconds()).padStart(2, '0')}`;
-                        }
-                    }
-                } else if (response.status === 404) {
-                    console.log('Пользователь не найден в API подписок');
-                }
-            } catch (apiError) {
-                console.error('Ошибка получения данных подписки из API:', apiError);
-            }
-        }
-
-        // Обновляем даты подписки в базе данных, если они получены из API
-        if (subscriptionStartDate && subscriptionEndDate) {
-            // Обновляем дату подписки у самого пользователя
-            const updateQuery = `
-                UPDATE users 
-                SET date_subscription = $1, date_unsubscription = $2
-                WHERE id = $3
-                RETURNING id, login, date_subscription, date_unsubscription, id_company
-            `;
-            const result = await pool.query(updateQuery, [subscriptionStartDate, subscriptionEndDate, user.id]);
-            const updatedUser = result.rows[0];
-
-            // Обновляем даты подписки у всех сотрудников компании
-            if (updatedUser.id_company) {
-                const updateQueryEmployees = `
-                    UPDATE users 
-                    SET date_subscription = $1, date_unsubscription = $2
-                    WHERE id_company = $3
-                `;
-                await pool.query(updateQueryEmployees, [subscriptionStartDate, subscriptionEndDate, updatedUser.id_company]);
-            }
-        }
-
-        // Получаем обновленные данные пользователя с форматированием дат
-        const finalQuery = `
-            SELECT 
-                u.*,
-                TO_CHAR(u.date_subscription, 'YYYY-MM-DD') as date_subscription_formatted,
-                TO_CHAR(u.date_unsubscription, 'YYYY-MM-DD') as date_unsubscription_formatted,
-                TO_CHAR(u.birthday, 'YYYY-MM-DD') as birthday_formatted,
-                p.name as position_name,
-                p.id as position_id
-            FROM users u
-            LEFT JOIN users_positions up ON u.id = up.id_user
-            LEFT JOIN positions p ON up.id_position = p.id
-            WHERE u.id = $1
-            LIMIT 1
-        `;
-        
-        const finalResult = await pool.query(finalQuery, [user.id]);
-        const finalUser = finalResult.rows[0];
-
         // Получаем все должности пользователя
         const positionsQuery = `
             SELECT 
@@ -165,38 +103,13 @@ const authUser = async (req, res) => {
         const positionsResult = await pool.query(positionsQuery, [user.id]);
         const userPositions = positionsResult.rows;
 
-        // Проверяем активность подписки
-        let isSubscriptionActive = true;
-        if (finalUser.date_unsubscription) {
-            const unsubscriptionDate = new Date(finalUser.date_unsubscription);
-            const expirationDate = new Date(unsubscriptionDate);
-            const currentDate = new Date();
-            
-            isSubscriptionActive = currentDate <= expirationDate;
-        } else {
-            isSubscriptionActive = false;
-        }
-
-        // Если подписка не активна
-        if (!isSubscriptionActive) {
-            return res.status(403).json({
-                success: false,
-                message: 'subscription_expired',
-                user: {
-                    id: finalUser.id,
-                    login: finalUser.login,
-                    positions: userPositions
-                }
-            });
-        }
-
         try {
             const updateLastSeansQuery = `
                 UPDATE users 
                 SET last_seans = CURRENT_TIMESTAMP
                 WHERE id = $1
             `;
-            await pool.query(updateLastSeansQuery, [finalUser.id]);
+            await pool.query(updateLastSeansQuery, [user.id]);
         } catch (updateError) {
             console.error('Ошибка обновления last_seans:', updateError);
         }
@@ -204,10 +117,11 @@ const authUser = async (req, res) => {
         // Генерируем JWT токен
         const token = jwt.sign(
             { 
-                id: finalUser.id, 
-                login: finalUser.login,
-                company_id: finalUser.id_company,
+                id: user.id, 
+                login: user.login,
+                company_id: user.id_company,
                 positions: userPositions.map(p => p.id),
+                id_type: user.id_type
             },
             process.env.JWT_SECRET,
             { expiresIn: '24h' }
@@ -218,16 +132,11 @@ const authUser = async (req, res) => {
             message: 'Авторизация успешна',
             token,
             user: {
-                id: finalUser.id,
-                login: finalUser.login,
-                name: finalUser.name,
-                surname: finalUser.surname,
+                id: user.id,
+                login: user.login,
+                company_id: user.id_company,
                 positions: userPositions,
-                company_id: finalUser.id_company,
-                date_subscription: finalUser.date_subscription_formatted,
-                date_unsubscription: finalUser.date_unsubscription_formatted,
-                birthday: finalUser.birthday_formatted,
-                id_type: finalUser.id_type
+                id_type: user.id_type
             }
         });
 
@@ -241,39 +150,44 @@ const authUser = async (req, res) => {
 };
 
 const registerUser = async (req, res) => {
-    const { login, password, date_subscription, date_unsubscription } = req.body;
+    const { name, email, password, partner } = req.body;
 
     try {
         // Валидация входных данных
-        if (!login || !password || !date_subscription || !date_unsubscription) {
+        if (!name || !email || !password) {
             return res.status(400).json({
                 success: false,
                 message: 'Все поля обязательны для заполнения'
             });
         }
 
-        // Проверка формата даты
-        const dateTimeRegex = /^\d{4}-\d{2}-\d{2}([T\s]\d{2}:\d{2}:\d{2})?$/;
-        
-        if (!dateTimeRegex.test(date_subscription) || !dateTimeRegex.test(date_unsubscription)) {
-            return res.status(400).json({
-                success: false,
-                message: 'Неверный формат даты. Используйте формат YYYY-MM-DD или YYYY-MM-DD HH:MM:SS'
-            });
-        }
-
         // Проверка существования пользователя с таким логином
         const existingUser = await pool.query(
             'SELECT * FROM users WHERE login = $1',
-            [login]
+            [email]
         );
-
         if (existingUser.rows.length > 0) {
             return res.status(400).json({
                 success: false,
-                message: 'Пользователь с таким логином уже существует'
+                message: 'Пользователь с таким email уже существует'
             });
         }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Неверный формат email'
+            });
+        }
+
+        const typeUser = await pool.query(
+            'SELECT * FROM types_users WHERE name = $1',
+            [partner]
+        );
+        let id_type = 1;
+        if (typeUser.rows.length > 0)
+            id_type = typeUser.rows[0].id;
 
         // Начинаем транзакцию
         await pool.query('BEGIN');
@@ -295,22 +209,26 @@ const registerUser = async (req, res) => {
         // 3. Создаем пользователя
         const userQuery = `
             INSERT INTO users (
-                login, 
+                login,
                 password, 
-                date_subscription,
-                date_unsubscription,
-                id_company
+                name,
+                id_company,
+                email_confirmation,
+                id_type,
+                unlimited
             ) 
-            VALUES ($1, $2, $3, $4, $5) 
-            RETURNING *
+            VALUES ($1, $2, $3, $4, $5, $6, $7) 
+            RETURNING id, login, name, id_company
         `;
 
         const userResult = await pool.query(userQuery, [
-            login,
+            email,
             hashedPassword,
-            date_subscription,
-            date_unsubscription,
-            companyId
+            name,
+            companyId,
+            false,
+            id_type,
+            false
         ]);
 
         const newUser = userResult.rows[0];
@@ -323,15 +241,112 @@ const registerUser = async (req, res) => {
         // Завершаем транзакцию
         await pool.query('COMMIT');
 
+        
+        // 4. Отправляем данные во внешний API
+        let apiResponse = null;
+        
+        try {
+            const apiKey = 'E6U0CWeYZwBt9c5Cgli3xD3OATfGFMh6y8ZpDByN';
+            const apiUrl = 'https://api.club-avtokratiya.ru/w/users/platform';
+            
+            const requestBody = {
+                platform_id: newUser.id,
+                email: email,
+                password: password
+            };
+            
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
+            
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'api-key': apiKey
+                },
+                body: JSON.stringify(requestBody),
+                signal: controller.signal
+            });
+            
+            clearTimeout(timeoutId);
+            
+            if (response.ok) {
+                apiResponse = await response.json();
+                console.log('Ответ от внешнего API:', apiResponse);
+            } else {
+                console.error('Ошибка API:', response.status, await response.text());
+            }
+            
+        } catch (error) {
+            if (error.name === 'AbortError') {
+                console.error('Таймаут: API не ответил за 10 секунд');
+            } else {
+                console.error('Ошибка при отправке во внешний API:', error.message);
+            }
+        }
+
+        // Создаем JWT токен с id пользователя для подтверждения email
+        const jwt = require('jsonwebtoken');
+        const confirmationToken = jwt.sign(
+            { 
+                userId: newUser.id,
+                email: email,
+                purpose: 'email_confirmation'
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: '24h' }
+        );
+
+        // Отправляем письмо для подтверждения email
+        const confirmationUrl = `${process.env.FRONTEND_URL}/confirm-email?token=${confirmationToken}`;
+        
+        const mailOptions = {
+            from: `"${process.env.SMTP_FROM_NAME}" <${process.env.SMTP_FROM_EMAIL}>`,
+            to: email,
+            subject: 'Подтверждение регистрации',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                    <h2>Добро пожаловать в Академию Автократии, ${name}!</h2>
+                    <p>Благодарим вас за регистрацию в нашем сервисе.</p>
+                    <p>Пожалуйста, подтвердите ваш адрес электронной почты.</p>
+                    <p></p>
+                    <p>
+                        <a href="${confirmationUrl}" style="background: linear-gradient(270deg, rgba(254, 199, 0, 1) 0%, rgba(190, 124, 0, 1) 100%);
+                                                            color: white;
+                                                            border: none;
+                                                            text-decoration: none;
+                                                            font-size: 16px;
+                                                            line-height: 22px;
+                                                            padding: 13px 25px;
+                                                            border-radius: 50px;
+                                                            cursor: pointer;
+                                                            display: inline-block;">
+                            Подтвердить email
+                        </a>
+                    </p>
+                    <p></p>
+                    <p>Ссылка действительна в течение 24 часов.</p>
+                    <hr>
+                    <p style="font-size: 12px; color: #666;">Если вы не регистрировались на нашем сайте, просто проигнорируйте это письмо.</p>
+                </div>
+            `
+        };
+
+        try {
+            await transporter.sendMail(mailOptions);
+            console.log(`Ссылка на подтверждение отправлена на почту ${email}`);
+        } catch (emailError) {
+            console.error('Error sending confirmation email:', emailError);
+        }
+
         // Возвращаем успешный ответ
         res.status(201).json({
             success: true,
-            message: 'Пользователь успешно зарегистрирован',
+            message: 'Пользователь успешно зарегистрирован. На почту отправлено письмо для подтверждения.',
             user: {
                 id: newUser.id,
                 login: newUser.login,
-                date_subscription: newUser.date_subscription,
-                date_unsubscription: newUser.date_unsubscription,
+                name: newUser.name,
                 company_id: newUser.id_company
             }
         });
@@ -348,7 +363,551 @@ const registerUser = async (req, res) => {
     }
 };
 
+const confirmEmail = async (req, res) => {
+    const { token } = req.query;
+    const jwt = require('jsonwebtoken');
+
+    try {
+        if (!token) {
+            return res.status(400).json({
+                success: false,
+                message: 'Токен подтверждения отсутствует'
+            });
+        }
+
+        // Верифицируем JWT токен
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (jwtError) {
+            return res.status(400).json({
+                success: false,
+                message: 'Недействительный или просроченный токен подтверждения'
+            });
+        }
+
+        // Проверяем, что токен именно для подтверждения email
+        if (decoded.purpose !== 'email_confirmation') {
+            return res.status(400).json({
+                success: false,
+                message: 'Неверный тип токена'
+            });
+        }
+
+        const userId = decoded.userId;
+        const email = decoded.email;
+
+        // Проверяем, существует ли пользователь
+        const userResult = await pool.query(
+            'SELECT * FROM users WHERE id = $1 AND login = $2',
+            [userId, email]
+        );
+
+        if (userResult.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Пользователь не найден'
+            });
+        }
+
+        const user = userResult.rows[0];
+
+        // Проверяем, не подтвержден ли уже email
+        if (user.email_confirmation === true) {
+            return res.json({
+                success: true,
+                message: 'Email уже подтвержден'
+            });
+        }
+
+        // Подтверждаем email
+        await pool.query(
+            'UPDATE users SET email_confirmation = true WHERE id = $1',
+            [userId]
+        );
+
+        res.json({
+            success: true,
+            message: 'Email успешно подтвержден'
+        });
+
+    } catch (error) {
+        console.error('Error confirming email:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка при подтверждении email'
+        });
+    }
+};
+
+const resendConfirmation = async (req, res) => {
+    const { email } = req.body;
+    const jwt = require('jsonwebtoken');
+
+    try {
+        if (!email) {
+            return res.status(400).json({
+                success: false,
+                message: 'Email обязателен'
+            });
+        }
+
+        // Ищем пользователя с неподтвержденным email
+        const userResult = await pool.query(
+            'SELECT * FROM users WHERE login = $1 AND email_confirmation = false',
+            [email]
+        );
+
+        if (userResult.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Пользователь не найден или уже подтвержден'
+            });
+        }
+
+        const user = userResult.rows[0];
+        
+        // Создаем новый JWT токен
+        const confirmationToken = jwt.sign(
+            { 
+                userId: user.id,
+                email: user.login,
+                purpose: 'email_confirmation'
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: '24h' }
+        );
+
+        // Отправляем письмо
+        const confirmationUrl = `${process.env.FRONTEND_URL}/confirm-email?token=${confirmationToken}`;
+        
+        const mailOptions = {
+            from: `"${process.env.SMTP_FROM_NAME}" <${process.env.SMTP_FROM_EMAIL}>`,
+            to: email,
+            subject: 'Подтверждение регистрации',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                    <h2>Подтверждение регистрации</h2>
+                    <p>Пожалуйста, подтвердите ваш адрес электронной почты.</p>
+                    <p></p>
+                    <p>
+                        <a href="${confirmationUrl}" style="background: linear-gradient(270deg, rgba(254, 199, 0, 1) 0%, rgba(190, 124, 0, 1) 100%);
+                                                            color: white;
+                                                            border: none;
+                                                            text-decoration: none;
+                                                            font-size: 16px;
+                                                            line-height: 22px;
+                                                            padding: 13px 25px;
+                                                            border-radius: 50px;
+                                                            cursor: pointer;
+                                                            display: inline-block;">
+                            Подтвердить email
+                        </a>
+                    </p>
+                    <p></p>
+                    <p>Ссылка действительна в течение 24 часов.</p>
+                    <hr>
+                    <p style="font-size: 12px; color: #666;">Если вы не регистрировались на нашем сайте, просто проигнорируйте это письмо.</p>
+                </div>
+            `
+        };
+
+        await transporter.sendMail(mailOptions);
+
+        res.json({
+            success: true,
+            message: 'Письмо отправлено повторно'
+        });
+
+    } catch (error) {
+        console.error('Error resending confirmation:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка при отправке письма'
+        });
+    }
+};
+
+const authenticateApiKey = (req, res, next) => {
+    const apiKey = req.headers['x-api-key'] || req.query.api_key;
+    
+    if (!apiKey) {
+        return res.status(401).json({ 
+            success: false, 
+            message: 'API ключ отсутствует' 
+        });
+    }
+    
+    if (apiKey === process.env.BOT_API_KEY) {
+        next();
+    } else {
+        return res.status(403).json({ 
+            success: false, 
+            message: 'Недействительный API ключ' 
+        });
+    }
+};
+
+const registerUserViaBot = async (req, res) => {
+    const { 
+        email, 
+        password 
+    } = req.body;
+
+    try {
+        // Если предоставлен email, проверяем его уникальность
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Неверный формат email'
+            });
+        }
+        
+        const existingEmail = await pool.query(
+            'SELECT * FROM users WHERE login = $1',
+            [email]
+        );
+        
+        if (existingEmail.rows.length > 0) {
+            return res.status(409).json({
+                success: false,
+                message: 'Пользователь с таким email уже существует'
+            });
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        // Начинаем транзакцию
+        await pool.query('BEGIN');
+
+        const companyQuery = `
+            INSERT INTO company (name) 
+            VALUES ('Название компании') 
+            RETURNING id
+        `;
+        
+        const companyResult = await pool.query(companyQuery);
+        const companyId = companyResult.rows[0].id;
+
+        // Создаем пользователя
+        const userQuery = `
+            INSERT INTO users (
+                login,
+                password,
+                id_company,
+                email_confirmation,
+                id_type,
+                unlimited
+            ) 
+            VALUES ($1, $2, $3, $4, $5, $6) 
+            RETURNING id, login, name, id_company
+        `;
+
+        const userResult = await pool.query(userQuery, [
+            email,
+            hashedPassword,
+            companyId,
+            true,
+            1,
+            false
+        ]);
+
+        const newUser = userResult.rows[0];
+        
+        await pool.query(
+            'INSERT INTO users_positions (id_user, id_position) VALUES ($1, $2)',
+            [newUser.id, 1]
+        );
+
+        // Завершаем транзакцию
+        await pool.query('COMMIT');
+
+        // Отправляем данные боту (через API ответа)
+        res.status(201).json({
+            success: true,
+            message: 'Регистрация успешно завершена',
+            user: {
+                id: newUser.id,
+                login: newUser.login,
+                company_id: newUser.id_company,
+            }
+        });
+
+    } catch (error) {
+        // Откатываем транзакцию в случае ошибки
+        await pool.query('ROLLBACK');
+        
+        console.error('Ошибка регистрации через бота:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка сервера при регистрации через бота'
+        });
+    }
+};
+
+// Запрос на смену пароля (отправка письма)
+const forgotPassword = async (req, res) => {
+    const { email } = req.body;
+    const jwt = require('jsonwebtoken');
+
+    try {
+        if (!email) {
+            return res.status(400).json({
+                success: false,
+                message: 'Email обязателен'
+            });
+        }
+
+        // Ищем пользователя с таким email
+        const userResult = await pool.query(
+            'SELECT * FROM users WHERE login = $1',
+            [email]
+        );
+
+        if (userResult.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Пользователь с таким email не найден'
+            });
+        }
+
+        const user = userResult.rows[0];
+
+        // Создаем JWT токен для смены пароля
+        const resetToken = jwt.sign(
+            {
+                userId: user.id,
+                email: user.login,
+                purpose: 'password_reset'
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: '1h' } // Токен действителен 1 час
+        );
+
+        // Отправляем письмо со ссылкой для сброса пароля
+        const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
+
+        const mailOptions = {
+            from: `"${process.env.SMTP_FROM_NAME}" <${process.env.SMTP_FROM_EMAIL}>`,
+            to: email,
+            subject: 'Сброс пароля',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                    <h2>Сброс пароля</h2>
+                    <p>Вы запросили сброс пароля для установки нового пароля.</p>
+                    <p></p>
+                    <p>
+                        <a href="${resetUrl}" style="background: linear-gradient(270deg, rgba(254, 199, 0, 1) 0%, rgba(190, 124, 0, 1) 100%);
+                                                    color: white;
+                                                    border: none;
+                                                    text-decoration: none;
+                                                    font-size: 16px;
+                                                    line-height: 22px;
+                                                    padding: 13px 25px;
+                                                    border-radius: 50px;
+                                                    cursor: pointer;
+                                                    display: inline-block;">
+                            Сбросить пароль
+                        </a>
+                    </p>
+                    <p></p>
+                    <p>Ссылка действительна в течение 1 часа.</p>
+                    <hr>
+                    <p style="font-size: 12px; color: #666;">Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо.</p>
+                </div>
+            `
+        };
+
+        await transporter.sendMail(mailOptions);
+
+        res.json({
+            success: true,
+            message: 'Письмо для сброса пароля отправлено на ваш email'
+        });
+
+    } catch (error) {
+        console.error('Error sending reset password email:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка при отправке письма'
+        });
+    }
+};
+
+// Подтверждение смены пароля (установка нового пароля)
+const resetPassword = async (req, res) => {
+    const { token, newPassword } = req.body;
+    const jwt = require('jsonwebtoken');
+
+    try {
+        if (!token || !newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: 'Токен и новый пароль обязательны'
+            });
+        }
+
+        // Верифицируем JWT токен
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (jwtError) {
+            return res.status(400).json({
+                success: false,
+                message: 'Недействительный или просроченный токен'
+            });
+        }
+
+        // Проверяем, что токен именно для сброса пароля
+        if (decoded.purpose !== 'password_reset') {
+            return res.status(400).json({
+                success: false,
+                message: 'Неверный тип токена'
+            });
+        }
+
+        const userId = decoded.userId;
+
+        // Проверяем, существует ли пользователь
+        const userResult = await pool.query(
+            'SELECT * FROM users WHERE id = $1',
+            [userId]
+        );
+
+        if (userResult.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Пользователь не найден'
+            });
+        }
+
+        const user = userResult.rows[0];
+        const email = user.login;
+
+        // Хешируем новый пароль
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+        // Обновляем пароль в базе данных
+        await pool.query(
+            'UPDATE users SET password = $1 WHERE id = $2',
+            [hashedPassword, userId]
+        );
+
+        try {
+            const apiKey = 'E6U0CWeYZwBt9c5Cgli3xD3OATfGFMh6y8ZpDByN';
+            const apiUrl = 'https://api.club-avtokratiya.ru/w/users/platform';
+            
+            const requestBody = {
+                platform_id: userId,
+                email: user.login,
+                password: newPassword
+            };
+            
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
+            
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'api-key': apiKey
+                },
+                body: JSON.stringify(requestBody),
+                signal: controller.signal
+            });
+            
+            clearTimeout(timeoutId);
+            
+            if (!response.ok) {
+                console.error('Ошибка API при обновлении пароля:', response.status, await response.text());
+            }
+            
+        } catch (apiError) {
+            if (apiError.name === 'AbortError') {
+                console.error('Таймаут: API не ответил за 10 секунд');
+            } else {
+                console.error('Ошибка при отправке пароля во внешний API:', apiError.message);
+            }
+        }
+
+        // Отправляем подтверждение на почту
+        const mailOptions = {
+            from: `"${process.env.SMTP_FROM_NAME}" <${process.env.SMTP_FROM_EMAIL}>`,
+            to: email,
+            subject: 'Пароль успешно изменен',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                    <h2>Пароль успешно изменен</h2>
+                    <p>Ваш пароль для учетной записи был успешно изменен.</p>
+                    <p>Если вы не меняли пароль, немедленно свяжитесь с поддержкой.</p>
+                    <hr>
+                    <p style="font-size: 12px; color: #666;">Это автоматическое письмо, пожалуйста, не отвечайте на него.</p>
+                </div>
+            `
+        };
+
+        await transporter.sendMail(mailOptions);
+
+        res.json({
+            success: true,
+            message: 'Пароль успешно изменен'
+        });
+
+    } catch (error) {
+        console.error('Error resetting password:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка при смене пароля'
+        });
+    }
+};
+
+// Проверка токена сброса пароля
+const verifyResetToken = async (req, res) => {
+    const { token } = req.query;
+    const jwt = require('jsonwebtoken');
+
+    try {
+        if (!token) {
+            return res.status(400).json({
+                success: false,
+                message: 'Токен отсутствует'
+            });
+        }
+
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        if (decoded.purpose !== 'password_reset') {
+            return res.status(400).json({
+                success: false,
+                message: 'Неверный тип токена'
+            });
+        }
+
+        res.json({
+            success: true,
+            message: 'Токен действителен'
+        });
+
+    } catch (error) {
+        res.status(400).json({
+            success: false,
+            message: 'Недействительный или просроченный токен'
+        });
+    }
+};
+
 module.exports = {
     authUser,
-    registerUser
+    registerUser,
+    confirmEmail,
+    authenticateApiKey,
+    resendConfirmation,
+    registerUserViaBot,
+    resetPassword,
+    forgotPassword,
+    verifyResetToken
 };

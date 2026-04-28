@@ -87,8 +87,12 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
         loadLessons(1); // При смене категории всегда на первую страницу
     }, [categoryId]);
 
-    const handleCardClick = (lessonId) => {
-        navigate(`${basePath}/${lessonId}`);
+    const handleCardClick = (lesson) => {
+        if (lesson.disabled) {
+            alert('Этот материал доступен только по подписке. Оформите подписку для полного доступа.');
+            return;
+        }
+        navigate(`${basePath}/${lesson.id}`);
     };
 
     const handlePageChange = (page) => {
@@ -119,8 +123,8 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
                 {lessons.map((lesson) => (
                     <div 
                         key={lesson.id} 
-                        className="lesson-item"
-                        onClick={() => handleCardClick(lesson.id)}
+                        className={`lesson-item ${lesson.disabled ? 'lesson-disabled' : ''}`}
+                        onClick={() => handleCardClick(lesson)}
                     >
                         <img 
                             src={`${baseUrl}/lessons/${lesson.id}.png`}

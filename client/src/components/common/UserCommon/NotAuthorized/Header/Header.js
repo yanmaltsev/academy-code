@@ -1,11 +1,13 @@
 import React, {useState} from 'react';
 import { useLocation } from 'react-router-dom';
 import AuthModal from '../../../../Modal/AcademyAvtokratiya/AuthModal/AuthModal';
+import RegisterModal from '../../../../Modal/AcademyAvtokratiya/RegisterModal/RegisterModal';
 import './Header.css';
 
 const Header = () => {
   const location = useLocation();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [isPhoneMenuOpen, setIsPhoneMenuOpen] = useState(false);
 
   const isDarkPageNoUser = (location.pathname === '/' || location.pathname === '/join');
@@ -28,8 +30,30 @@ const Header = () => {
     setIsAuthModalOpen(false);
   };
 
+  const openRegisterModal = () => {
+    setIsRegisterModalOpen(true);
+  };
+
+  const closeRegisterModal = () => {
+    setIsRegisterModalOpen(false);
+  };
+
+  const handleSwitchToRegister = () => {
+    closeAuthModal();
+    openRegisterModal();
+  };
+
+  const handleSwitchToAuth = () => {
+    closeRegisterModal();
+    openAuthModal();
+  };
+
   const handleLoginSuccess = (userData) => {
     closeAuthModal();
+  };
+
+  const handleRegisterSuccess = (userData) => {
+    closeRegisterModal();
   };
 
   const togglePhoneMenu = () => {
@@ -83,6 +107,13 @@ const Header = () => {
         isOpen={isAuthModalOpen} 
         onClose={closeAuthModal}
         onLoginSuccess={handleLoginSuccess}
+        onSwitchToRegister={handleSwitchToRegister}
+      />
+      <RegisterModal 
+        isOpen={isRegisterModalOpen}
+        onClose={closeRegisterModal}
+        onRegisterSuccess={handleRegisterSuccess}
+        onSwitchToAuth={handleSwitchToAuth}
       />
     </>
   );

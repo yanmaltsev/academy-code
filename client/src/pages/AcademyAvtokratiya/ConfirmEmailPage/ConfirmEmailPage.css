@@ -1,0 +1,14 @@
+.confirm-info{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background-color: white;
+    border-radius: 20px;
+    padding: 30px;
+
+    .button-actions{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+}

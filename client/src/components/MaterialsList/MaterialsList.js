@@ -85,8 +85,12 @@ const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
         loadMaterials(1);
     }, [categoryId]);
 
-    const handleCardClick = (materialId) => {
-        navigate(`${basePath}/${materialId}`);
+    const handleCardClick = (material) => {
+        if (material.disabled) {
+            alert('Этот материал доступен только по подписке. Оформите подписку для полного доступа.');
+            return;
+        }
+        navigate(`${basePath}/${material.id}`);
     };
 
     const handlePageChange = (page) => {
@@ -117,8 +121,8 @@ const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
                 {materials.map((material) => (
                     <div 
                         key={material.id} 
-                        className="material-item"
-                        onClick={() => handleCardClick(material.id)}
+                        className={`material-item ${material.disabled ? 'material-disabled' : ''}`}
+                        onClick={() => handleCardClick(material)}
                     >
                         <Icon url={icon} width={60} height={60}/>
                         <div className='matrial-item-information'>

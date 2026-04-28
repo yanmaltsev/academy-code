@@ -90,34 +90,70 @@ const HomePage = () => {
     }, []);
 
     useEffect(() => {
-      const userData = localStorage.getItem('user');
-      if (userData) {
-        const parsedUser = JSON.parse(userData);
+      const initAuth = async () => {
+        setLoading(true);
+        
+        const userData = localStorage.getItem('user');
         const token = localStorage.getItem('token');
-        if (!token){
+        
+        // Проверяем валидность токена
+        if (!token || !userData) {
           localStorage.removeItem('token');
           localStorage.removeItem('user');
-          window.location.href = "/";
+          setLoading(false);
+          return;
         }
-        else {
+        
+        try {
           const payload = JSON.parse(atob(token.split('.')[1]));
           const expiryDate = new Date(payload.exp * 1000);
           const currentDate = new Date();
           
           if (currentDate > expiryDate) {
-              localStorage.removeItem('token');
-              localStorage.removeItem('user');
-              window.location.href = "/";
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            setLoading(false);
+            return;
           }
+        } catch (error) {
+          console.error('Ошибка проверки токена:', error);
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          setLoading(false);
+          return;
         }
-        setUser(parsedUser);
-        loadAllData();
-        checkUserBirthday(parsedUser);
-      }
-      else{
+        
+        await loadUserProfile();
+        await loadAllData();
         setLoading(false);
-      }
+      };
+      
+      initAuth();
     }, []);
+
+    const loadUserProfile = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_BASE_URL}/user/profile`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+        if (data.success) {
+          setUser(data.user);
+          checkUserBirthday(data.user);
+          return data.user;
+        }
+        return null;
+      } catch (error) {
+        console.error('Ошибка загрузки профиля:', error);
+        return null;
+      }
+    };
 
     const checkUserBirthday = (userData) => {
       if (!userData?.birthday) return;
@@ -216,7 +252,6 @@ const HomePage = () => {
     };
 
     const loadAllData = async () => {
-      setLoading(true);
       try {
         await Promise.all([
           loadBirthdays(),
@@ -226,8 +261,6 @@ const HomePage = () => {
         ]);
       } catch (error) {
         console.error('Ошибка загрузки данных:', error);
-      } finally {
-        setLoading(false);
       }
     };
 
@@ -235,7 +268,6 @@ const HomePage = () => {
       'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
       'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
     ];
-
 
     const getTodaysBirthdays = () => {
       const today = new Date();
@@ -247,11 +279,9 @@ const HomePage = () => {
           if (!b.birthday) return false;
           const [year, month, day] = b.birthday.split('-').map(Number);
           
-          // Проверяем, совпадает ли месяц и день с сегодняшними
           return month === currentMonthNum && day === currentDay;
         })
         .map(person => {
-          // Вычисляем возраст
           const [birthYear, birthMonth, birthDay] = person.birthday.split('-').map(Number);
           let age = currentYear - birthYear;
           
@@ -266,7 +296,6 @@ const HomePage = () => {
       navigate(`/course/${courseId}`);
     };
 
-    // Функция для форматирования имени
     const getUserInfoName = (user) => {
       if (!user) return null;
 
@@ -275,7 +304,6 @@ const HomePage = () => {
     
       let result = '';
 
-      // Добавляем имя и фамилию, если есть
       if (name) {
         result += name;
       }
@@ -287,8 +315,6 @@ const HomePage = () => {
       return result || null;
     };
 
-
-    // Функция для форматирования позиций
     const getUserInfoPositions = (user) => {
       if (!user) return null;
 
@@ -296,9 +322,7 @@ const HomePage = () => {
     
       let result = '';
 
-      // Добавляем должности через запятую
       if (positions.length > 0) {
-        // Извлекаем только названия должностей (ru_name)
         const positionNames = positions
           .map(p => p.ru_name)
           .filter(name => name && name.trim() !== '');
@@ -429,6 +453,16 @@ const HomePage = () => {
           <div className="container">
             <div className="home-layout">
               <div className="left-column">
+                {!user?.email_confirmation && (
+                  <div className='info-card'>
+                    <div className='warning-message' style={{borderRadius: '20px'}}>
+                      <span>Пожалуйста, подтвердите регистрацию.
+                      <br></br><br></br>На почту <b>{user?.login}</b> отправлено письмо для подтверждения.
+                      Без подтверждения регистрации доступ к функциям платформы недоступен.
+                      <br></br><br></br>После подтверждения обновите страницу.</span>
+                    </div>
+                  </div>
+                )}
                 {isUserBirthday && (
                   <div className='info-card happy-birthday-card'>
                     <Icon url='/images/icons/cake.svg' width="90px" height="90px"/>
@@ -470,7 +504,7 @@ const HomePage = () => {
                   </div>
                 </div>
 
-                {course && (
+                {course && user?.email_confirmation && (
                   <div 
                     key={course.id} 
                     className="info-card course-card"
@@ -516,9 +550,8 @@ const HomePage = () => {
                 )}
               </div>
 
-              {/* Правая колонка - календарь */}
               <div className="right-column">
-                {getTodaysBirthdays().length > 0 && (
+                {getTodaysBirthdays().length > 0 && user?.email_confirmation && (
                   <div className="info-card birthday-card">              
                     <div className='birthday-card-header'>
                       <div className='birthday-header'>
@@ -547,7 +580,7 @@ const HomePage = () => {
                     <span>Топ-5</span>
                   </div>
                   <div className='hr'></div>
-                  {rating && rating.length > 0 ? (
+                  {(rating && rating.length > 0 && user?.email_confirmation) ? (
                     <div className="rating-list">
                       {rating.map((person, index) => (
                         <div key={person.id} className={`rating-item`}>
@@ -577,7 +610,7 @@ const HomePage = () => {
                     </div>
                   ) :
                   (<div>
-                    <button className="button button-normal button-primary-gradient" onClick={handleEmployee} style={{marginTop: "20px"}}>
+                    <button className="button button-normal button-primary-gradient" disabled={!user?.email_confirmation} onClick={handleEmployee} style={{marginTop: "20px"}}>
                       <span className="add-text">Добавить</span>
                     </button>
                   </div>)}

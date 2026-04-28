@@ -16,6 +16,7 @@ const AdditionalMaterialsPage = () => {
     const [loading, setLoading] = useState(true);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
+    const [errorMessage, setErrorMessage] = useState('');
 
     const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
     if (isAvtokratiyaPage)
@@ -59,6 +60,7 @@ const AdditionalMaterialsPage = () => {
                     setCourseName(data.courseName || '');
                 } else {
                     console.error('Ошибка загрузки материалов:', data.message);
+                    setErrorMessage(data.message);
                 }
             } catch (error) {
                 console.error('Ошибка загрузки материалов:', error);
@@ -107,11 +109,11 @@ const AdditionalMaterialsPage = () => {
         );
     }
 
-    if (!files) {
+    if (files.length === 0) {
         return (
             <div className="page">
                 <div className="container">
-                    <div className="not-found">Дополнительные материалы не найдены</div>
+                    <div className="not-found">{errorMessage || "Дополнительные материалы не найдены"}</div>
                 </div>
             </div>
         );
@@ -152,6 +154,7 @@ const AdditionalMaterialsPage = () => {
                                 <div className='lesson-file-right'>
                                     <button 
                                         className="button button-normal button-white"
+                                        style={{whiteSpace: "nowrap"}}
                                     >
                                         <Icon url='/images/icons/link_yellow.svg' width={15} height={15} />
                                         <span>Открыть файл</span>

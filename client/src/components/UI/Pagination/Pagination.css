@@ -50,10 +50,15 @@
     }
 }
 
+@media (min-width: 768px) and (max-width: 1024px) {
+    .pagination {
+        margin-bottom: 10px;
+    }
+}
+
 /* Адаптивность */
 @media (max-width: 768px) {
     .pagination {
-        margin-bottom: 0px;
         margin-bottom: 10px;
 
         .pagination-btn {

@@ -1,4 +1,5 @@
 const pool = require('../config/database');
+const { checkUserAccess } = require('../utils/accessCheck');
 
 const getCourses = async (req, res) => {
   const { search, positions, positionFilter, page = 1, limit = 12, favorites = 'false', businessType } = req.query;
@@ -7,36 +8,15 @@ const getCourses = async (req, res) => {
   const showOnlyFavorites = favorites === 'true';
 
   try {
-    // Получаем информацию о пользователе с готовым условием фильтрации
-    const userQuery = `
-      SELECT 
-        u.id_type,
-        u.date_unsubscription,
-        CASE 
-          WHEN u.id_type = 1 THEN 1
-          WHEN u.id_type != 1 AND u.date_unsubscription = '3000-12-31'::date THEN 2
-          WHEN u.id_type != 1 AND (u.date_unsubscription IS NULL OR u.date_unsubscription != '3000-12-31'::date) THEN 3
-        END as user_category,
-        CASE 
-          WHEN u.id_type = 1 THEN 'c.id_type_user = 1'
-          WHEN u.id_type != 1 AND u.date_unsubscription = '3000-12-31'::date THEN 'c.id_type_user = ' || u.id_type
-          WHEN u.id_type != 1 AND (u.date_unsubscription IS NULL OR u.date_unsubscription != '3000-12-31'::date) THEN '(c.id_type_user = ' || u.id_type || ' OR c.id_type_user = 1)'
-        END as type_condition
-      FROM users u
-      WHERE u.id = $1
+    // Получаем информацию о пользователе (id_type)
+    const userTypeQuery = `
+      SELECT id_type 
+      FROM users 
+      WHERE id = $1
     `;
     
-    const userResult = await pool.query(userQuery, [userId]);
-    const user = userResult.rows[0];
-    
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'Пользователь не найден'
-      });
-    }
-
-    const typeCondition = user.type_condition;
+    const userTypeResult = await pool.query(userTypeQuery, [userId]);
+    const userType = userTypeResult.rows[0]?.id_type || null;
     
     // Проверяем, является ли пользователь LPR
     const checkLPRQuery = `
@@ -75,8 +55,31 @@ const getCourses = async (req, res) => {
       }
     }
 
+    // Формируем условие фильтрации по типу пользователя
+    let userTypeCondition = '';
+    if (userType === 1) {
+      userTypeCondition = ` AND c.id_type_user = 1`;
+    } else if (userType !== null) {
+      userTypeCondition = ` AND (c.id_type_user = 1 OR c.id_type_user = ${userType})`;
+    }
+
+    // Добавляем поле для сортировки: сначала совпадающие с типом пользователя, потом остальные
+    let orderByCondition = '';
+    if (userType !== null && userType !== 1) {
+      // Сортируем: сначала курсы с id_type_user = userType, потом с id_type_user = 1, потом остальные
+      orderByCondition = ` ORDER BY 
+        CASE 
+          WHEN c.id_type_user = ${userType} THEN 1
+          WHEN c.id_type_user = 1 THEN 2
+          ELSE 3
+        END,
+        c.year DESC, 
+        c.id DESC`;
+    } else {
+      orderByCondition = ` ORDER BY c.year DESC, c.id DESC`;
+    }
+
     let coursesQuery;
-    let countQuery;
     let queryParams = [];
     let paramCounter = 1;
 
@@ -177,10 +180,10 @@ const getCourses = async (req, res) => {
           true as has_access
         FROM courses c
         WHERE 1=1
-        AND ${typeCondition}
+        ${userTypeCondition}
       `;
 
-      let baseCountQuery = `SELECT COUNT(*) as total FROM courses c WHERE 1=1 AND ${typeCondition}`;
+      let baseCountQuery = `SELECT COUNT(*) as total FROM courses c WHERE 1=1 ${userTypeCondition}`;
 
       // Добавляем фильтр positionFilter
       if (positionFilter === 'lpr') {
@@ -256,8 +259,8 @@ const getCourses = async (req, res) => {
       const totalCount = parseInt(countResult.rows[0]?.total) || 0;
       const totalPages = Math.ceil(totalCount / parseInt(limit));
 
-      // Добавляем пагинацию
-      coursesQuery = baseQuery + ` ORDER BY c.year DESC, c.id DESC LIMIT $${paramCounter} OFFSET $${paramCounter + 1}`;
+      // Добавляем пагинацию с новой сортировкой
+      coursesQuery = baseQuery + orderByCondition + ` LIMIT $${paramCounter} OFFSET $${paramCounter + 1}`;
       queryParams.push(parseInt(limit), offset);
       
       const coursesResult = await pool.query(coursesQuery, queryParams);
@@ -385,7 +388,7 @@ const getCourses = async (req, res) => {
             WHERE up.id_user = $${paramCounter}
           )
         )
-        AND ${typeCondition}
+        ${userTypeCondition}
       `;
       
       let baseCountQuery = `
@@ -403,7 +406,7 @@ const getCourses = async (req, res) => {
             WHERE up.id_user = $1
           )
         )
-        AND ${typeCondition}
+        ${userTypeCondition}
       `;
       
       queryParams.push(userId);
@@ -471,8 +474,8 @@ const getCourses = async (req, res) => {
       const totalCount = parseInt(countResult.rows[0]?.total) || 0;
       const totalPages = Math.ceil(totalCount / parseInt(limit));
 
-      // Добавляем пагинацию
-      coursesQuery = baseQuery + ` ORDER BY c.year DESC, c.id DESC LIMIT $${queryParams.length + 1} OFFSET $${queryParams.length + 2}`;
+      // Добавляем пагинацию с новой сортировкой
+      coursesQuery = baseQuery + orderByCondition + ` LIMIT $${queryParams.length + 1} OFFSET $${queryParams.length + 2}`;
       queryParams.push(parseInt(limit), offset);
       
       const coursesResult = await pool.query(coursesQuery, queryParams);
@@ -502,12 +505,26 @@ const getCourses = async (req, res) => {
 
 const getCourseWithLessons = async (req, res) => {
   const { courseId } = req.params;
+  const userId = req.user.id;
+
   try {
+    const userTypeQuery = `
+      SELECT id_type 
+      FROM users 
+      WHERE id = $1
+    `;
+    const userTypeResult = await pool.query(userTypeQuery, [userId]);
+    const userType = userTypeResult.rows[0]?.id_type || null;
+
+    // Проверяем доступ пользователя
+    let hasAccess = await checkUserAccess(userId);
+    
     // Получаем данные курса
     const courseQuery = `SELECT c.id,
                           c.name,
                           c.description,
                           c.year,
+                          c.id_type_user,
                           COUNT(CASE WHEN l.type = 1 THEN 1 END) as lessons_count,
                           COALESCE(SUM(EXTRACT(EPOCH FROM l.duration)), 0) as total_seconds,
                           ARRAY(
@@ -534,6 +551,15 @@ const getCourseWithLessons = async (req, res) => {
     }
 
     const course = courseResult.rows[0];
+
+    const courseType = course.id_type_user;
+    if (courseType && courseType !== 1 && courseType === userType) {
+      hasAccess = true;
+    }
+    else if (courseType && courseType !== 1 && courseType !== userType){
+      hasAccess = false;
+    }
+
     const roundToHalfHour = (seconds) => {
       const hours = seconds / 3600;
       return Math.round(hours * 2) / 2;
@@ -557,7 +583,7 @@ const getCourseWithLessons = async (req, res) => {
     const modulesResult = await pool.query(modulesQuery, [courseId]);
     const modules = modulesResult.rows;
 
-    // Получаем уроки курса с типами
+    // Получаем уроки курса с типами и информацией о доступе
     const lessonsQuery = `
       SELECT 
         l.id,
@@ -569,18 +595,33 @@ const getCourseWithLessons = async (req, res) => {
         l.duration,
         l.id_module,
         l.scores,
+        l.id_category,
         tl.ru_name as type_name,
         COUNT(q.id) as questions_count
       FROM lessons l
       LEFT JOIN types_lessons tl ON l.type = tl.id
       LEFT JOIN questions q ON l.id = q.id_test AND l.type = 3
       WHERE l.id_course = $1
-      GROUP BY l.id, l.name, l.type, l.link, l.id_course, l.duration, l.scores, tl.ru_name
+      GROUP BY l.id, l.name, l.type, l.link, l.id_course, l.duration, l.scores, tl.ru_name, l.number, l.id_module, l.id_category
       ORDER BY l.number
     `;
 
     const lessonsResult = await pool.query(lessonsQuery, [courseId]);
-    const lessons = lessonsResult.rows;
+    
+    // Добавляем disabled для уроков, если нет доступа
+    let lessons = lessonsResult.rows;
+    
+    if (!hasAccess) {
+      lessons = lessons.map(lesson => ({
+        ...lesson,
+        disabled: lesson.number !== 1 // Только первый урок (number = 1) доступен
+      }));
+    } else {
+      lessons = lessons.map(lesson => ({
+        ...lesson,
+        disabled: false // При наличии доступа все уроки доступны
+      }));
+    }
 
     // Группируем уроки по модулям
     const lessonsByModule = {};
@@ -606,14 +647,15 @@ const getCourseWithLessons = async (req, res) => {
       },
       materials: materialsResult.rows,
       modules: modules,
-      lessonsByModule: lessonsByModule
+      lessonsByModule: lessonsByModule,
+      has_full_access: hasAccess
     });
 
   } catch (error) {
     console.error('Ошибка получения курса:', error);
     res.status(500).json({
       success: false,
-      message: 'Ошибка серверf при получении курса'
+      message: 'Ошибка сервера при получении курса'
     });
   }
 };
@@ -753,9 +795,22 @@ const getCourseInfo = async (req, res) => {
 
 const getAdditionalMaterials = async (req, res) => {
   const { courseId } = req.params;
+  const userId = req.user.id;
+  
   try {
+    const userTypeQuery = `
+      SELECT id_type 
+      FROM users 
+      WHERE id = $1
+    `;
+    const userTypeResult = await pool.query(userTypeQuery, [userId]);
+    const userType = userTypeResult.rows[0]?.id_type || null;
+
+    // Проверяем доступ пользователя
+    let hasAccess = await checkUserAccess(userId);
+
     // Получаем дополнительные материалы
-    const materialsQuery = `SELECT am.id, am.name, am.link, c.name as course_name
+    const materialsQuery = `SELECT am.id, am.name, am.link, c.name as course_name, c.id_type_user as course_type
                           FROM additional_materials_courses am
                           LEFT JOIN courses c ON c.id = am.id_course
                           WHERE id_course = $1`;
@@ -765,6 +820,25 @@ const getAdditionalMaterials = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: 'Материалы не найдены'
+      });
+    }
+
+    const courseType = materialsResult.rows[0].course_type;
+        
+    if (courseType && courseType !== 1 && courseType === userType) {
+      hasAccess = true;
+    }
+    else if (courseType && courseType !== 1 && courseType !== userType){
+      hasAccess = false;
+    }
+
+    // Если нет доступа, возвращаем ошибку
+    if (!hasAccess) {
+      return res.status(403).json({
+        success: false,
+        message: 'Доступ ограничен. Оформите подписку для просмотра дополнительных материалов.',
+        need_subscription: true,
+        has_access: false
       });
     }
 

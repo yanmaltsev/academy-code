@@ -7,9 +7,10 @@ import './Menu.css';
 const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileMenu }) => {
     const location = useLocation();
     const [userAccess, setUserAccess] = useState([]);
-    const [isLprOrDirector, setIsLprOrDirector] = useState(false);
+    const [isLpr, setIsLpr] = useState(false);
     const [accessLoaded, setAccessLoaded] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [isEmailConfirmed, setIsEmailConfirmed] = useState(false);
 
     // Загружаем доступы из localStorage при монтировании
     useEffect(() => {
@@ -17,7 +18,29 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
             setLoading(true);
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch(`${API_BASE_URL}/user/access`, {
+                
+                // Загружаем информацию о пользователе (включая подтверждение почты)
+                const userResponse = await fetch(`${API_BASE_URL}/user/profile`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const userData = await userResponse.json();
+                if (userData.success) {
+                    setIsEmailConfirmed(userData.user?.email_confirmation || false);
+                    
+                    // Проверяем, является ли пользователь LPR
+                    const hasLpr = userData.user?.positions?.some(position => 
+                        position?.name === 'lpr'
+                    );
+                    setIsLpr(hasLpr);
+                }
+                
+                // Загружаем права доступа
+                const accessResponse = await fetch(`${API_BASE_URL}/user/access`, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -25,19 +48,9 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
                     }
                 });
 
-                const data = await response.json();
-                if (data.success) {
-                    setUserAccess(data.access);
-                    
-                    // Проверяем, является ли пользователь LPR или директором
-                    const userData = localStorage.getItem('user');
-                    if (userData) {
-                        const user = JSON.parse(userData);
-                        const hasLprOrDirector = user?.positions?.some(position => 
-                            position?.name === 'lpr'
-                        );
-                        setIsLprOrDirector(hasLprOrDirector);
-                    }
+                const accessData = await accessResponse.json();
+                if (accessData.success) {
+                    setUserAccess(accessData.access);
                 }
             } catch (error) {
                 console.error('Ошибка загрузки прав доступа:', error);
@@ -52,8 +65,8 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
 
     // Функция для проверки доступа к странице
     const hasAccessToPage = (pageId) => {
-        // LPR и директор имеют доступ ко всем страницам
-        if (isLprOrDirector) return true;
+        // LPR имеют доступ ко всем страницам
+        if (isLpr) return true;
         
         // Ищем доступ к конкретной странице
         const access = userAccess.find(item => item.id_page === pageId);
@@ -64,7 +77,7 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
     // Функция для проверки доступа к Автократии
     const hasAccessToAvtokratiya = () => {
         // Автократия доступна только LPR
-        return isLprOrDirector;
+        return isLpr;
     };
 
     // Функции для проверки активного состояния
@@ -113,26 +126,35 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
 
     // Массив пунктов меню с ID страниц
     const menuItems = [
-        { path: '/', icon: 'main', label: 'Главная', pageId: null, requireLpr: false }, // Главная доступна всем
-        { path: '/courses', icon: 'education', label: 'Обучение', pageId: null, requireLpr: false }, // Обучение доступно всем
-        { path: '/avtokratiya', icon: 'avtokratiya', label: 'Автократия', pageId: 3, requireLpr: false },
-        { path: '/disk', icon: 'disk', label: 'Диск', pageId: 1, requireLpr: false },
-        { path: '/employees', icon: 'employees', label: 'Сотрудники', pageId: 2, requireLpr: false },
+        { path: '/', icon: 'main', label: 'Главная', pageId: null, requireLpr: false, requireEmailConfirmation: false }, // Главная доступна всем, даже без подтверждения почты
+        { path: '/courses', icon: 'education', label: 'Обучение', pageId: null, requireLpr: false, requireEmailConfirmation: true },
+        { path: '/avtokratiya', icon: 'avtokratiya', label: 'Автократия', pageId: 3, requireLpr: false, requireEmailConfirmation: true },
+        { path: '/disk', icon: 'disk', label: 'Диск', pageId: 1, requireLpr: false, requireEmailConfirmation: true },
+        { path: '/employees', icon: 'employees', label: 'Сотрудники', pageId: 2, requireLpr: false, requireEmailConfirmation: true },
     ];
 
-    // Фильтруем пункты меню по доступам (только после загрузки)
+    // Фильтруем пункты меню по доступам и подтверждению почты (только после загрузки)
     const visibleMenuItems = accessLoaded 
         ? menuItems.filter(item => {
+            // Главная всегда видна, даже без подтверждения почты
+            if (item.path === '/') return true;
+            
+            // Проверка на подтверждение почты для остальных пунктов
+            if (item.requireEmailConfirmation && !isEmailConfirmed) {
+                return false;
+            }
+            
             // Проверка на LPR для Автократии
             if (item.requireLpr) {
                 return hasAccessToAvtokratiya();
             }
             
-            // Главная и Обучение всегда видны
-            if (item.pageId === null) return true;
-            
             // Проверяем доступ к странице
-            return hasAccessToPage(item.pageId);
+            if (item.pageId !== null) {
+                return hasAccessToPage(item.pageId);
+            }
+            
+            return true;
         })
         : []; // Пока доступы не загружены, показываем пустой массив (ничего не показываем)
 

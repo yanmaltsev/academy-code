@@ -1,24 +1,56 @@
 const pool = require('../config/database');
+const { checkUserAccess } = require('../utils/accessCheck');
 
 const getTest = async (req, res) => {
     const { lessonId } = req.params;
     const userId = req.user.id; // Получаем ID пользователя из middleware аутентификации
 
     try {
-        const testQuery = `SELECT l.id, l.name, l.id_course, c.name as name_course
-                          FROM lessons l
-                          LEFT JOIN courses c ON c.id = l.id_course
-                          WHERE l.id = $1 AND l.type = 3`;
-        const testResult = await pool.query(testQuery, [lessonId]);
+      const userTypeQuery = `
+          SELECT id_type 
+          FROM users 
+          WHERE id = $1
+      `;
+      const userTypeResult = await pool.query(userTypeQuery, [userId]);
+      const userType = userTypeResult.rows[0]?.id_type || null;
 
-        if (testResult.rows.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: 'Тест не найден'
-            });
+      // Проверяем доступ пользователя
+      let hasAccess = await checkUserAccess(userId);
+
+      const testQuery = `SELECT l.id, l.name, l.id_course, l.number, c.name as name_course, c.id_type_user as course_type
+                        FROM lessons l
+                        LEFT JOIN courses c ON c.id = l.id_course
+                        WHERE l.id = $1 AND l.type = 3`;
+      const testResult = await pool.query(testQuery, [lessonId]);
+
+      if (testResult.rows.length === 0) {
+          return res.status(404).json({
+              success: false,
+              message: 'Тест не найден'
+          });
+      }
+
+      const test = testResult.rows[0];
+      const courseType = test.course_type;
+        
+      if (courseType && courseType !== 1 && courseType === userType) {
+        hasAccess = true;
+      }
+      else if (courseType && courseType !== 1 && courseType !== userType){
+        hasAccess = false;
+      }
+
+      const lessonNumber = parseInt(test.number, 10);
+      const isFirstLesson = lessonNumber === 1;
+
+        if (!hasAccess && !isFirstLesson) {
+          return res.status(403).json({
+            success: false,
+            message: 'Доступ ограничен. Оформите подписку для прохождения этого теста.',
+            need_subscription: true,
+            is_first_lesson: false
+          });
         }
-
-        const test = testResult.rows[0];
 
         const questionsQuery = `
             SELECT 

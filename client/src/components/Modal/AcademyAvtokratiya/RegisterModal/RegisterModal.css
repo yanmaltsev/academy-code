@@ -1,0 +1,36 @@
+.agreements-group{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+    margin-top: 30px;
+
+    .checkbox-label{
+        display: flex;
+        align-items: center;
+
+        span{
+            font-size: 14px;
+            line-height: 16px;
+        }
+    }
+}
+
+.auth-link-container{
+    margin-top: 16px;
+    text-align: center;
+
+    .auth-text {
+      font-size: 14px;
+    }
+
+    .auth-link-button{
+      background: none;
+      border: none;
+      color: #007bff;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: underline;
+      padding: 0;
+    }
+}

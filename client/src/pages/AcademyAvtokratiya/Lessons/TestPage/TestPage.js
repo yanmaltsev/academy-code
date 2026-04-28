@@ -28,6 +28,7 @@ const TestPage = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
     const [showConfetti, setShowConfetti] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -126,6 +127,7 @@ const TestPage = () => {
                 }
             } else {
                 console.error('Ошибка загрузки теста:', data.message);
+                setErrorMessage(data.message);
                 document.title = `Академия Автократии`;
             }
         } catch (error) {
@@ -235,7 +237,7 @@ const TestPage = () => {
         return (
             <div className="page">
                 <div className="container">
-                    <div className="not-found">Тест не найден</div>
+                    <div className="not-found">{errorMessage || "Тест не найден"}</div>
                 </div>
             </div>
         );

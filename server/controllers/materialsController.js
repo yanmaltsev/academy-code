@@ -1,17 +1,39 @@
 const pool = require('../config/database');
+const { checkUserAccess } = require('../utils/accessCheck');
 
 const getMaterials = async (req, res) => {
     try {
+        const userId = req.user.id;
         const { category, page = 1, limit = 10 } = req.query;
         const offset = (parseInt(page) - 1) * parseInt(limit);
+        
+        // Проверяем доступ
+        const hasAccess = await checkUserAccess(userId);
+        
+        // Получаем общее количество материалов для категории
+        let countQuery = `
+            SELECT COUNT(*) as total
+            FROM avtokratiya_materials
+            WHERE 1=1
+        `;
+        let countParams = [];
+        let countParamCounter = 1;
+        
+        if (category) {
+            countQuery += ` AND id_category = $${countParamCounter}`;
+            countParams.push(category);
+            countParamCounter++;
+        }
+        
+        const countResult = await pool.query(countQuery, countParams);
+        const totalCount = parseInt(countResult.rows[0]?.total) || 0;
         
         let query = `
             SELECT 
                 id, 
                 name, 
                 description, 
-                date,
-                COUNT(*) OVER() as total_count
+                date
             FROM avtokratiya_materials
             WHERE 1=1
         `;
@@ -19,29 +41,54 @@ const getMaterials = async (req, res) => {
         let queryParams = [];
         let paramCounter = 1;
         
-        // Если категория передана, добавляем условие
         if (category) {
             query += ` AND id_category = $${paramCounter}`;
             queryParams.push(category);
             paramCounter++;
         }
         
-        // Сортировка по дате и пагинация
-        query += ` ORDER BY date DESC LIMIT $${paramCounter} OFFSET $${paramCounter + 1}`;
+        // Определяем порядок сортировки
+        const sortOrder = hasAccess ? 'DESC' : 'ASC';
+        
+        query += ` ORDER BY date ${sortOrder} LIMIT $${paramCounter} OFFSET $${paramCounter + 1}`;
         queryParams.push(parseInt(limit), offset);
         
         const result = await pool.query(query, queryParams);
         
-        const totalCount = result.rows[0]?.total_count || 0;
+        // Добавляем флаг disabled для материалов (если нет доступа)
+        let materialsWithDisabled = result.rows;
+        
+        if (!hasAccess) {
+            // Вычисляем глобальный индекс первого элемента на текущей странице
+            const globalStartIndex = offset;
+            
+            materialsWithDisabled = result.rows.map((material, index) => {
+                const globalIndex = globalStartIndex + index;
+                // Только первый элемент в общем списке (глобальный индекс = 0) доступен
+                const isFirstGlobal = globalIndex === 0;
+                
+                return {
+                    ...material,
+                    disabled: !isFirstGlobal // true для всех, кроме самого первого материала
+                };
+            });
+        } else {
+            materialsWithDisabled = result.rows.map(material => ({
+                ...material,
+                disabled: false
+            }));
+        }
+        
         const totalPages = Math.ceil(totalCount / parseInt(limit));
 
         res.json({
             success: true,
-            materials: result.rows,
+            materials: materialsWithDisabled,
+            has_access: hasAccess,
             pagination: {
                 currentPage: parseInt(page),
                 totalPages: totalPages,
-                totalItems: parseInt(totalCount),
+                totalItems: totalCount,
                 itemsPerPage: parseInt(limit),
                 hasNextPage: parseInt(page) < totalPages,
                 hasPrevPage: parseInt(page) > 1
@@ -59,19 +106,28 @@ const getMaterials = async (req, res) => {
 
 const getMaterialById = async (req, res) => {
     const { materialId } = req.params;
-    
+    const userId = req.user.id;
+
     try {
+        const hasAccess = await checkUserAccess(userId);
+
         const query = `
             SELECT 
-                id,
-                name,
-                description,
-                full_description,
-                date,
-                link_video,
-                id_category
-            FROM avtokratiya_materials
-            WHERE id = $1
+                m1.id,
+                m1.name,
+                m1.description,
+                m1.full_description,
+                m1.date,
+                m1.link_video,
+                m1.id_category,
+                (
+                    SELECT COUNT(*) 
+                    FROM avtokratiya_materials m2 
+                    WHERE m2.id_category = m1.id_category
+                    AND m2.date < m1.date
+                ) + 1 as position_in_category
+            FROM avtokratiya_materials m1
+            WHERE m1.id = $1
         `;
         
         const result = await pool.query(query, [materialId]);
@@ -80,6 +136,21 @@ const getMaterialById = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: 'Материал не найден'
+            });
+        }
+
+        const materialInfo = result.rows[0];
+
+        const positionInCategory = parseInt(materialInfo.position_in_category, 10);
+        isFirstMaterial = positionInCategory === 1;
+        
+        // Если нет доступа и это не первый материал в категории - запрещаем
+        if (!hasAccess && !isFirstMaterial) {
+            return res.status(403).json({
+                success: false,
+                message: 'Доступ ограничен. Оформите подписку для просмотра этого материала.',
+                need_subscription: true,
+                is_first_material: false
             });
         }
 

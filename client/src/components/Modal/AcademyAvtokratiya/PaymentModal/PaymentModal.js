@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import './PaymentModal.css';
 import Icon from '../../../UI/Icon/Icon';
+import { API_BASE_URL } from '../../../../api/api';
 
 const PaymentModal = ({ isOpen, onClose }) => {
-    const [activeTab, setActiveTab] = useState('requisites');
+    const [activeTab, setActiveTab] = useState('payment');
     const [subscriptionPlans, setSubscriptionPlans] = useState([]);
     const [paymentHistory, setPaymentHistory] = useState([]);
     const [cardData, setCardData] = useState(null);
@@ -15,6 +16,7 @@ const PaymentModal = ({ isOpen, onClose }) => {
     const [confirmStep, setConfirmStep] = useState(1);
     const [showChangeCardModal, setShowChangeCardModal] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState(null);
+    const [userUnlimited, setUserUnlimited] = useState(false);
 
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
     const [isDataLoaded, setIsDataLoaded] = useState(false);
@@ -137,6 +139,26 @@ const PaymentModal = ({ isOpen, onClose }) => {
             console.error('Ошибка загрузки данных:', error);
         } finally {
             setIsDataLoaded(true);
+        }
+    };
+
+    const loadUserProfile = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`${API_BASE_URL}/user/profile`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                setUserUnlimited(data.user.unlimited === true);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки профиля:', error);
         }
     };
 
@@ -264,6 +286,7 @@ const PaymentModal = ({ isOpen, onClose }) => {
     useEffect(() => {
         if (isOpen) {
             loadAllData();
+            loadUserProfile();
             setSelectedPlan(null); // Сбрасываем выбранный тариф при открытии
         }
     }, [isOpen]);
@@ -360,32 +383,34 @@ const PaymentModal = ({ isOpen, onClose }) => {
 
                         <div className="modal-body">
                             {/* Тумблер */}
-                            <div className="type-toggle">
-                                <button 
-                                    type="button"
-                                    className={`toggle-option ${activeTab === 'requisites' ? 'active' : ''}`}
-                                    onClick={() => setActiveTab('requisites')}
-                                    style={{padding: isMobile && "9px"}}
-                                >
-                                    Реквизиты
-                                </button>
-                                <button 
-                                    type="button"
-                                    className={`toggle-option ${activeTab === 'payment' ? 'active' : ''}`}
-                                    onClick={() => setActiveTab('payment')}
-                                    style={{padding: isMobile && "9px"}}
-                                >
-                                    {isMobile ? "Оплата" : "Оплата подписки"}
-                                </button>
-                                <button 
-                                    type="button"
-                                    className={`toggle-option ${activeTab === 'history' ? 'active' : ''}`}
-                                    onClick={() => setActiveTab('history')}
-                                    style={{padding: isMobile && "9px"}}
-                                >
-                                    {isMobile ? "История" : "История платежей"}
-                                </button>
-                            </div>
+                            {!userUnlimited && (
+                                <div className="type-toggle">
+                                    <button 
+                                        type="button"
+                                        className={`toggle-option ${activeTab === 'requisites' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('requisites')}
+                                        style={{padding: isMobile && "9px"}}
+                                    >
+                                        Реквизиты
+                                    </button>
+                                    <button 
+                                        type="button"
+                                        className={`toggle-option ${activeTab === 'payment' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('payment')}
+                                        style={{padding: isMobile && "9px"}}
+                                    >
+                                        {isMobile ? "Оплата" : "Оплата подписки"}
+                                    </button>
+                                    <button 
+                                        type="button"
+                                        className={`toggle-option ${activeTab === 'history' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('history')}
+                                        style={{padding: isMobile && "9px"}}
+                                    >
+                                        {isMobile ? "История" : "История платежей"}
+                                    </button>
+                                </div>
+                            )}
 
                             {/* Контент вкладок */}
                             <div className="payment-content">
@@ -442,7 +467,7 @@ const PaymentModal = ({ isOpen, onClose }) => {
                                 {/* Оплата подписки */}
                                 {activeTab === 'payment' && (
                                     <div className="tab-content">
-                                        <div className="subscription-plans">
+                                        <div className="subscription-plans" style={userUnlimited ? { marginTop: '0px'} : {}}>
                                             {subscriptionPlans.map((plan) => {
                                                 const isSelected = selectedPlan?.id === plan.id;
                                                 
@@ -450,7 +475,7 @@ const PaymentModal = ({ isOpen, onClose }) => {
                                                     <div 
                                                         key={plan.id}
                                                         className={`plan-card ${isSelected ? 'selected' : ''}`}
-                                                        onClick={() => handleSelectPlan(plan)}
+                                                        onClick={() => !userUnlimited && handleSelectPlan(plan)}
                                                     >
                                                         <span className="plan-title">{plan.title}</span>
                                                         <div className="plan-price">
@@ -464,23 +489,33 @@ const PaymentModal = ({ isOpen, onClose }) => {
                                         {/* Информация о подписке и кнопка оплаты */}
                                         <div className="payment-footer">
                                             <div>
-                                                {selectedPlan ? (
+                                                {userUnlimited ? (
                                                     <span className="subscription-info-text">
-                                                        {getSelectedPlanText()}
+                                                        У вас безлимитный доступ ко всем материалам
                                                     </span>
                                                 ) : (
-                                                    <span className="subscription-info-text">
-                                                        {getSubscriptionEndText()}
-                                                    </span>
+                                                    <>
+                                                        {selectedPlan ? (
+                                                            <span className="subscription-info-text">
+                                                                {getSelectedPlanText()}
+                                                            </span>
+                                                        ) : (
+                                                            <span className="subscription-info-text">
+                                                                {getSubscriptionEndText()}
+                                                            </span>
+                                                        )}
+                                                    </>
                                                 )}
                                             </div>
-                                            <button
-                                                className={`button-normal button button-primary-gradient ${!selectedPlan ? 'disabled' : ''}`}
-                                                onClick={createPayment}
-                                                disabled={!selectedPlan || updatingAutoPay}
-                                            >
-                                                Выбрать
-                                            </button>
+                                            {!userUnlimited && (
+                                                <button
+                                                    className={`button-normal button button-primary-gradient ${!selectedPlan ? 'disabled' : ''}`}
+                                                    onClick={createPayment}
+                                                    disabled={!selectedPlan || updatingAutoPay}
+                                                >
+                                                    Выбрать
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
                                 )}

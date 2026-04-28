@@ -67,6 +67,24 @@
         transform: translateY(-2px);
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
     }
+
+    .material-item.material-disabled {
+        opacity: 0.8;
+        cursor: not-allowed;
+
+        .material-name {
+            color: #999;
+        }
+
+        .material-description {
+            color: #aaa;
+        }
+    }
+
+    .material-item.material-disabled:hover {
+        transform: none;
+        box-shadow: none;
+    }
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {

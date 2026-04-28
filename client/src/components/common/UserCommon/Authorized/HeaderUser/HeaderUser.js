@@ -14,21 +14,25 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
-  const [remainingDays, setRemainingDays] = useState(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const profileDropdownRef = useRef(null);
 
-  const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
-
   // Проверка, является ли пользователь LPR
-  const isLprUser = () => {
-    if (!user) return false;
-    return user?.positions?.some(position => position?.name === 'lpr') || false;
-  };
+  const isLPR = user?.positions?.some(position => position?.name === 'lpr');
 
   // Проверка, нужно ли показывать тарифы и оплату
   const shouldShowPayment = () => {
-    return isLprUser() && user?.date_unsubscription !== "3000-12-31";
+    return isLPR && userProfile?.email_confirmation;
+  };
+
+  // Проверка, нужно ли показывать кнопку "Оформить подписку" в меню
+  const shouldShowBuySubscription = () => {
+    return isLPR && userProfile?.email_confirmation && !userProfile?.unlimited && userProfile?.unsubscription_until === null;
+  };
+
+  // Функция для обработки клика по подписке в хедере
+  const handleSubscriptionClick = () => {
+    openPaymentModal();
   };
 
   useEffect(() => {
@@ -36,12 +40,12 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
     if (userData) {
       const parsedUser = JSON.parse(userData);
       setUser(parsedUser);
-      loadUserProfile(parsedUser);
-      loadUserAccess(parsedUser.id);
+      loadUserProfile();
+      loadUserAccess();
     }
   }, []);
 
-  const loadUserProfile = async (userData) => {
+  const loadUserProfile = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(`${API_BASE_URL}/user/profile`, {
@@ -55,15 +59,13 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
       const data = await response.json();
       if (data.success) {
         setUserProfile(data.user);
-        const days = getRemainingDays(data.user.unsubscription_until);
-        setRemainingDays(days);
       }
     } catch (error) {
       console.error('Ошибка загрузки профиля:', error);
     }
   };
 
-  const loadUserAccess = async (userId) => {
+  const loadUserAccess = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(`${API_BASE_URL}/user/access`, {
@@ -121,10 +123,6 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
     window.location.href = '/';
   };
 
-  const handleOpenBot = () => {
-    window.open('https://t.me/avtokratiya_club_bot', '_blank');
-  };
-
   const handleOpenSupportChat = () => {
     window.open('https://t.me/help_academy_avtokratiya', '_blank');
     closeProfileDropdown();
@@ -140,7 +138,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   };
 
   const getRemainingDays = (dateStr) => {
-    if (!dateStr || dateStr === '31.12.3000') return null;
+    if (!dateStr) return null;
     
     try {
       const today = new Date();
@@ -161,12 +159,20 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   };
 
   const formatSubscriptionText = (userProfile) => {
-    if (!userProfile || !userProfile.unsubscription_until) {
+    if (!userProfile) {
       return '';
     }
     
-    if (userProfile.unsubscription_until === '31.12.3000') {
+    if (userProfile.unlimited) {
       return 'Безлимитный доступ';
+    }
+
+    if (userProfile.email_confirmation && userProfile.unsubscription_until === null) {
+      return 'Оформить подписку';
+    }
+
+    if (!userProfile.email_confirmation && userProfile.unsubscription_until === null) {
+      return 'Нет подписки';
     }
     
     const remainingDays = getRemainingDays(userProfile.unsubscription_until);
@@ -188,12 +194,16 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   };
 
   const formatSubscriptionIcon = (userProfile) => {
-    if (!userProfile || !userProfile.unsubscription_until) {
+    if (!userProfile) {
       return '';
     }
     
-    if (userProfile.unsubscription_until === '31.12.3000') {
+    if (userProfile.unlimited) {
       return 'star_green';
+    }
+
+    if (userProfile.unsubscription_until === null) {
+      return 'star_black';
     }
     
     const remainingDays = getRemainingDays(userProfile.unsubscription_until);
@@ -207,13 +217,19 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   };
 
   const getSubscriptionClass = (userProfile) => {
-    if (!userProfile || !userProfile.unsubscription_until) {
+    if (!userProfile) {
       return 'subscription-normal';
     }
     
-    const remainingDays = getRemainingDays(userProfile.unsubscription_until);
-    if (remainingDays === null) return 'subscription-wonderful';
+    if (userProfile.unlimited) {
+      return 'subscription-wonderful';
+    }
+
+    if (userProfile.unsubscription_until === null) {
+      return 'subscription-normal';
+    }
     
+    const remainingDays = getRemainingDays(userProfile.unsubscription_until);    
     if (remainingDays <= 3) {
       return 'subscription-danger';
     } else {
@@ -262,7 +278,11 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
             
             <div className="user-menu">
               {!isMobile && (
-                <div className="subscription-info" onClick={shouldShowPayment() ? openPaymentModal : undefined }>
+                <div 
+                  className="subscription-info" 
+                  onClick={handleSubscriptionClick}
+                  style={{ cursor: shouldShowBuySubscription() || shouldShowPayment() ? 'pointer' : 'default' }}
+                >
                   <Icon url={`/images/icons/${formatSubscriptionIcon(userProfile)}.svg`}/>
                   <span className={getSubscriptionClass(userProfile)}>
                     {formatSubscriptionText(userProfile)}
@@ -274,7 +294,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
                 {!isMobile ?
                   (<button className="header-button" onClick={toggleProfileDropdown}>
                     <Icon url='/images/icons/profile_circle.svg' width="28px" height="28px"/>
-                    <span className="button-text">{user?.name}</span>
+                    <span className="button-text">{userProfile?.name}</span>
                     <Icon url='/images/icons/arrow_down.svg' width="10px" height="5px"/>
                   </button>) :
                   (
@@ -285,16 +305,19 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
                 
                 <div className={`profile-dropdown ${isProfileDropdownOpen ? 'profile-dropdown-open' : ''}`}>
                   <div style={{margin:"10px"}}>
-                    <div className="profile-dropdown-item" onClick={openProfileModal}>
-                      <Icon url='/images/icons/profile_menu.svg' width="15px"/>
-                      <span>Мой профиль</span>
-                    </div>
-
-                    {shouldShowPayment() &&
-                      <div className="profile-dropdown-item" onClick={openPaymentModal}>
-                        <Icon url='/images/icons/payment_menu.svg' width="15px"/>
-                        <span>Тариф и оплата</span>
+                    {user?.email_confirmation && 
+                      <div className="profile-dropdown-item" onClick={openProfileModal}>
+                        <Icon url='/images/icons/profile_menu.svg' width="15px"/>
+                        <span>Мой профиль</span>
                       </div>
+                    }
+
+                    {(shouldShowBuySubscription() || shouldShowPayment()) &&
+                      (<div className="profile-dropdown-item" onClick={openPaymentModal}>
+                        <Icon url='/images/icons/payment_menu.svg' width="15px"/>
+                        {shouldShowBuySubscription() && <span>Оформить подписку</span>}
+                        {(!shouldShowBuySubscription() && shouldShowPayment()) && <span>Тариф и оплата</span>}
+                      </div>)
                     }
                     
                     <div className="profile-dropdown-item" onClick={handleOpenSupportChat}>
@@ -302,10 +325,12 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
                       <span>Чат поддержки</span>
                     </div>
                     
-                    <div className="profile-dropdown-item" onClick={openFeedbackModal}>
-                      <Icon url='/images/icons/feedback_menu.svg' width="15px"/>
-                      <span>Обратная связь</span>
-                    </div>
+                    {user?.email_confirmation && 
+                      <div className="profile-dropdown-item" onClick={openFeedbackModal}>
+                        <Icon url='/images/icons/feedback_menu.svg' width="15px"/>
+                        <span>Обратная связь</span>
+                      </div>
+                    }
                     
                     <div className="profile-dropdown-divider"></div>
                     
@@ -324,14 +349,14 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
       <ProfileModal 
         isOpen={isProfileModalOpen} 
         onClose={closeProfileModal}
-        user={user}
+        user={userProfile}
         onLogout={handleLogout}
       />
       
       <FeedbackModal 
         isOpen={isFeedbackModalOpen} 
         onClose={closeFeedbackModal}
-        userId={user?.id}
+        userId={userProfile?.id}
       />
 
       {shouldShowPayment() && (
