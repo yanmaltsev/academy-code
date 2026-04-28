@@ -193,6 +193,12 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess, onSwitchToRegister }) => {
                                             type="button"
                                             className="forgot-password-button"
                                             onClick={openForgotModal}
+                                            style={{backgroundColor: "transparent",
+                                                    border: "none",
+                                                    color: "var(--text-gray)",
+                                                    textAlign: "right",
+                                                    width: "100%",
+                                                    cursor: "pointer"}}
                                         >
                                             Потеряли пароль?
                                         </button>

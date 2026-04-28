@@ -34,15 +34,3 @@
       padding: 0;
     }
 }
-
-.forgot-password-container{
-
-  .forgot-password-button{
-    background-color: transparent;
-    border: none;
-    color: var(--text-gray);
-    text-align: right;
-    width: 100%;
-    cursor: pointer;
-  }
-}
