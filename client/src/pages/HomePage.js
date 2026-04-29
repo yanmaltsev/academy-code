@@ -451,17 +451,19 @@ const HomePage = () => {
       return (
         <div className="page">
           <div className="container">
-            <img 
-              className='tg-banner-img' 
-              src='/images/tg-banner.png' 
-              onClick={() => {
-                const needSync = (user.tg === null || user.tg === undefined || user.tg === '') && !user.unlimited;
-                const url = needSync 
-                  ? `https://t.me/avtokratiya_club_bot?start=sync_platform_${user.id}`
-                  : 'https://t.me/avtokratiya_club_bot';
-                window.open(url);
-              }}
-            />
+            {user.email_confirmation &&
+              <img 
+                className='tg-banner-img' 
+                src='/images/tg-banner.png' 
+                onClick={() => {
+                  const needSync = (user.tg === null || user.tg === undefined || user.tg === '') && !user.unlimited;
+                  const url = needSync 
+                    ? `https://t.me/avtokratiya_club_bot?start=sync_platform_${user.id}`
+                    : 'https://t.me/avtokratiya_club_bot';
+                  window.open(url);
+                }}
+              />
+            }
             <div className="home-layout">
               <div className="left-column">
                 {!user?.email_confirmation && (
