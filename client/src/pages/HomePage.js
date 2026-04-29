@@ -742,7 +742,6 @@ const HomePage = () => {
             <div className='container-landing'>
                 <div className='block2-intro'>
                     <h2>При управлении автобизнесом возникают сотни вопросов, каждый из которых критически важен</h2>
-                    <p>Персонал, учёт, налоги, закупки, клиенты, конкуренты. Мелочей здесь не существует.<br />От каждого решения зависит, останутся деньги в бизнесе или уйдут в трубу</p>
                 </div>
 
                 <div className='info-line'>
@@ -970,7 +969,7 @@ const HomePage = () => {
                         <div className='image-wrap'>
                             <img src={`/images/homePage/block4/expert1.png?v=${imageVersion}`} />
                             <div className='expert-card'>
-                                <div className='gray-expert'>Бухгалтерия</div>
+                                <div className='gray-expert'>Бухгалтер</div>
                                 <p className='expert-name'>Наталья Гришина</p>
                                 <p className='expert-text'>Финансист, налоговый консультант и бухгалтер. Владелец бухгалтерского агентства «Анальгин-финанс». Бронзовый призер чемпионата Европы по гребле 2025 года, вице-чемпионка мира 2019 года</p>
                             </div>
@@ -989,6 +988,25 @@ const HomePage = () => {
                                 <div className='gray-expert'>Маркетолог</div>
                                 <p className='expert-name'>Дарья Сигбатулина</p>
                                 <p className='expert-text'>Специалист по геосервисам. Владелец маркетингового агентства «ТОПТРИ»</p>
+                            </div>
+                        </div>
+                        <div className='image-wrap'>
+                            <img src={`/images/homePage/block4/expert4.png?v=${imageVersion}`} />
+                            <div className='expert-card'>
+                                <div className='gray-expert'>Технический эксперт</div>
+                                <p className='expert-name'>Владимир Карпов</p>
+                                <p className='expert-text'>Инструктор отдела сервиса и сертифицированный руководитель сервиса Mercedes-Benz</p>
+                                <p className='expert-text'>Доцент кафедры «Автомобильное хозяйство» ПНИПУ: академическая база + прикладная методика</p>
+                            </div>
+                        </div>
+                        <div className='image-wrap'>
+                            <img src={`/images/homePage/block4/expert5.png?v=${imageVersion}`} />
+                            <div className='expert-card'>
+                                <div className='gray-expert'>Маркетолог</div>
+                                <p className='expert-name'>Ренат Сайфетдинов</p>
+                                <p className='expert-text'>18 лет в автобизнесе</p>
+                                <p className='expert-text'>Продвигал бренды<br />Porsche, Maserati, Chery, Toyota</p>
+                                <p className='expert-text'>Резидент «Сколково»</p>
                             </div>
                         </div>
                     </div>
