@@ -568,8 +568,8 @@ section {
 
 /* Блок 1 */
 #block1 {
-  padding: 5.4% 9.7%;
-  padding-top: 108px;
+  padding: 3% 9.7%;
+  padding-top: 159px;
   background-image: url(../../public/images/homePage/block1/bg.png);
   display: flex;
   justify-content: center;
