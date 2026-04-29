@@ -811,9 +811,9 @@ const HomePage = () => {
                             <a href='https://www.instagram.com/volkov_auto' target='_blank' rel='nofollow' className='social-media-card'>
                                 <img src='/images/homePage/block4/insta.png' />
                                 <div className='social-media-name'>
-                                    <strong>Instagram</strong>
+                                    <strong>Instagram*</strong>
                                     <p>265 000+ подписчиков</p>
-                                    <i>Признана экстремистской организацией и запрещена на территории РФ</i>
+                                    <i>* Признана экстремистской организацией и запрещена на территории РФ</i>
                                 </div>
                             </a>
 
@@ -876,39 +876,25 @@ const HomePage = () => {
                         <div className='image-wrap'>
                             <img src='/images/homePage/block4/expert1.png' />
                             <div className='expert-card'>
-                                <div className='gray-expert'>Маркетолог</div>
-                                <p className='expert-name'>Ренат Сайфетдинов</p>
-                                <p className='expert-text'>18 лет в автобизнесе</p>
-                                <p className='expert-text'>Продвигал бренды<br />Porsche, Maserati, Chery, Toyota</p>
-                                <p className='expert-text'>Резидент «Сколково»</p>
+                                <div className='gray-expert'>Бухгалтерия</div>
+                                <p className='expert-name'>Наталья Гришина</p>
+                                <p className='expert-text'>Финансист, налоговый консультант и бухгалтер. Владелец бухгалтерского агентства «Анальгин-финанс». Бронзовый призер чемпионата Европы по гребле 2025 года, вице-чемпионка мира 2019 года</p>
                             </div>
                         </div>
                         <div className='image-wrap'>
                             <img src='/images/homePage/block4/expert2.png' />
                             <div className='expert-card'>
-                                <div className='gray-expert'>Технический эксперт</div>
-                                <p className='expert-name'>Владимир Карпов</p>
-                                <p className='expert-text'>Инструктор отдела сервиса и сертифицированный руководитель сервиса Mercedes-Benz</p>
-                                <p className='expert-text'>Доцент кафедры «Автомобильное хозяйство» ПНИПУ: академическая база + прикладная методика</p>
+                                <div className='gray-expert'>Директор по развитию</div>
+                                <p className='expert-name'>Грикор Мнацаканян</p>
+                                <p className='expert-text'>СЕО маркетингового агентства STEK, Заместитель генерального директора дочерней организации в Группе Компаний «Ташир», Развивал новое направление франшизной сети «Чио Чио» из 800 точек</p>
                             </div>
                         </div>
                         <div className='image-wrap'>
                             <img src='/images/homePage/block4/expert3.png' />
                             <div className='expert-card'>
-                                <div className='gray-expert'>Бухгалтерия</div>
-                                <p className='expert-name'>Сысолятина Ольга</p>
-                                <p className='expert-text'>23 года в бугалтерии и учете</p>
-                                <p className='expert-text'>Специализация на автосервисах и магазинах автозапчастей</p>
-                            </div>
-                        </div>
-                        <div className='image-wrap'>
-                            <img src='/images/homePage/block4/expert1.png' />
-                            <div className='expert-card'>
                                 <div className='gray-expert'>Маркетолог</div>
-                                <p className='expert-name'>Ренат Сайфетдинов</p>
-                                <p className='expert-text'>18 лет в автобизнесе</p>
-                                <p className='expert-text'>Продвигал бренды<br />Porsche, Maserati, Chery, Toyota</p>
-                                <p className='expert-text'>Резидент «Сколково»</p>
+                                <p className='expert-name'>Дарья Сигбатулина</p>
+                                <p className='expert-text'>Специалист по геосервисам. Владелец маркетингового агентства «ТОПТРИ»</p>
                             </div>
                         </div>
                     </div>
