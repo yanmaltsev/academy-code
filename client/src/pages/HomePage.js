@@ -7,6 +7,9 @@ import Icon from '../components/UI/Icon/Icon';
 import CircularProgress from '../components/UI/CircularProgress/CircularProgress';
 import ProgressBar from '../components/UI/ProgressBar/ProgressBar';
 import Metric from '../components/UI/Metric/Metric';
+import RegisterModal from '../components/Modal/AcademyAvtokratiya/RegisterModal/RegisterModal';
+import AuthModal from '../components/Modal/AcademyAvtokratiya/AuthModal/AuthModal';
+import ForgotPasswordModal from '../components/Modal/AcademyAvtokratiya/ForgotPasswordModal/ForgotPasswordModal';
 
 const HomePage = () => {
     document.title = `Академия Автократии`;
@@ -20,6 +23,9 @@ const HomePage = () => {
     const [loading, setLoading] = useState(true);
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
     const [isReviewsMobile, setIsReviewsMobile] = useState(window.innerWidth < 992);
+    const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+    const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+    const [isForgotPasswordModalOpen, setIsForgotPasswordModalOpen] = useState(false);
     const navigate = useNavigate();
 
     const isLPR = user?.positions?.some(position => position?.name === 'lpr');
@@ -345,6 +351,50 @@ const HomePage = () => {
       navigate(`/employees`);
     };
 
+    const openAuthModal = () => {
+      setIsAuthModalOpen(true);
+    };
+
+    const closeAuthModal = () => {
+      setIsAuthModalOpen(false);
+    };
+
+    const openRegisterModal = () => {
+      setIsRegisterModalOpen(true);
+    };
+
+    const closeRegisterModal = () => {
+      setIsRegisterModalOpen(false);
+    };
+
+    const openForgotPasswordModal = () => {
+      setIsForgotPasswordModalOpen(true);
+    };
+
+    const closeForgotPasswordModal = () => {
+      setIsForgotPasswordModalOpen(false);
+    };
+
+    const handleSwitchToRegister = () => {
+      closeAuthModal();
+      openRegisterModal();
+    };
+
+    const handleSwitchToAuth = () => {
+      closeRegisterModal();
+      openAuthModal();
+    };
+
+    const handleSwitchToForgotPassword = () => {
+      closeAuthModal();
+      openForgotPasswordModal();
+    };
+
+    const handleSwitchToAuthFromForgot = () => {
+      closeForgotPasswordModal();
+      openAuthModal();
+    };
+
     // Логика для блока отзывов
     const reviews = [
         (
@@ -652,9 +702,9 @@ const HomePage = () => {
                         <h1>Как владельцу <span className='business'>автобизнеса</span> выстроить системный и масштабируемый бизнес?</h1>
                         <p>для увеличения чистой прибыли и выхода из операционки</p>
                         <div className='intro-button-section'>
-                            <button className="button button-normal button-start"><span className="button-text">
-                                Начать бесплатно
-                                <img className='telegram-icon' src={`/images/homePage/block1/tg.svg?v=${imageVersion}`} />
+                            <button className="button button-normal button-start"><span className="button-text" onClick={openRegisterModal}>
+                              Начать бесплатно
+                              <img className='telegram-icon' src={`/images/homePage/block1/tg.svg?v=${imageVersion}`} />
                             </span></button>
                             <div className='flex'>
                                 <img className='video-icon' src={`/images/homePage/block1/vid.svg?v=${imageVersion}`} />
@@ -1092,7 +1142,7 @@ const HomePage = () => {
                     <p>Вступление в клуб, получение доступа ко всем материалам и сообществу</p>
                     <p className='bold'>Результат:</p>
                     <p>Курсы, платформа для сотрудников, база знаний с шаблонами, живые эфиры и разборы, закрытый чат с экспертами — всё в одном месте</p>
-                    <button className="button button-normal button-business"><span className="button-text">
+                    <button className="button button-normal button-business"><span className="button-text" onClick={openRegisterModal}>
                         Начать бесплатно
                         <img className='telegram-icon low-middle-none' src={`/images/homePage/block1/tg.svg?v=${imageVersion}`} />
                     </span></button>
@@ -1167,7 +1217,7 @@ const HomePage = () => {
                         <p className='price'><strong>5 000 ₽</strong>/месяц</p>
                     </div>
 
-                    <button className="button button-normal button-price"><span className="button-text">Попробовать бесплатно</span></button>
+                    <button className="button button-normal button-price" onClick={openRegisterModal}><span className="button-text">Попробовать бесплатно</span></button>
                 </div>
             </div>
         </section>
@@ -1232,10 +1282,30 @@ const HomePage = () => {
                     <img className='mobile-show' src={`/images/homePage/block11/bg-phone.png?v=${imageVersion}`} />
                     <h2>Вы либо строите систему, либо работаете в ней 24/7</h2>
                     <p>Автократия для тех, кто выбирает первое. Готовые курсы, обучение сотрудников, шаблоны, эфиры и чат с теми, кто уже прошёл этот путь. Всё, чтобы бизнес работал на вас , а не вы на него</p>
-                    <button className="button button-normal button-system"><span className="button-text">Начать строить систему</span></button>
+                    <button className="button button-normal button-system"><span className="button-text" onClick={openRegisterModal}>Начать строить систему</span></button>
                 </div>
             </div>
         </section>
+        <AuthModal 
+          isOpen={isAuthModalOpen} 
+          onClose={closeAuthModal}
+          onLoginSuccess={() => {}}
+          onSwitchToRegister={handleSwitchToRegister}
+          onSwitchToForgotPassword={handleSwitchToForgotPassword}
+        />
+
+        <RegisterModal 
+          isOpen={isRegisterModalOpen}
+          onClose={closeRegisterModal}
+          onRegisterSuccess={() => {}}
+          onSwitchToAuth={handleSwitchToAuth}
+        />
+
+        <ForgotPasswordModal 
+          isOpen={isForgotPasswordModalOpen}
+          onClose={closeForgotPasswordModal}
+          onSwitchToAuth={handleSwitchToAuthFromForgot}
+        />
         </>
     );
 };
