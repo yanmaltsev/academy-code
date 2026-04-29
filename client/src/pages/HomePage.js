@@ -451,10 +451,17 @@ const HomePage = () => {
       return (
         <div className="page">
           <div className="container">
-            {((user.tg === null || user.tg === undefined || user.tg === '') && !user.unlimited) &&
-            (
-              <img className='tg-banner-img' src='/images/tg-banner.png' onClick={() => {window.open(`https://t.me/avtokratiya_club_bot?start=sync_platform_${user.id}`)}}></img>
-            )}
+            <img 
+              className='tg-banner-img' 
+              src='/images/tg-banner.png' 
+              onClick={() => {
+                const needSync = (user.tg === null || user.tg === undefined || user.tg === '') && !user.unlimited;
+                const url = needSync 
+                  ? `https://t.me/avtokratiya_club_bot?start=sync_platform_${user.id}`
+                  : 'https://t.me/avtokratiya_club_bot';
+                window.open(url);
+              }}
+            />
             <div className="home-layout">
               <div className="left-column">
                 {!user?.email_confirmation && (
@@ -1014,19 +1021,19 @@ const HomePage = () => {
                         <p>Вы с нуля разберетесь в Яндекс Директе и своими руками запустите первую рекламную кампанию, чтобы получать заявки и контролировать результат, а не просто тратить бюджет.</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src={`${imageBaseUrl}/courses/12.png`}/>
-                        <h2>Приемка под контролем</h2>
-                        <p>Наводим порядок в приемке так, чтобы ты управлял ожиданиями клиента и защищал выручку без лишних спорных ситуаций</p>
+                        <img src={`${imageBaseUrl}/courses/17.png`}/>
+                        <h2>Как участвовать в тендерах магазину запчастей и автосервису?</h2>
+                        <p>Для тех, кто давно смотрит в сторону тендеров, но каждый раз откладывает из-за ощущения, что там слишком сложно, запутанно и без отдельного специалиста не разобраться.</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src={`${imageBaseUrl}/courses/15.png`}/>
-                        <h2>Правовые основы оказания услуг в автобизнесе</h2>
-                        <p>Этот курс про то, как оказывать услуги так, чтобы бизнес был защищен документами, а не надеждой, что «пронесет»</p>
+                        <img src={`${imageBaseUrl}/courses/16.png`}/>
+                        <h2>Как правильно пользоваться нормочасами?</h2>
+                        <p>В этих уроках Владимир Карпов разбирает тему без воды: что такое трудоемкость, как она считается, откуда берутся нормативы и как правильно пользоваться электронными каталогами, чтобы не ошибаться в расчетах и заказ-нарядах.</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src={`${imageBaseUrl}/courses/5.png`}/>
-                        <h2>Как жить с НДС в 2026 году?</h2>
-                        <p>Усиляем бизнес-модель под НДС 2026 и сразу открываем новые возможности для роста</p>
+                        <img src={`${imageBaseUrl}/courses/24.png`}/>
+                        <h2>Как зарабатывать на свечах зажигания?</h2>
+                        <p>Ошибки в подборе, непонимание типов, возвраты, недовольные клиенты: все это напрямую влияет на прибыль магазина и загрузку СТО. В этом мини-курсе разобрали свечи зажигания на практике, которая нужна в ежедневной работе.</p>
                     </div>
                     <div className='lesson-card'>
                         <img src={`${imageBaseUrl}/courses/6.png`}/>
@@ -1034,9 +1041,9 @@ const HomePage = () => {
                         <p>Стань мастером-приемщиком, который держит процесс и растит выручку</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src={`${imageBaseUrl}/courses/22.png`}/>
-                        <h2>Организация эффективного колл-центра для автосервиса</h2>
-                        <p>Пять предельно коротких уроков — чтобы запустить работающий колл-центр уже на этой неделе. Без воды, только то, что дало результат в реальном бизнесе</p>
+                        <img src={`${imageBaseUrl}/courses/2.png`}/>
+                        <h2>Подбор запчастей</h2>
+                        <p>Подбор запчастей с нуля до профи: скорость, точность, сложные случаи</p>
                     </div>
                 </div>
 

@@ -1345,6 +1345,7 @@ section {
   font-weight: normal;
   margin-top: 4px;
   margin-bottom: 6px;
+  line-height: 26px;
 }
 
 .lesson-card p {
