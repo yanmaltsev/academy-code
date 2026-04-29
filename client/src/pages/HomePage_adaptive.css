@@ -108,7 +108,7 @@
     }
 
     #block1 .right-bottom-img {
-        width: 35%;
+        width: 45%;
     }
 
     .cars-image {
@@ -461,7 +461,7 @@
     .review-block {
         width: 100%;
         background-color: #2A2B2F;
-        padding: 78px 25px 26px;
+        padding: 62px 25px 20px;
     }
 
     .block8-intro p {
@@ -483,12 +483,12 @@
 
     .stars {
         left: 25px;
-        top: 29px;
+        top: 20px;
     }
 
     .marks {
         right: 25px;
-        top: 30px;
+        top: 20px;
     }
 
     .reviews-dots {
@@ -605,6 +605,10 @@
         font-size: 18px !important;
         padding: 19px !important;
     }
+
+    .expert-name {
+        font-size: 20px !important;
+    }
 }
 
 @media (max-width: 767px) {
@@ -622,6 +626,7 @@
 
     #block1 .content {
         border-radius: 26px;
+        height: 40em;
     }
 
     .cars-image {

@@ -352,7 +352,7 @@ const HomePage = () => {
                 <img className='marks' src='/images/homePage/block8/marks.svg' />
                 <p className='review-text'>
                     Нет ни одной причины не вступить.<br />
-                    Работаем уже чуть более 10 лет, но даже нам ооочень полезно! Такого количества полезных материалов (полезных именно с точки зрения практического применения) нет в нашей теме нигде. Да, каталоги с дисконтом отбивают половину стоимости подписки сходу! Супернизкий ценник за уникальную нишевую информацию, комьюнити, современную/свежую информацию. Плюсом к тому, пока народу мало, если есть какой‑то вопрос, его могут достаточно подробно разобрать с участием крутых спикеров. Я бесконечно рад, что наткнулся на этот канал! Константин с командой делают реально большое дело. Для себя и нас!
+                    Работаем уже чуть более 10 лет, но даже нам ооочень полезно! Такого количества полезных материалов (полезных именно с точки зрения практического применения) нет в нашей теме нигде. Да, каталоги с дисконтом отбивают половину стоимости подписки сходу! Супернизкий ценник за уникальную нишевую информацию, комьюнити, современную/свежую информацию.
                 </p>
                 <div className='review-man'>
                     <img src='/images/homePage/block8/anton.png' />
@@ -451,6 +451,10 @@ const HomePage = () => {
       return (
         <div className="page">
           <div className="container">
+            {((user.tg === null || user.tg === undefined || user.tg === '') && !user.unlimited) &&
+            (
+              <img className='tg-banner-img' src='/images/tg-banner.png' onClick={() => {window.open(`https://t.me/avtokratiya_club_bot?start=sync_platform_${user.id}`)}}></img>
+            )}
             <div className="home-layout">
               <div className="left-column">
                 {!user?.email_confirmation && (
@@ -635,11 +639,8 @@ const HomePage = () => {
                     <img className='right-bottom-img' src='/images/homePage/block1/kostya.png' />  
 
                     <div className='introduction'>
-                        <h1>Как владельцу <span className='business'>автобизнеса</span> выстроить системный и масштабируемый бизнес</h1>
+                        <h1>Как владельцу <span className='business'>автобизнеса</span> выстроить системный и масштабируемый бизнес?</h1>
                         <p>для увеличения чистой прибыли и выхода из операционки</p>
-                        <div className='blur-info'>
-                            Автократия — это экосистема для владельцев СТО и магазинов запчастей. Здесь упакованный в готовые решения опыт десятков собственников и экспертов автобизнеса
-                        </div>
                         <div className='intro-button-section'>
                             <button className="button button-normal button-start"><span className="button-text">
                                 Начать бесплатно
@@ -647,7 +648,7 @@ const HomePage = () => {
                             </span></button>
                             <div className='flex'>
                                 <img className='video-icon' src='/images/homePage/block1/vid.svg' />
-                                <p className='get-access'>Получите доступ к вводным<br />урокам всех курсов</p>
+                                <p className='get-access'>Получите доступ к первым<br />урокам всех курсов</p>
                             </div>
                         </div>
                     </div>
@@ -670,7 +671,7 @@ const HomePage = () => {
                     </div>
                     <div className='grey-block'>
                         <h2>Закрытое сообщество</h2>
-                        <p>В чате 100+ бизнесменов <br className='middle-none' />из разных городов</p>
+                        <p>Чат со 100+ предпринимателями <br className='middle-none' />из разных городов</p>
                         <img src='/images/homePage/block1/4.png' />  
                     </div>
                 </div>
@@ -687,39 +688,39 @@ const HomePage = () => {
                 <div className='info-line'>
                     <div className='info-card-33'>
                         Как наладить учёт, чтобы видеть реальную прибыль, а не просто кассу?
-                        <img className='right-bottom-img' src='/images/homePage/block2/question.png' />
+                        <img className='right-bottom-img' src='/images/homePage/block2/question.svg' />
                     </div>
                     <div className='info-card-33'>
                         Что делать, если налоговая доначислила миллион, а вы даже не знали, что отчётность не сдана?
-                        <img className='right-bottom-img' src='/images/homePage/block2/question.png' />
+                        <img className='right-bottom-img' src='/images/homePage/block2/question.svg' />
                     </div>
                     <div className='info-card-33'>
                         Как мотивировать мастеров-приёмщиков продавать допуслуги, а не просто принимать заказы?
-                        <img className='right-bottom-img' src='/images/homePage/block2/question.png' />
+                        <img className='right-bottom-img' src='/images/homePage/block2/question.svg' />
                     </div>
                 </div>
                 <div className='info-line'>
                     <div className='info-card-50'>
                         Где искать нормальных механиков и продавцов и как понять, что они не уйдут через месяц?
-                        <img className='right-bottom-img' src='/images/homePage/block2/question.png' />
+                        <img className='right-bottom-img' src='/images/homePage/block2/question.svg' />
                     </div>
                     <div className='info-card-50'>
                         Как работать с поставщиками, чтобы не попасть на контрафакт и не потерять деньги?
-                        <img className='right-bottom-img' src='/images/homePage/block2/question.png' />
+                        <img className='right-bottom-img' src='/images/homePage/block2/question.svg' />
                     </div>
                 </div>
                 <div className='info-line'>
                     <div className='info-card-33'>
                         Стоит ли выходить на маркетплейсы или это не для автозапчастей?
-                        <img className='right-bottom-img' src='/images/homePage/block2/question.png' />
+                        <img className='right-bottom-img' src='/images/homePage/block2/question.svg' />
                     </div>
                     <div className='info-card-33'>
                         Как контролировать склад, чтобы деньги не лежали мёртвым грузом?
-                        <img className='right-bottom-img' src='/images/homePage/block2/question.png' />
+                        <img className='right-bottom-img' src='/images/homePage/block2/question.svg' />
                     </div>
                     <div className='info-card-33'>
                         Когда пора нанимать управляющего и как не ошибиться с выбором?
-                        <img className='right-bottom-img' src='/images/homePage/block2/question.png' />
+                        <img className='right-bottom-img' src='/images/homePage/block2/question.svg' />
                     </div>
                 </div>
             </div>
@@ -846,6 +847,7 @@ const HomePage = () => {
                                 <div className='social-media-name'>
                                     <strong>Instagram</strong>
                                     <p>265 000+ подписчиков</p>
+                                    <i>Признана экстремистской организацией и запрещена на территории РФ</i>
                                 </div>
                             </a>
 
@@ -895,12 +897,12 @@ const HomePage = () => {
                 <div className='slider-experts-wrap'>
                     {canScrollLeft && (
                         <button type='button' className='slider-experts-arrow slider-experts-arrow--left' onClick={() => scrollExperts('prev')}>
-                            <img src='/images/homePage/block4/arrow.png' />
+                          <img src='/images/homePage/block4/arrow.svg' />
                         </button>
                     )}
                     {canScrollRight && (
                         <button type='button' className='slider-experts-arrow slider-experts-arrow--right' onClick={() => scrollExperts('next')}>
-                            <img src='/images/homePage/block4/arrow.png' />
+                          <img src='/images/homePage/block4/arrow.svg' />
                         </button>
                     )}
                     <div className='slider-experts' ref={expertsScrollRef}>
@@ -961,28 +963,28 @@ const HomePage = () => {
                     <div className='left'>
                         <p>Здесь можно:</p>
                         <div className='opportunity'>
-                            <img src='/images/homePage/block5/check.png' />
+                            <img src='/images/homePage/block5/check.svg' />
                             <div className='opportunity-descr'>
                                 <h2>Спросить совет</h2>
                                 <p>Столкнулись с нестандартной ситуацией? Напишите в чат — возможно, кто-то уже сталкивался и подскажет решение</p>
                             </div>
                         </div>
                         <div className='opportunity'>
-                            <img src='/images/homePage/block5/check.png' />
+                            <img src='/images/homePage/block5/check.svg' />
                             <div className='opportunity-descr'>
                                 <h2>Найти поставщика или подрядчика</h2>
                                 <p>В чате есть участники из разных регионов, у которых есть проверенные контакты</p>
                             </div>
                         </div>
                         <div className='opportunity'>
-                            <img src='/images/homePage/block5/check.png' />
+                            <img src='/images/homePage/block5/check.svg' />
                             <div className='opportunity-descr'>
                                 <h2>Увидеть, как решают проблемы другие</h2>
                                 <p>Иногда достаточно почитать обсуждения, чтобы понять, что ваша проблема не уникальна и имеет готовое решение</p>
                             </div>
                         </div>
                         <div className='opportunity'>
-                            <img src='/images/homePage/block5/check.png' />
+                            <img src='/images/homePage/block5/check.svg' />
                             <div className='opportunity-descr'>
                                 <h2>Получить помощь экспертов</h2>
                                 <p>Они включаются к обсуждению, если тема действительно важная и требует экспертного взгляда</p>
@@ -1007,32 +1009,32 @@ const HomePage = () => {
 
                 <div className='lessons'>
                     <div className='lesson-card'>
-                        <img src='/images/homePage/block6/lesson.png' />
-                        <h2>Товарные группы: от устройства до продажи</h2>
-                        <p>Данный курс научит понимать, обслуживать и грамотно продавать клиенту все виды товарных групп в магазине запчастей и автосервисе</p>
+                        <img src={`${imageBaseUrl}/courses/3.png`}/>
+                        <h2>Эффективный Яндекс.Директ</h2>
+                        <p>Вы с нуля разберетесь в Яндекс Директе и своими руками запустите первую рекламную кампанию, чтобы получать заявки и контролировать результат, а не просто тратить бюджет.</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src='/images/homePage/block6/lesson.png' />
+                        <img src={`${imageBaseUrl}/courses/12.png`}/>
                         <h2>Приемка под контролем</h2>
                         <p>Наводим порядок в приемке так, чтобы ты управлял ожиданиями клиента и защищал выручку без лишних спорных ситуаций</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src='/images/homePage/block6/lesson.png' />
+                        <img src={`${imageBaseUrl}/courses/15.png`}/>
                         <h2>Правовые основы оказания услуг в автобизнесе</h2>
-                        <p>Курс про то, как оказывать услуги так, чтобы бизнес был защищен документами, а не надеждой, что «пронесет»</p>
+                        <p>Этот курс про то, как оказывать услуги так, чтобы бизнес был защищен документами, а не надеждой, что «пронесет»</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src='/images/homePage/block6/lesson.png' />
-                        <h2>Как жить с новыми налоговыми изменениями в 2026 году?</h2>
-                        <p>Финансист и налоговый консультант Наталья Гришина и Константин Волков спокойно и по делу разбирают, что ждет магазины запчастей и СТО и как пройти через налоговые изменения без паники</p>
+                        <img src={`${imageBaseUrl}/courses/5.png`}/>
+                        <h2>Как жить с НДС в 2026 году?</h2>
+                        <p>Усиляем бизнес-модель под НДС 2026 и сразу открываем новые возможности для роста</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src='/images/homePage/block6/lesson.png' />
+                        <img src={`${imageBaseUrl}/courses/6.png`}/>
                         <h2>Мастер-приемщик. Старт</h2>
-                        <p>20 уроков для тех, кто только заходит в профессию мастера-приемщика и хочет не просто «выписывать заказ-наряды», а управлять загрузкой сервиса и грамотно увеличивать чек</p>
+                        <p>Стань мастером-приемщиком, который держит процесс и растит выручку</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src='/images/homePage/block6/lesson.png' />
+                        <img src={`${imageBaseUrl}/courses/22.png`}/>
                         <h2>Организация эффективного колл-центра для автосервиса</h2>
                         <p>Пять предельно коротких уроков — чтобы запустить работающий колл-центр уже на этой неделе. Без воды, только то, что дало результат в реальном бизнесе</p>
                     </div>
@@ -1111,10 +1113,10 @@ const HomePage = () => {
                 
                 <div className='slider-reviews'>
                     <button type='button' className='reviews-arrow reviews-arrow--left' onClick={goPrevReviewsPage}>
-                        <img src='/images/homePage/block8/arrow.png' />
+                      <img src='/images/homePage/block8/arrow.svg' />
                     </button>
                     <button type='button' className='reviews-arrow reviews-arrow--right' onClick={goNextReviewsPage}>
-                        <img src='/images/homePage/block8/arrow.png' />
+                      <img src='/images/homePage/block8/arrow.svg' />
                     </button>
 
                     <div className='reviews-viewport'>
@@ -1197,21 +1199,21 @@ const HomePage = () => {
                     </div>
                     <div className={`question-block ${openItems.includes(2) ? 'open' : ''}`} onClick={() => toggleItem(2)}>
                         <h2>Могу я обучать сотрудников?</h2>
-                        <p>Да. В подписку входит платформа для обучения до 10 сотрудников. Вы добавляете людей — они получают доступ к курсам. Вы видите прогресс, тесты и рейтинги</p>
+                        <p>Да. В подписку входит платформа для обучения до 10 сотрудников. Вы добавляете людей — они получают доступ к курсам. Вы видите прогресс, тесты и их рейтинг</p>
                         <button className='open-button'>
                             <img className='stars' src='/images/homePage/block10/plus.svg' />
                         </button>
                     </div>
                     <div className={`question-block ${openItems.includes(3) ? 'open' : ''}`} onClick={() => toggleItem(3)}>
                         <h2>Как отменить подписку, если не подойдёт?</h2>
-                        <p>В любой момент в личном кабинете. Никаких автопродлений и скрытых платежей</p>
+                        <p>В любой момент в личном кабинете, «Тариф и оплата»</p>
                         <button className='open-button'>
                             <img className='stars' src='/images/homePage/block10/plus.svg' />
                         </button>
                     </div>
                     <div className={`question-block ${openItems.includes(4) ? 'open' : ''}`} onClick={() => toggleItem(4)}>
                         <h2>Что входит в пробный период?</h2>
-                        <p>По одному уроку из всех 14 курсов. Этого достаточно, чтобы оценить качество и понять, подходит ли вам формат</p>
+                        <p>По одному уроку из всех курсов. Этого достаточно, чтобы оценить качество и понять, подходит ли вам формат</p>
                         <button className='open-button'>
                             <img className='stars' src='/images/homePage/block10/plus.svg' />
                         </button>

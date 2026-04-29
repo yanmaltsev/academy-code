@@ -4,12 +4,15 @@ import Icon from '../../../components/UI/Icon/Icon';
 import BackNavigation from '../../../components/UI/BackNavigation/BackNavigation';
 import DiscountsModal from '../../../components/Modal/Avtokratiya/DiscountsModal/DiscountsModal';
 import AIPercentageModal from '../../../components/Modal/Avtokratiya/AIPercentageModal/AIPercentageModal';
+import { API_BASE_URL } from '../../../api/api';
 import './ClubPage.css';
 
 const ClubPage = () => {
     const navigate = useNavigate();
     const [isDiscountsModalOpen, setIsDiscountsModalOpen] = useState(false);
     const [isAIPercentageModalOpen, setIsAIPercentageModalOpen] = useState(false);
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -31,6 +34,34 @@ const ClubPage = () => {
             window.location.href = "/";
         }
     }
+
+    // Загрузка данных пользователя
+    useEffect(() => {
+        const loadUserProfile = async () => {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_BASE_URL}/user/profile`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    setUser(data.user);
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки профиля:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadUserProfile();
+    }, []);
 
     // Массив данных карточек с ссылками
     const clubCards = [
@@ -76,13 +107,27 @@ const ClubPage = () => {
         }
     ];
 
-     const handleCardClick = (card) => {
+    const handleCardClick = (card) => {
         if (card.type === 'discounts') {
             setIsDiscountsModalOpen(true);
         } else if (card.type === 'ai_percentage') {
             setIsAIPercentageModalOpen(true);
         } else if (card.url) {
-            window.open(card.url, '_blank', 'noopener,noreferrer');
+            // Проверка для карточек с id 1 и 4
+            if ((card.id === 1 || card.id === 4) && user) {
+                const needSync = (user.tg === null || user.tg === undefined || user.tg === '') && !user.unlimited;
+                
+                if (needSync) {
+                    // Перенаправляем на привязку Telegram
+                    const syncUrl = `https://t.me/avtokratiya_club_bot?start=sync_platform_${user.id}`;
+                    window.open(syncUrl, '_blank', 'noopener,noreferrer');
+                } else {
+                    // Перенаправляем по обычной ссылке
+                    window.open(card.url, '_blank', 'noopener,noreferrer');
+                }
+            } else {
+                window.open(card.url, '_blank', 'noopener,noreferrer');
+            }
         }
     };
 

@@ -6,6 +6,7 @@ import { API_BASE_URL } from '../../../../api/api';
 const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   const [profileData, setProfileData] = useState({
     id: '',
+    unlimited: '',
     name: '',
     surname: '',
     company_name: '',
@@ -47,6 +48,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
       if (data.success) {
         setProfileData({
           id: data.user.id,
+          unlimited: data.user.unlimited,
           name: data.user.name || '',
           surname: data.user.surname || '',
           company_name: data.user.company?.name || '',
@@ -139,6 +141,16 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   };
 
   const handleResetPassword = async () => {
+    const isValidEmail = (email) => {
+      const emailRegex = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+      return emailRegex.test(email);
+    };
+
+    if (!isValidEmail(profileData.login)) {
+      setMessage('Поменяйте логин на почту через тех.поддержку');
+      return;
+    }
+
     setResetLoading(true);
     setMessage('');
 
@@ -332,7 +344,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
               </div>
             )}
 
-            {isLPR && (
+            {(isLPR && !profileData.unlimited) && (
               <>
                 <div className="profile-field">
                   <label className="input-label">Телеграм</label>
