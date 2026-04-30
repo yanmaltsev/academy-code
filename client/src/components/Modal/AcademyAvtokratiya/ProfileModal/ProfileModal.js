@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './ProfileModal.css';
 import Icon from '../../../UI/Icon/Icon';
 import { API_BASE_URL } from '../../../../api/api';
@@ -20,6 +20,8 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [resetLoading, setResetLoading] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarVersion, setAvatarVersion] = useState(Date.now());
 
   // Проверяем является ли пользователь LPR
   const isLPR = user?.positions?.some(position => position?.name === 'lpr');
@@ -83,7 +85,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
     try {
       const token = localStorage.getItem('token');
       
-      // Формируем данные для отправки в формате JSON
       const updateData = {
         name: profileData.name,
         surname: profileData.surname,
@@ -91,8 +92,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
         birthday: profileData.birthday,
         company_name: profileData.company_name
       };
-
-      console.log('Отправляемые данные:', updateData);
 
       const response = await fetch(`${API_BASE_URL}/user/profile`, {
         method: 'PUT',
@@ -104,11 +103,9 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
       });
 
       const data = await response.json();
-      console.log('Ответ сервера:', data);
 
       if (data.success) {
         setMessage('Профиль успешно обновлен');
-        // Обновляем локальное состояние
         if (data.user) {
           setProfileData(prev => ({
             ...prev,
@@ -119,10 +116,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
             birthday: data.user.birthday ? data.user.birthday.split('T')[0] : prev.birthday,
             company_name: data.user.company?.name || data.user.company_name || prev.company_name
           }));
-
-          setTimeout(() => {
-            window.location.reload();
-          }, 2000);
         }
       } else {
         setMessage(data.message || 'Ошибка обновления профиля');
@@ -132,6 +125,55 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
       setMessage('Ошибка подключения к серверу');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setMessage('Можно загружать только изображения');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage('Размер файла не должен превышать 5 МБ');
+      return;
+    }
+
+    setUploadingAvatar(true);
+    setMessage('');
+
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE_URL}/user/avatar`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setMessage('Аватар успешно обновлен');
+        // Обновляем версию аватара, чтобы перезагрузить изображение
+        setAvatarVersion(Date.now());
+        // Очищаем input, чтобы можно было загрузить тот же файл снова
+        e.target.value = '';
+      } else {
+        setMessage(data.message || 'Ошибка загрузки аватара');
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки аватара:', error);
+      setMessage('Ошибка подключения к серверу');
+    } finally {
+      setUploadingAvatar(false);
     }
   };
 
@@ -195,16 +237,38 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
           
           <div className="profile-fields-grid">
             <div className='username-field'>
-              <img 
-                  style={{borderRadius: "20px"}} 
-                  src={`${imageBaseUrl}/users/${profileData.id}.png`}
-                  width="60px" 
-                  height="60px"
+              <div 
+                className="avatar-container"
+                onClick={() => document.getElementById('avatar-input').click()}
+              >
+                <img 
+                  className="avatar-image"
+                  src={`${imageBaseUrl}/users/${profileData.id}.png?v=${avatarVersion}`}
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = `${imageBaseUrl}/users/profile_default.svg`;
                   }}
                 />
+                <div className="avatar-overlay">
+                  <img 
+                    className="upload-icon" 
+                    src='/images/icons/upload_photo.svg' 
+                    alt="Загрузить фото"
+                  />
+                </div>
+                {uploadingAvatar && (
+                  <div className="avatar-loading">
+                    Загрузка...
+                  </div>
+                )}
+              </div>
+              <input
+                type="file"
+                id="avatar-input"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={handleAvatarUpload}
+              />
               <div className="profile-field">
                 <label className="input-label">
                   Имя на сайте
@@ -387,7 +451,6 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
             </div>
           )}
 
-          {/* Кнопки действий */}
           <div className="profile-footer">
             <button 
               style={{padding: "13px 40px"}}

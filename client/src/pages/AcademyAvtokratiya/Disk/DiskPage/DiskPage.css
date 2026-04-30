@@ -114,6 +114,7 @@
                 text-align: center;
                 cursor: pointer;
                 transition: var(--transition);
+                min-width: 0;
 
                 .disk-item-icon{
                     background-color: #F4F5F7;
@@ -137,8 +138,8 @@
                     color: #2E2E2E;
 
                     .disk-item-name{
-                        font-size: 18px;
-                        line-height: 26px;
+                        font-size: 16px;
+                        line-height: 24px;
                         font-weight: var(--font-weight-bold);
                         display: -webkit-box;
                         -webkit-line-clamp: 1;
@@ -167,7 +168,7 @@
 
         .disk-items.grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 10px;
         }
 
@@ -288,7 +289,7 @@
             padding: 20px 15px;
 
             .disk-items.grid{
-                grid-template-columns: repeat(1, 1fr);
+                grid-template-columns: repeat(2, 1fr);
             }
         }
     }

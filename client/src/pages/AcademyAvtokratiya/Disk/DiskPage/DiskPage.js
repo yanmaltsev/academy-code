@@ -922,7 +922,7 @@ const DiskPage = () => {
                                                     onClick={() => openFolder(folder.id)}
                                                 >
                                                     <div className='disk-item-icon'>
-                                                        <Icon url='/images/icons/folder_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                        <Icon url='/images/icons/folder_big.svg' width={viewMode==='grid' ? 80 : 17} height={viewMode==='grid' ? 72 : 15} />
                                                     </div>
                                                     <div className="disk-item-info">
                                                         <div className="disk-item-name">{folder.name}</div>
@@ -950,7 +950,7 @@ const DiskPage = () => {
                                                      style={{display: "flex"}}
                                                 >
                                                     <div className='disk-item-icon'>
-                                                        <Icon url='/images/icons/file_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                        <Icon url='/images/icons/file_big.svg' width={viewMode==='grid' ? 80 : 17} height={viewMode==='grid' ? 72 : 15} />
                                                         <div className={`dropdown-menu ${fileDropdownOpen === file.id ? 'show' : ''}`} style={{width: "150px"}}>
                                                             <div className="dropdown-item" onClick={(e) => {
                                                                 e.stopPropagation();
@@ -1031,7 +1031,7 @@ const DiskPage = () => {
                                                     className={`disk-item folder ${dragOverId === folder.id ? 'drag-over' : ''}`}
                                                 >
                                                     <div className='disk-item-icon'>
-                                                        <Icon url='/images/icons/folder_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                        <Icon url='/images/icons/folder_big.svg' width={viewMode==='grid' ? 80 : 17} height={viewMode==='grid' ? 72 : 15} />
                                                         {canEdit && (
                                                             <div className="disk-item-icon-actions">
                                                                 <div className="dropdown">
@@ -1104,7 +1104,7 @@ const DiskPage = () => {
                                                     }}
                                                 >
                                                     <div className='disk-item-icon' onClick={() => downloadFile(file.id, file.original_name)}>
-                                                        <Icon url='/images/icons/file_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                        <Icon url='/images/icons/file_big.svg' width={viewMode==='grid' ? 80 : 17} height={viewMode==='grid' ? 72 : 15} />
                                                         <div className="disk-item-icon-actions">
                                                             <div className="dropdown">
                                                                 <div style={{height: "32px"}} onClick={(e) => {e.stopPropagation(); setFolderDropdownOpen(null); setDropdownOpen(false); setFileDropdownOpen(fileDropdownOpen === file.id ? null : file.id);}}>
@@ -1190,7 +1190,7 @@ const DiskPage = () => {
                                 </div>
                                 <div className="disk-empty">
                                     <div className='disk-item-icon'>
-                                        <Icon url='/images/icons/folder_big.svg' width={110} height={100} />
+                                        <Icon url='/images/icons/folder_big.svg' width={80} height={72} />
                                     </div>
                                     <div className='disk-empty-text' style={{display: "flex", flexDirection: "column"}}>
                                         <span>Папка пуста</span>
@@ -1223,7 +1223,7 @@ const DiskPage = () => {
                                                     onClick={() => openFolder(folder.id)}
                                                 >
                                                     <div className='disk-item-icon'>
-                                                        <Icon url='/images/icons/folder_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                        <Icon url='/images/icons/folder_big.svg' width={viewMode==='grid' ? 80 : 17} height={viewMode==='grid' ? 72 : 15} />
                                                     </div>
                                                     <div className="disk-item-info">
                                                         <div className="disk-item-name">{folder.name}</div>
@@ -1241,7 +1241,7 @@ const DiskPage = () => {
                                             {sharedFiles.map(file => (
                                                 <div key={file.id} className="disk-item file" style={{display: "flex"}}>
                                                     <div className='disk-item-icon' onClick={() => downloadFile(file.id, file.original_name)}>
-                                                        <Icon url='/images/icons/file_big.svg' width={viewMode==='grid' ? 110 : 17} height={viewMode==='grid' ? 100 : 15} />
+                                                        <Icon url='/images/icons/file_big.svg' width={viewMode==='grid' ? 80 : 17} height={viewMode==='grid' ? 72 : 15} />
                                                         <div className="disk-item-icon-actions">
                                                             <div className="dropdown">
                                                                 <div style={{height: "32px"}} onClick={(e) => {e.stopPropagation(); setFolderDropdownOpen(null); setDropdownOpen(false); setFileDropdownOpen(fileDropdownOpen === file.id ? null : file.id);}}>
@@ -1305,7 +1305,7 @@ const DiskPage = () => {
                                 </div>
                                 <div className="disk-empty">
                                     <div className='disk-item-icon'>
-                                        <Icon url='/images/icons/folder_big.svg' width={110} height={100} />
+                                        <Icon url='/images/icons/folder_big.svg' width={80} height={72} />
                                     </div>
                                     <div className='disk-empty-text'>
                                         <span>Папка пуста</span>

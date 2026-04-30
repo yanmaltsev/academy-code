@@ -35,7 +35,7 @@ const HomePage = () => {
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
     const [openItems, setOpenItems] = useState([]);
-    const imageVersion = '2';
+    const imageVersion = '3';
 
     const updateExpertsScrollState = useCallback(() => {
         const el = expertsScrollRef.current;
@@ -967,30 +967,6 @@ const HomePage = () => {
                     <div className='slider-experts' ref={expertsScrollRef}>
                     <div className='slider-track'>
                         <div className='image-wrap'>
-                            <img src={`/images/homePage/block4/expert1.png?v=${imageVersion}`} />
-                            <div className='expert-card'>
-                                <div className='gray-expert'>Бухгалтер</div>
-                                <p className='expert-name'>Наталья Гришина</p>
-                                <p className='expert-text'>Финансист, налоговый консультант и бухгалтер. Владелец бухгалтерского агентства «Анальгин-финанс». Бронзовый призер чемпионата Европы по гребле 2025 года, вице-чемпионка мира 2019 года</p>
-                            </div>
-                        </div>
-                        <div className='image-wrap'>
-                            <img src={`/images/homePage/block4/expert2.png?v=${imageVersion}`} />
-                            <div className='expert-card'>
-                                <div className='gray-expert'>Директор по развитию</div>
-                                <p className='expert-name'>Грикор Мнацаканян</p>
-                                <p className='expert-text'>СЕО маркетингового агентства STEK, Заместитель генерального директора дочерней организации в Группе Компаний «Ташир», Развивал новое направление франшизной сети «Чио Чио» из 800 точек</p>
-                            </div>
-                        </div>
-                        <div className='image-wrap'>
-                            <img src={`/images/homePage/block4/expert3.png?v=${imageVersion}`} />
-                            <div className='expert-card'>
-                                <div className='gray-expert'>Маркетолог</div>
-                                <p className='expert-name'>Дарья Сигбатулина</p>
-                                <p className='expert-text'>Специалист по геосервисам. Владелец маркетингового агентства «ТОПТРИ»</p>
-                            </div>
-                        </div>
-                        <div className='image-wrap'>
                             <img src={`/images/homePage/block4/expert4.png?v=${imageVersion}`} />
                             <div className='expert-card'>
                                 <div className='gray-expert'>Технический эксперт</div>
@@ -1004,12 +980,41 @@ const HomePage = () => {
                             <div className='expert-card'>
                                 <div className='gray-expert'>Маркетолог</div>
                                 <p className='expert-name'>Ренат Сайфетдинов</p>
-                                <p className='expert-text'>18 лет в автобизнесе</p>
-                                <p className='expert-text'>Продвигал бренды<br />Porsche, Maserati, Chery, Toyota</p>
+                                <p className='expert-text'>Специалист по сервису «Яндекс.Директ». 18 лет в автобизнесе</p>
+                                <p className='expert-text'>Продвигал бренды Porsche, Maserati, Chery и Toyota</p>
                                 <p className='expert-text'>Резидент «Сколково»</p>
                             </div>
                         </div>
-                    </div>
+                        <div className='image-wrap'>
+                            <img src={`/images/homePage/block4/expert1.png?v=${imageVersion}`} />
+                            <div className='expert-card'>
+                                <div className='gray-expert'>Бухгалтер</div>
+                                <p className='expert-name'>Наталья Гришина</p>
+                                <p className='expert-text'>Финансист, налоговый консультант и бухгалтер</p>
+                                <p className='expert-text'>Владелец бухгалтерского агентства «Анальгин-финанс»</p>
+                                <p className='expert-text'>Бронзовый призер чемпионата Европы по гребле 2025 года</p>
+                            </div>
+                        </div>
+                        <div className='image-wrap'>
+                            <img src={`/images/homePage/block4/expert2.png?v=${imageVersion}`} />
+                            <div className='expert-card'>
+                                <div className='gray-expert'>Директор по развитию</div>
+                                <p className='expert-name'>Грикор Мнацаканян</p>
+                                <p className='expert-text'>СЕО маркетингового агентства STEK</p>
+                                <p className='expert-text'>Заместитель генерального директора дочерней организации в Группе Компаний «Ташир»</p>
+                                <p className='expert-text'>Развивал новое направление франшизной сети «Чио Чио» из 800 точек</p>
+                            </div>
+                        </div>
+                        <div className='image-wrap'>
+                            <img src={`/images/homePage/block4/expert3.png?v=${imageVersion}`} />
+                            <div className='expert-card'>
+                                <div className='gray-expert'>Маркетолог</div>
+                                <p className='expert-name'>Дарья Сигбатулина</p>
+                                <p className='expert-text'>Специалист по геосервисам «Яндекс.Карты» и «2ГИС»</p>
+                                <p className='expert-text'>Владелец маркетингового агентства «ТОПТРИ»</p>
+                            </div>
+                        </div>
+                      </div>
                     </div>
                 </div>
 
@@ -1106,12 +1111,12 @@ const HomePage = () => {
 
                 <div className='course-wrap mobile-none'>
                     <img src={`/images/homePage/block6/courses.png?v=${imageVersion}`} />
-                    <p>Все курсы обновляются ежегодно</p>
+                    <p>Постоянно добавляются новые курсы</p>
                 </div>
 
                 <div className='course-wrap mobile-show'>
                     <img src={`/images/homePage/block6/courses_phone.png?v=${imageVersion}`} />
-                    <p>Все курсы обновляются ежегодно</p>
+                    <p>Постоянно добавляются новые курсы</p>
                 </div>
             </div>
         </section>

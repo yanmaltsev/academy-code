@@ -225,6 +225,24 @@ const AvtokratiyaPage = () => {
         navigate('/avtokratiya/club');
     };
 
+    // Функция проверки: является ли урок новым (дата не старше 10 дней)
+    const isLessonNew = (dateString) => {
+        if (!dateString) return false;
+        
+        const lessonDate = new Date(dateString);
+        const currentDate = new Date();
+        
+        // Обнуляем время для корректного сравнения только по датам
+        lessonDate.setHours(0, 0, 0, 0);
+        currentDate.setHours(0, 0, 0, 0);
+        
+        const diffTime = currentDate - lessonDate;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        // Если разница в днях от 0 до 10 включительно — показываем метку "Новое"
+        return diffDays >= 0 && diffDays <= 10;
+    };
+
     const handleContentClick = (item) => {
         switch (item.category_name) {
             case 'Мастер-класс':
@@ -318,17 +336,22 @@ const AvtokratiyaPage = () => {
                                             })
                                         }}>
                                         {item.type === 'lesson' && 
-                                            <img 
-                                                src={`${baseUrl}/lessons/${item.id}.png `}
-                                                alt={item.name}
-                                                className="lesson-image"
-                                                onError={(e) => {
-                                                    e.target.style.display = 'none';
-                                                }}
-                                            />
+                                            <div className="lesson-image-container">
+                                                {isLessonNew(item.date) && (
+                                                    <div className="lesson-new">Новое</div>
+                                                )}
+                                                <img 
+                                                    src={`${baseUrl}/lessons/${item.id}.png `}
+                                                    alt={item.name}
+                                                    className="lesson-image"
+                                                    onError={(e) => {
+                                                        e.target.style.display = 'none';
+                                                    }}
+                                                />
+                                            </div>
                                         }
                                         {item.type === 'material' && (
-                                            <>
+                                            <div className="material-image-container">
                                                 {(() => {
                                                     switch(item.category_name) {
                                                         case 'Автократия FM':
@@ -339,7 +362,10 @@ const AvtokratiyaPage = () => {
                                                             return <Icon url='/images/icons/book_icon.svg' width={60} height={60}/>;
                                                     }
                                                 })()}
-                                            </>
+                                                {isLessonNew(item.date) && (
+                                                    <div className="material-new">Новое</div>
+                                                )}
+                                            </div>
                                         )}
                                         <div className='lesson-item-information'>
                                             <div className="lesson-item-action">

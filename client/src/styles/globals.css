@@ -54,6 +54,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
 }
 
 .header-left {
@@ -208,6 +209,7 @@ body {
   align-items: center;
   padding: 20px 30px;
   border-bottom: 2px solid var(--text-light-gray);
+  gap: 10px;
 }
 
 .modal-title {
@@ -598,6 +600,10 @@ body {
   .header-page .header-bottom .view-toggle{
     display: none;
   }
+
+  .header-page .header-top .header-right .view-toggle{
+    display: none;
+  }
 }
 
 /* Мобильная адаптивность */
@@ -659,6 +665,10 @@ body {
   }
 
   .header-page .header-bottom .view-toggle{
+    display: none;
+  }
+
+  .header-page .header-top .header-right .view-toggle{
     display: none;
   }
 

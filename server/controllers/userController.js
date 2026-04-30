@@ -1,5 +1,7 @@
 const pool = require('../config/database');
-const bcrypt = require('bcryptjs');
+const { s3, BUCKET, PUBLIC_URL } = require('../config/s3');
+const { PutObjectCommand } = require('@aws-sdk/client-s3');
+const sharp = require('sharp');
 
 const getUserProfile = async (req, res) => {
   const userId = req.user.id;
@@ -567,6 +569,67 @@ const getUserStats = async (req, res) => {
   }
 };
 
+const uploadAvatar = async (req, res) => {
+  const userId = req.user.id;
+  
+  if (!req.file) {
+    return res.status(400).json({
+      success: false,
+      message: 'Файл не выбран'
+    });
+  }
+
+  if (!req.file.mimetype.startsWith('image/')) {
+    return res.status(400).json({
+      success: false,
+      message: 'Можно загружать только изображения'
+    });
+  }
+
+  if (req.file.size > 5 * 1024 * 1024) {
+    return res.status(400).json({
+      success: false,
+      message: 'Размер файла не должен превышать 5 МБ'
+    });
+  }
+
+  try {
+    // Обрезаем и ресайзим изображение до квадрата 200x200
+    const processedImage = await sharp(req.file.buffer)
+      .resize(200, 200, {
+        fit: 'cover',      // Обрезает до квадрата, сохраняя пропорции
+        position: 'center' // Центрирует изображение
+      })
+      .png()                 // Конвертируем в PNG
+      .toBuffer();
+
+    const s3Key = `users/${userId}.png`;
+      
+    const command = new PutObjectCommand({
+      Bucket: BUCKET,
+      Key: s3Key,
+      Body: processedImage,
+      ContentType: 'image/png',
+      ACL: 'public-read'
+    });
+      
+    await s3.send(command);
+
+    res.json({
+      success: true,
+      message: 'Аватар успешно обновлен',
+      avatarUrl: `${PUBLIC_URL}/${s3Key}`
+    });
+
+  } catch (error) {
+    console.error('Ошибка загрузки аватара:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при загрузке аватара'
+    });
+  }
+};
+
 // Добавьте в module.exports
 module.exports = {
   getUserProfile,
@@ -578,5 +641,6 @@ module.exports = {
   addFavoriteCourse,
   removeFavoriteCourse,
   getUserAccess,
-  getUserStats
+  getUserStats,
+  uploadAvatar
 };

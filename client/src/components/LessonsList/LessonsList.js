@@ -42,6 +42,24 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
         return `${day} ${month} ${year}`;
     };
 
+    // Функция проверки: является ли урок новым (дата не старше 10 дней)
+    const isLessonNew = (dateString) => {
+        if (!dateString) return false;
+        
+        const lessonDate = new Date(dateString);
+        const currentDate = new Date();
+        
+        // Обнуляем время для корректного сравнения только по датам
+        lessonDate.setHours(0, 0, 0, 0);
+        currentDate.setHours(0, 0, 0, 0);
+        
+        const diffTime = currentDate - lessonDate;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        // Если разница в днях от 0 до 10 включительно — показываем метку "Новое"
+        return diffDays >= 0 && diffDays <= 10;
+    };
+
     const loadLessons = useCallback(async (page = 1) => {
         try {
             setLoading(true);
@@ -84,8 +102,8 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
 
     // Загружаем уроки при изменении категории
     useEffect(() => {
-        loadLessons(1); // При смене категории всегда на первую страницу
-    }, [categoryId]);
+        loadLessons(1);
+    }, [categoryId, loadLessons]);
 
     const handleCardClick = (lesson) => {
         if (lesson.disabled) {
@@ -97,7 +115,6 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
 
     const handlePageChange = (page) => {
         loadLessons(page);
-        // Прокрутка к началу списка
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -126,14 +143,19 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
                         className={`lesson-item ${lesson.disabled ? 'lesson-disabled' : ''}`}
                         onClick={() => handleCardClick(lesson)}
                     >
-                        <img 
-                            src={`${baseUrl}/lessons/${lesson.id}.png`}
-                            alt={lesson.name}
-                            className="lesson-image"
-                            onError={(e) => {
-                                e.target.style.display = 'none';
-                            }}
-                        />
+                        <div className="lesson-image-container">
+                            {isLessonNew(lesson.date) && (
+                                <div className="lesson-new">Новое</div>
+                            )}
+                            <img 
+                                src={`${baseUrl}/lessons/${lesson.id}.png`}
+                                alt={lesson.name}
+                                className="lesson-image"
+                                onError={(e) => {
+                                    e.target.style.display = 'none';
+                                }}
+                            />
+                        </div>
                         <div className='lesson-item-information'>
                             <div className="lesson-item-action">
                                 <div className="lesson-category">

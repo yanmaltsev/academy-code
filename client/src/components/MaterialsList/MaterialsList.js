@@ -99,6 +99,24 @@ const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    // Функция проверки: является ли урок новым (дата не старше 10 дней)
+    const isLessonNew = (dateString) => {
+        if (!dateString) return false;
+        
+        const lessonDate = new Date(dateString);
+        const currentDate = new Date();
+        
+        // Обнуляем время для корректного сравнения только по датам
+        lessonDate.setHours(0, 0, 0, 0);
+        currentDate.setHours(0, 0, 0, 0);
+        
+        const diffTime = currentDate - lessonDate;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        // Если разница в днях от 0 до 10 включительно — показываем метку "Новое"
+        return diffDays >= 0 && diffDays <= 10;
+    };
+
     if (loading) {
         return (
             <div className="loading">
@@ -124,7 +142,12 @@ const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
                         className={`material-item ${material.disabled ? 'material-disabled' : ''}`}
                         onClick={() => handleCardClick(material)}
                     >
-                        <Icon url={icon} width={60} height={60}/>
+                        <div className="material-image-container">
+                            <Icon url={icon} width={60} height={60}/>
+                            {isLessonNew(material.date) && (
+                                <div className="material-new">Новое</div>
+                            )}
+                        </div>
                         <div className='matrial-item-information'>
                             <div className="material-item-action">
                                 <div className="material-category">

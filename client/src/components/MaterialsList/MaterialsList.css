@@ -15,6 +15,22 @@
         cursor: pointer;
         transition: var(--transition);
 
+        .material-image-container{
+            gap: 20px;
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+
+            .material-new{
+                background-color: rgba(165, 165, 165, 0.304);
+                font-size: 14px;
+                line-height: 20px;
+                color: var(--text-white);
+                border-radius: 50px;
+                padding: 8px 20px;
+            }
+        }
+
         .matrial-item-information{
             display: flex;
             flex-direction: column;

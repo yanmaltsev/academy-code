@@ -150,6 +150,7 @@ const ClubPage = () => {
                     text="Назад"
                     onClick={handleBack}
                     h1={`Клуб`}
+                    h1_icon=<Icon url='/images/icons/suitcase.svg' width="48px" height="48px"/>
                 />
                 <div className='avtokratiya-club-card-grid'>
                     {clubCards.map((card) => (

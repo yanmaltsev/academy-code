@@ -181,17 +181,17 @@
 
 .filter-section{
   display: flex;
-  gap: 20px;
+  gap: 10px;
   align-items: center;
 }
 
 .filter-section .search-input-wrapper > input{
-  width: 360px;
+  width: 280px;
 }
 
 .filter-section .filter-seacrh-favorite{
   display: flex;
-  gap: 20px;
+  gap: 10px;
 }
 
 .business-types-section{
@@ -260,7 +260,7 @@
 }
 
 .positions-dropdown-filter .dropdown-toggle {
-  width: 180px;
+  width: 160px;
   text-align: left;
   cursor: pointer;
   background-color: white;
@@ -283,10 +283,6 @@
   height: 6px;
   background-image: url("data:image/svg+xml,%3Csvg width='12' height='7' viewBox='0 0 12 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%234A4B4C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-position: center;
-}
-
-.positions-dropdown-filter .dropdown-menu {
-  left: 0px;
 }
 
 .positions-dropdown-filter .checkbox-label {
@@ -330,6 +326,11 @@
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {
+  .header-top:has(.filter-section){
+    flex-direction: column;
+    align-items: normal;
+  }
+
   .courses-grid, .courses-grid.list, .right-panel.expanded .courses-grid.grid{
     grid-template-columns: repeat(2, 1fr);
   }
@@ -403,6 +404,11 @@
 @media (max-width: 768px) {
   .courses-grid, .courses-grid.list, .right-panel.expanded .courses-grid.grid{
     grid-template-columns: repeat(1, 1fr);
+  }
+
+  .header-top:has(.filter-section){
+    flex-direction: column;
+    align-items: normal;
   }
 
   .filter-section{

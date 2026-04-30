@@ -473,92 +473,92 @@ const CoursesPage = () => {
                 }
               </h1>
             </div>
-          </div>
-          <div className="header-bottom">
-            <div className="header-actions">
-              <div className="filter-section">
-                <div className='filter-seacrh-favorite'>
-                  <div className="search-input-wrapper">
-                    <span className="search-prefix"><Icon url='/images/icons/search.svg' width="20px" height="20px"/></span>
-                    <input
-                      type="text"
-                      placeholder="Поиск..."
-                      value={searchQuery}
-                      onChange={handleSearchChange}
-                      className="form-input"
-                    />
+            <div className='header-right'>
+              <div className="header-actions">
+                <div className="filter-section">
+                  <div className='filter-seacrh-favorite'>
+                    <div className="search-input-wrapper">
+                      <span className="search-prefix"><Icon url='/images/icons/search.svg' width="20px" height="20px"/></span>
+                      <input
+                        type="text"
+                        placeholder="Поиск..."
+                        value={searchQuery}
+                        onChange={handleSearchChange}
+                        className="form-input"
+                      />
+                    </div>
+
+                    {favoriteCourses.length > 0 && (
+                      <div className="favorite-filter">
+                        <button 
+                          className={`favorite-toggle-btn ${showOnlyFavorites ? 'active' : ''}`}
+                          onClick={handleFavoriteFilter}
+                        >
+                          <img 
+                            src="/images/icons/heart_gray.svg" 
+                            alt="Избранное"
+                            className="heart-icon"
+                            width="20" 
+                            height="20"
+                          />
+                          <span>Избранные</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
 
-                  {favoriteCourses.length > 0 && (
-                    <div className="favorite-filter">
-                      <button 
-                        className={`favorite-toggle-btn ${showOnlyFavorites ? 'active' : ''}`}
-                        onClick={handleFavoriteFilter}
-                      >
-                        <img 
-                          src="/images/icons/heart_gray.svg" 
-                          alt="Избранное"
-                          className="heart-icon"
-                          width="20" 
-                          height="20"
-                        />
-                        <span>Избранные</span>
-                      </button>
+                  {(positions.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage &&
+                  (
+                    <div className="positions-dropdown-filter" ref={dropdownRef}>
+                      <div className="dropdown">
+                        <button className="dropdown-toggle form-select" onClick={toggleDropdown}>
+                          Должности
+                        </button>
+                        <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`}>
+                          {positions.map((position) => (
+                            <div key={position.id} className="dropdown-item">
+                              <label className="checkbox-label">
+                                <input
+                                  type="checkbox"
+                                  className="checkbox-input"
+                                  checked={selectedPositionIds.includes(position.id)}
+                                  onChange={() => handlePositionCheckboxChange(position.id)}
+                                />
+                                <span className="checkbox-text">{position.ru_name}</span>
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
-
-                {(positions.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage &&
-                (
-                  <div className="positions-dropdown-filter" ref={dropdownRef}>
-                    <div className="dropdown">
-                      <button className="dropdown-toggle form-select" onClick={toggleDropdown}>
-                        Должности
-                      </button>
-                      <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`}>
-                        {positions.map((position) => (
-                          <div key={position.id} className="dropdown-item">
-                            <label className="checkbox-label">
-                              <input
-                                type="checkbox"
-                                className="checkbox-input"
-                                checked={selectedPositionIds.includes(position.id)}
-                                onChange={() => handlePositionCheckboxChange(position.id)}
-                              />
-                              <span className="checkbox-text">{position.ru_name}</span>
-                            </label>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
-            </div>
 
-            <div className="view-toggle">
-              <button 
-                className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
-                onClick={() => setViewMode('grid')}
-              >
-                <img 
-                  src={`/images/icons/tile${viewMode === 'grid' ? '_active' : ''}.svg`}
-                  alt="Плитка"
-                  width="48"
-                  height="48"
-                />
-              </button>
-              <button 
-                className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
-                onClick={() => setViewMode('list')}
-              >
-                <img 
-                  src={`/images/icons/row${viewMode === 'list' ? '_active' : ''}.svg`}
-                  alt="Список"
-                  width="48"
-                  height="48"
-                />
-              </button>
+              <div className="view-toggle">
+                <button 
+                  className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                  onClick={() => setViewMode('grid')}
+                >
+                  <img 
+                    src={`/images/icons/tile${viewMode === 'grid' ? '_active' : ''}.svg`}
+                    alt="Плитка"
+                    width="48"
+                    height="48"
+                  />
+                </button>
+                <button 
+                  className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
+                  onClick={() => setViewMode('list')}
+                >
+                  <img 
+                    src={`/images/icons/row${viewMode === 'list' ? '_active' : ''}.svg`}
+                    alt="Список"
+                    width="48"
+                    height="48"
+                  />
+                </button>
+              </div>
             </div>
           </div>
         </div>

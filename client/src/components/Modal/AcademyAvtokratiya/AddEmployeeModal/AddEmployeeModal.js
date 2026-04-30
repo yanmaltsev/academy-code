@@ -188,7 +188,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
     return (
       <div key={page.id} className="access-block">
         <div className="access-block-title">{page.name}</div>
-        <CustomTooltip text={disabled ? 'Доступ открывается только при выборе должности "Руководитель"' : ''} position="top" width="120px">
+        <CustomTooltip text={disabled ? 'Доступно только для должности «Руководитель»' : ''} position="top" width="140px">
           <div className="access-options">
             <label className={`access-option ${disabled ? 'disabled' : ''}`}>
               <input

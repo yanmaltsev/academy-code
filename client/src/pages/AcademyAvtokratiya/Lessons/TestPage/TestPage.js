@@ -104,7 +104,12 @@ const TestPage = () => {
             if (data.success) {
                 setTest(data.test);
                 setQuestions(data.questions);
-                setAnswers(data.answers);
+                const shuffledAnswers = [...data.answers];
+                for (let i = shuffledAnswers.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffledAnswers[i], shuffledAnswers[j]] = [shuffledAnswers[j], shuffledAnswers[i]];
+                }
+                setAnswers(shuffledAnswers);
                 setCourseId(data.test.id_course);
                 setCourseName(data.test.name_course);
                 document.title = data.test.name;
@@ -199,6 +204,13 @@ const TestPage = () => {
         setResults(null);
         setPreviousAttempt(null);
         setShowTest(true);
+
+        const shuffledAnswers = [...answers];
+        for (let i = shuffledAnswers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffledAnswers[i], shuffledAnswers[j]] = [shuffledAnswers[j], shuffledAnswers[i]];
+        }
+        setAnswers(shuffledAnswers);
         
         // Сбрасываем ответы пользователя
         const initialAnswers = {};

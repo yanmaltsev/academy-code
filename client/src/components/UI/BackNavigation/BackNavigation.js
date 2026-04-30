@@ -11,6 +11,7 @@ const BackNavigation = ({
   extra_text = '',
   className = '',
   h1 = '',
+  h1_icon = '',
   right_element='',
   onClick,
   ...props 
@@ -48,7 +49,12 @@ const BackNavigation = ({
         }
       </div>
       {h1 &&
-        <h1 className='h1'>{h1}</h1>
+        <div className='h1-section-back'>
+          {h1_icon &&
+            h1_icon
+          }
+          <h1 className='h1'>{h1}</h1>
+        </div>
       }
     </div>
   );

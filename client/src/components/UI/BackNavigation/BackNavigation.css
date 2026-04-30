@@ -27,6 +27,11 @@
             word-break: break-word;
         }
     }
+
+    .h1-section-back{
+        display: flex;
+        gap: 10px;
+    }
 }
 
 @media (max-width: 1024px) {
