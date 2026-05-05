@@ -323,18 +323,13 @@ const AvtokratiyaPage = () => {
                     {loadingLatest ? (
                         <div className="loading">Загрузка материалов...</div>
                         ) : (
-                            <div className="lessons-list">
+                            <div className="lessons-list materials-list">
                                 {latestContent.map((item, index) => (
                                     <div 
                                         key={`${item.type}-${item.id}-${index}`}
-                                        className="lesson-item"
+                                        className={item.type === 'material' ? "material-item" : "lesson-item"}
                                         onClick={() => handleContentClick(item)}
-                                        style={{
-                                            ...(item.type === 'material' && {
-                                                alignItems: "center",
-                                                flexDirection: 'row'
-                                            })
-                                        }}>
+                                    >
                                         {item.type === 'lesson' && 
                                             <div className="lesson-image-container">
                                                 {isLessonNew(item.date) && (
@@ -362,22 +357,28 @@ const AvtokratiyaPage = () => {
                                                             return <Icon url='/images/icons/book_icon.svg' width={60} height={60}/>;
                                                     }
                                                 })()}
-                                                {isLessonNew(item.date) && (
-                                                    <div className="material-new">Новое</div>
-                                                )}
                                             </div>
                                         )}
-                                        <div className='lesson-item-information'>
-                                            <div className="lesson-item-action">
-                                                <div className="lesson-category">
+                                        <div className={item.type === 'material' ? "material-item-information" : "lesson-item-information"}>
+                                            <div className={item.type === 'material' ? "material-item-action" : "lesson-item-action"}>
+                                                <div className={item.type === 'material' ? "material-category" : "lesson-category"}>
                                                     {item.category_name}
                                                 </div>
                                             </div>
-                                            <div className="lesson-name">{item.name}</div>
-                                            <div className="lesson-description">{item.description}</div>
-                                            <div className="lesson-item-info">
-                                                <div></div>
-                                                <div className="lesson-date">{formatDate(item.date)}</div>
+                                            <div className={item.type === 'material' ? "material-name" : "lesson-name"}>{item.name}</div>
+                                            <div className={item.type === 'material' ? "material-description" : "lesson-description"}>{item.description}</div>
+                                            <div className={item.type === 'material' ? "material-item-info" : "lesson-item-info"}>
+                                                <div className={item.type === 'material' ? "material-tags" : "lesson-tags"}>
+                                                    {item.hashtags && item.hashtags
+                                                        .filter(tag => tag && tag.trim && tag.trim() !== '')
+                                                        .map((tag, index) => (
+                                                            <div key={index} className={item.type === 'material' ? "material-tag" : "lesson-tag"}>
+                                                                {typeof tag === 'string' ? tag : tag.name}
+                                                            </div>
+                                                        ))
+                                                    }
+                                                </div>
+                                                <div className={item.type === 'material' ? "material-date" : "lesson-date"}>{formatDate(item.date)}</div>
                                             </div>
                                         </div>
                                     </div>

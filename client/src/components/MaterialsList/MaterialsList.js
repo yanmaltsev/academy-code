@@ -144,11 +144,8 @@ const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
                     >
                         <div className="material-image-container">
                             <Icon url={icon} width={60} height={60}/>
-                            {isLessonNew(material.date) && (
-                                <div className="material-new">Новое</div>
-                            )}
                         </div>
-                        <div className='matrial-item-information'>
+                        <div className='material-item-information'>
                             <div className="material-item-action">
                                 <div className="material-category">
                                     {categoryName || 'Материал'}
@@ -157,7 +154,16 @@ const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
                             <div className="material-name">{material.name}</div>
                             <div className="material-description">{material.description}</div>
                             <div className="material-item-info">
-                                <div></div>
+                                <div className='material-tags'>
+                                    {material.hashtags && material.hashtags
+                                        .filter(tag => tag && tag.trim && tag.trim() !== '')
+                                        .map((tag, index) => (
+                                            <div key={index} className="material-tag">
+                                                {typeof tag === 'string' ? tag : tag.name}
+                                            </div>
+                                        ))
+                                    }
+                                </div>
                                 <div className="material-date">{formatDate(material.date)}</div>
                             </div>
                         </div>

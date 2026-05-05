@@ -1234,12 +1234,25 @@ section {
   display: flex;
   align-items: start;
   justify-content: end;
+  position: relative;
+  flex-shrink: 0;
 }
 
-.opportunities-block .right img {
+.opportunities-block .right img:first-child {
   max-width: 100%;
   border-radius: 30px;
   margin-top: 2.7em;
+  height: -webkit-fill-available;
+  object-fit: cover;
+} 
+
+.opportunities-block .right img:last-child {
+  margin-top: 2.7em;
+  position: absolute;
+  top: calc(50% - 60px);
+  left: calc(50% - 140px);
+  width: 280px;
+  height: 80px;
 } 
 
 .opportunities-block p {

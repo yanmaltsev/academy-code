@@ -79,6 +79,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  overflow-x: auto;
+}
+
+.courses-grid .course-info::-webkit-scrollbar {
+  display: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .courses-grid .course-header{
@@ -202,6 +209,12 @@
   display: flex;
   gap: 10px;
   overflow-x: auto;
+}
+
+.business-types-section::-webkit-scrollbar {
+  display: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .business-type-btn{

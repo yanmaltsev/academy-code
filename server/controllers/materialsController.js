@@ -30,11 +30,20 @@ const getMaterials = async (req, res) => {
         
         let query = `
             SELECT 
-                id, 
-                name, 
-                description, 
-                date
-            FROM avtokratiya_materials
+                am.id, 
+                am.name, 
+                am.description, 
+                am.date,
+                COALESCE(
+                    (
+                        SELECT ARRAY_AGG(h.name ORDER BY h.number)
+                        FROM avtokratiya_materials_hashtags amh
+                        JOIN hashtags h ON amh.id_hashtag = h.id
+                        WHERE amh.id_material = am.id
+                    ),
+                    '{}'
+                ) as hashtags
+            FROM avtokratiya_materials am
             WHERE 1=1
         `;
         

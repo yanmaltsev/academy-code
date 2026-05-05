@@ -7,7 +7,7 @@ import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
 import AddFolderModal from '../../../../components/Modal/AcademyAvtokratiya/AddFolderModal/AddFolderModal';
 
 const DiskPage = () => {
-    document.title = 'Диск | Академия Автократии';
+    document.title = 'Документы | Академия Автократии';
     
     const [currentFolder, setCurrentFolder] = useState(null);
     const [folders, setFolders] = useState([]);
@@ -384,7 +384,7 @@ const DiskPage = () => {
             }
         }
         
-        crumbs.unshift({ id: null, name: 'Диск' });
+        crumbs.unshift({ id: null, name: 'Документы' });
         setBreadcrumbs(crumbs);
     };
 
@@ -749,7 +749,7 @@ const DiskPage = () => {
                     <div className='header-top'>
                         <div className="header-left">
                             <Icon url='/images/icons/disk_title.svg' width="48px" height="48px"/>
-                            <h1 className="h1">Диск</h1>
+                            <h1 className="h1">Документы</h1>
                         </div>
                         <div className='header-right' ref={dropdownRef}>
                             <div className='disk-info'>

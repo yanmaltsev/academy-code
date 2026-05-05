@@ -35,7 +35,7 @@ const HomePage = () => {
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
     const [openItems, setOpenItems] = useState([]);
-    const imageVersion = '3';
+    const imageVersion = '4';
 
     const updateExpertsScrollState = useCallback(() => {
         const el = expertsScrollRef.current;
@@ -502,7 +502,7 @@ const HomePage = () => {
       return (
         <div className="page">
           <div className="container">
-            {user.email_confirmation &&
+            {(user.email_confirmation && isLPR) &&
               <img 
                 className='tg-banner-img' 
                 src={`/images/tg-banner.png?v=${imageVersion}`}
@@ -1061,7 +1061,8 @@ const HomePage = () => {
                         </div>
                     </div>
                     <div className='right'>
-                        <img src={`/images/homePage/block5/logo-avto-yellow.png?v=${imageVersion}`} />
+                        <img src={`/images/homePage/block5/фон.svg?v=${imageVersion}`} />
+                        <img src={`/images/homePage/block5/Автократия.svg?v=${imageVersion}`} />
                     </div>
                 </div>
             </div>

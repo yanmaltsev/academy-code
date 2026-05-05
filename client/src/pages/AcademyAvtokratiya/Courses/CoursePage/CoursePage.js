@@ -243,6 +243,21 @@ const CoursePage = () => {
                             )}
                             </div>
                         </div>
+                        <div className='course-tags'>
+                            <span className='tags-title'>Теги</span>
+                            <div className='tags-list'>
+                                {course.hashtags && course.hashtags.length > 0 ? (
+                                    course.hashtags.map((tag, index) => (
+                                    <span key={index} className='tags-tag'>
+                                        {tag}
+                                        {index < course.hashtags.length - 1 && ' '}
+                                    </span>
+                                    ))
+                                ) : (
+                                    <span className='tags-tag'>Нет тегов</span>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -692,11 +692,18 @@ const getCourseInfo = async (req, res) => {
                             FROM lessons l 
                             LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $2 AND ul.datetime IS NOT NULL
                             WHERE l.id_course = c.id
-                          ) as earned_scores
-                          FROM courses c
-                          LEFT JOIN lessons l ON c.id = l.id_course
-                          WHERE c.id = $1
-                          GROUP BY c.id`;
+                          ) as earned_scores,
+                          ARRAY(
+                            SELECT h.name
+                            FROM courses_hashtags ch
+                            JOIN hashtags h ON ch.id_hashtag = h.id
+                            WHERE ch.id_course = c.id
+                            ORDER BY h.number
+                          ) as hashtags
+                        FROM courses c
+                        LEFT JOIN lessons l ON c.id = l.id_course
+                        WHERE c.id = $1
+                        GROUP BY c.id`;
     const courseResult = await pool.query(courseQuery, [courseId, userId]);
 
     if (courseResult.rows.length === 0) {
@@ -774,6 +781,7 @@ const getCourseInfo = async (req, res) => {
         description: course.description,
         year: course.year,
         image: course.image,
+        hashtags: course.hashtags,
         lessons_count: parseInt(course.lessons_count) || 0,
         duration: roundToHalfHour(course.total_seconds),
         business_types: course.business_types,

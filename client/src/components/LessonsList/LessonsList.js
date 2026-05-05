@@ -165,7 +165,16 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
                             <div className="lesson-name">{lesson.name}</div>
                             <div className="lesson-description">{lesson.description}</div>
                             <div className="lesson-item-info">
-                                <div></div>
+                                <div className='lesson-tags'>
+                                    {lesson.hashtags && lesson.hashtags
+                                        .filter(tag => tag && tag.trim && tag.trim() !== '')
+                                        .map((tag, index) => (
+                                            <div key={index} className="lesson-tag">
+                                                {typeof tag === 'string' ? tag : tag.name}
+                                            </div>
+                                        ))
+                                    }
+                                </div>
                                 <div className="lesson-date">{formatDate(lesson.date)}</div>
                             </div>
                         </div>

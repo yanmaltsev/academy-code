@@ -28,7 +28,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
 
   // Группируем страницы по категориям
   const groupedPages = {
-    'Диск': pages.filter(page => page.name === 'Диск'),
+    'Документы': pages.filter(page => page.name === 'Документы'),
     'Сотрудники': pages.filter(page => page.name === 'Сотрудники'),
     'Автократия': pages.filter(page => page.name === 'Автократия'),
   };
@@ -413,10 +413,10 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
 
             <span className='section-title'>Доступы</span>
             <div className="access-container">
-              {/* Диск - доступен всем */}
-              {groupedPages['Диск'] && groupedPages['Диск'].length > 0 && (
+              {/* Документы - доступен всем */}
+              {groupedPages['Документы'] && groupedPages['Документы'].length > 0 && (
                 <>
-                  {groupedPages['Диск'].map(page => renderAccessBlock(page, false))}
+                  {groupedPages['Документы'].map(page => renderAccessBlock(page, false))}
                 </>
               )}
 

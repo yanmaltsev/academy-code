@@ -368,8 +368,17 @@ const getLessons = async (req, res) => {
                 id, 
                 name, 
                 description, 
-                date
-            FROM lessons
+                date,
+                COALESCE(
+                    (
+                        SELECT ARRAY_AGG(h.name ORDER BY h.number)
+                        FROM lessons_hashtags lh
+                        JOIN hashtags h ON lh.id_hashtag = h.id
+                        WHERE lh.id_lesson = l.id
+                    ),
+                    '{}'
+                ) as hashtags
+            FROM lessons l
             WHERE 1=1
         `;
         

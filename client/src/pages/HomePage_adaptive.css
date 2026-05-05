@@ -877,11 +877,15 @@
         padding: 21px 25px 3px;
     }
 
-    .opportunities-block .right img {
+    .opportunities-block .right img:first-child {
         width: 100%;
         padding-left: 0px;
         margin-top: 24px;
         border-radius: 30px;
+    }
+
+    .opportunities-block .right img:last-child {
+        margin-top: 24px;
     }
 
     .opportunities-block .right,

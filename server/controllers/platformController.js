@@ -150,7 +150,16 @@ const getLatestContent = async (req, res) => {
           l.description,
           l.id_category,
           l.date,
-          c.name as category_name
+          c.name as category_name,
+          COALESCE(
+            (
+              SELECT ARRAY_AGG(h.name ORDER BY h.number)
+              FROM lessons_hashtags lh
+              JOIN hashtags h ON lh.id_hashtag = h.id
+              WHERE lh.id_lesson = l.id
+            ),
+            '{}'
+          ) as hashtags
       FROM lessons l
       LEFT JOIN types_category_lessons c ON c.id = l.id_category
       WHERE l.id_category != 1
@@ -167,7 +176,16 @@ const getLatestContent = async (req, res) => {
           am.description,
           am.id_category,
           am.date,
-          mc.ru_name as category_name
+          mc.ru_name as category_name,
+          COALESCE(
+            (
+              SELECT ARRAY_AGG(h.name ORDER BY h.number)
+              FROM avtokratiya_materials_hashtags amh
+              JOIN hashtags h ON amh.id_hashtag = h.id
+              WHERE amh.id_material = am.id
+            ),
+            '{}'
+          ) as hashtags
       FROM avtokratiya_materials am
       LEFT JOIN type_avtokratiya_materials mc ON mc.id = am.id_category
       ORDER BY am.date DESC
@@ -184,7 +202,16 @@ const getLatestContent = async (req, res) => {
             l.id_category,
             l.date,
             c.name as category_name,
-            TO_CHAR(l.date, 'DD.MM.YYYY') as formatted_date
+            TO_CHAR(l.date, 'DD.MM.YYYY') as formatted_date,
+            COALESCE(
+              (
+                SELECT ARRAY_AGG(h.name ORDER BY h.number)
+                FROM lessons_hashtags lh
+                JOIN hashtags h ON lh.id_hashtag = h.id
+                WHERE lh.id_lesson = l.id
+              ),
+              '{}'
+            ) as hashtags
         FROM lessons l
         LEFT JOIN types_category_lessons c ON c.id = l.id_category
         WHERE l.id_category != 1
@@ -200,7 +227,16 @@ const getLatestContent = async (req, res) => {
             am.id_category,
             am.date,
             mc.ru_name as category_name,
-            TO_CHAR(am.date, 'DD.MM.YYYY') as formatted_date
+            TO_CHAR(am.date, 'DD.MM.YYYY') as formatted_date,
+            COALESCE(
+              (
+                SELECT ARRAY_AGG(h.name ORDER BY h.number)
+                FROM avtokratiya_materials_hashtags amh
+                JOIN hashtags h ON amh.id_hashtag = h.id
+                WHERE amh.id_material = am.id
+              ),
+              '{}'
+            ) as hashtags
         FROM avtokratiya_materials am
         LEFT JOIN type_avtokratiya_materials mc ON mc.id = am.id_category
         ORDER BY am.id_category, am.date ASC

@@ -20,14 +20,11 @@
 
             .lesson-new{
                 position: absolute;
-                bottom: 30px;
+                bottom: 20px;
                 left: 15px;
-                background-color: rgba(255, 255, 255, 0.3);
                 font-size: 14px;
                 line-height: 20px;
                 color: var(--text-white);
-                border-radius: 50px;
-                padding: 8px 20px;
             }
 
             .lesson-image{
@@ -41,7 +38,7 @@
             display: flex;
             gap: 10px;
             flex-direction: column;
-            width: 100%;
+            width: calc(100% - 340px);
 
             .lesson-item-action{
                 display: flex;
@@ -60,12 +57,38 @@
             .lesson-item-info{
                 display: flex;
                 justify-content: space-between;
+                gap: 30px;
+                align-items: end;
                 margin-top: auto;
+                margin-bottom: 7px;
+                
+                .lesson-tags{
+                    display: flex;
+                    gap: 10px;
+                    overflow-x: auto;
+
+                    .lesson-tag{
+                        background-color: white;
+                        padding: 6px 15px;
+                        font-size: 14px;
+                        line-height: 20px;
+                        color: #29292A;
+                        border: 1px solid #DEE1E8;
+                        border-radius: 50px;
+                    }
+                }
+                
+                .lesson-tags::-webkit-scrollbar {
+                    display: none;
+                    scrollbar-width: none;
+                    -ms-overflow-style: none;
+                }
 
                 .lesson-date{
                     color: #616263;
                     font-size: 14px;
                     line-height: 20px;
+                    white-space: nowrap;
                 }
             }
 
@@ -114,14 +137,23 @@
 
         .lesson-item {
             flex-direction: column;
+            gap: 10px;
 
-            .lesson-image {
-                width: 100%;
+            .lesson-image-container{
+                .lesson-image{
+                    width: 100%;
+                }
             }
 
-            .lesson-item-info{
-                flex-direction: column;
-                gap: 10px;
+            .lesson-item-information{
+                width: 100%;
+                
+                .lesson-item-info{
+                    flex-direction: column;
+                    gap: 10px;
+                    align-items: normal;
+                    margin-bottom: 0px;
+                }
             }
         }
     }
@@ -133,14 +165,23 @@
         
         .lesson-item {
             flex-direction: column;
+            gap: 10px;
 
-            .lesson-image {
-                width: 100%;
+            .lesson-image-container{
+                .lesson-image{
+                    width: 100%;
+                }
             }
 
-            .lesson-item-info{
-                flex-direction: column;
-                gap: 10px;
+            .lesson-item-information{
+                width: 100%;
+
+                .lesson-item-info{
+                    flex-direction: column;
+                    gap: 10px;
+                    align-items: normal;
+                    margin-bottom: 0px;
+                }
             }
         }
     }
