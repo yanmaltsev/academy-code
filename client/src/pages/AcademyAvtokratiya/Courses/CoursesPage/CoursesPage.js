@@ -432,6 +432,24 @@ const CoursesPage = () => {
     loadCourses(searchQuery, selectedPositionIds, 1, newShowOnlyFavorites, selectedBusinessType);
   };
 
+  // Функция проверки: является ли урок новым (дата не старше 10 дней)
+  const isLessonNew = (dateString) => {
+    if (!dateString) return false;
+    
+    const lessonDate = new Date(dateString);
+    const currentDate = new Date();
+    
+    // Обнуляем время для корректного сравнения только по датам
+    lessonDate.setHours(0, 0, 0, 0);
+    currentDate.setHours(0, 0, 0, 0);
+    
+    const diffTime = currentDate - lessonDate;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    // Если разница в днях от 0 до 10 включительно — показываем метку "Новое"
+    return diffDays >= 0 && diffDays <= 10;
+  };
+
   const FavoriteHeart = ({ courseId }) => {
     const isFavorite = favoriteCourses.includes(courseId);
     
@@ -615,6 +633,10 @@ const CoursesPage = () => {
                     <div className="course-favorite">
                       <FavoriteHeart courseId={course.id} />
                     </div>
+                    {console.log(course.date)}
+                    {isLessonNew(course.date) && (
+                      <div className="course-new">Новое</div>
+                    )}
                   </div>
                   <div className="course-header">
                     <div className='course-info'>

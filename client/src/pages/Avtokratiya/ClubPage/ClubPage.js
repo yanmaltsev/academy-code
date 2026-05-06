@@ -16,7 +16,7 @@ const ClubPage = () => {
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
-    document.title = `Клуб Автократии`;
+    document.title = `Бонусы Автократии`;
     
     if (!userData || !token){
         localStorage.removeItem('token');
@@ -149,7 +149,7 @@ const ClubPage = () => {
                 <BackNavigation 
                     text="Назад"
                     onClick={handleBack}
-                    h1={`Клуб`}
+                    h1={`Бонусы`}
                     h1_icon=<Icon url='/images/icons/suitcase.svg' width="48px" height="48px"/>
                 />
                 <div className='avtokratiya-club-card-grid'>

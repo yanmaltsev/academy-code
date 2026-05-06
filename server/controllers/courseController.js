@@ -91,6 +91,7 @@ const getCourses = async (req, res) => {
           c.name,
           c.description,
           c.year,
+          c.date,
           c.id_type_user,
           (
             SELECT COUNT(*) 
@@ -286,6 +287,7 @@ const getCourses = async (req, res) => {
           c.name,
           c.description,
           c.year,
+          c.date,
           c.id_type_user,
           (
             SELECT COUNT(*) 

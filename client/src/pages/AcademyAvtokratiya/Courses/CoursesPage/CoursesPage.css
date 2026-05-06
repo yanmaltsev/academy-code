@@ -65,6 +65,16 @@
   padding: 8px 20px;
 }
 
+.courses-grid.list .course-image-container .course-new,
+.courses-grid .course-image-container .course-new{
+  position: absolute;
+  bottom: 20px;
+  left: 15px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-white);
+}
+
 .courses-grid.list .course-image-container .course-favorite{
   top: 10px;
   right: 10px;
@@ -505,6 +515,11 @@
 
   .courses-grid.list .course-image-container .course-type{
     top: 15px;
+    left: 15px;
+  }
+
+  .courses-grid.list .course-image-container .course-new{
+    bottom: 20px;
     left: 15px;
   }
 

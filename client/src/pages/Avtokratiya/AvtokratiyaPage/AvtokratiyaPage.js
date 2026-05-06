@@ -292,7 +292,7 @@ const AvtokratiyaPage = () => {
                             <div className='header-right'>
                                 <button className='button button-normal button-primary-gradient' onClick={handleClubClick}>
                                     <Icon url='/images/icons/club_person.svg' width={24} height={24}/>
-                                    Клуб
+                                    Бонусы
                                 </button>
                             </div>
                         }
