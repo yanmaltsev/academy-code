@@ -346,16 +346,14 @@ const TestPage = () => {
                                             <div className="question-content" key={question.id}>              
                                                 <span className="question">{index + 1}. {question.question}</span>
 
-                                                {question.image && (
-                                                    <img 
-                                                        src={`${imageBaseUrl}/questions/${question.id}.png`}
-                                                        alt={question.question} 
-                                                        className="question-img"
-                                                        onError={(e) => {
-                                                            e.target.onerror = null;
-                                                        }}
-                                                    />
-                                                )}
+                                                <img 
+                                                    src={`${imageBaseUrl}/questions/${question.id}.png`}
+                                                    alt={question.question} 
+                                                    className="question-img"
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                    }}
+                                                />
                                                 
                                                 <div className="answers-list">
                                                     {getAnswersForQuestion(question.id).map((answer) => (
