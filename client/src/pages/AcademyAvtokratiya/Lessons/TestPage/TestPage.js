@@ -348,9 +348,11 @@ const TestPage = () => {
 
                                                 <img 
                                                     src={`${imageBaseUrl}/questions/${question.id}.png`}
-                                                    alt={question.question} 
+                                                    alt="" 
                                                     className="question-img"
+                                                    style={{ display: 'block' }}
                                                     onError={(e) => {
+                                                        e.target.style.display = 'none';
                                                         e.target.onerror = null;
                                                     }}
                                                 />
