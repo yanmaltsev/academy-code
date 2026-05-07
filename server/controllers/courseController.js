@@ -73,10 +73,10 @@ const getCourses = async (req, res) => {
           WHEN c.id_type_user = 1 THEN 2
           ELSE 3
         END,
-        c.year DESC, 
+        c.date DESC, 
         c.id DESC`;
     } else {
-      orderByCondition = ` ORDER BY c.year DESC, c.id DESC`;
+      orderByCondition = ` ORDER BY c.date DESC, c.id DESC`;
     }
 
     let coursesQuery;
@@ -90,7 +90,7 @@ const getCourses = async (req, res) => {
           c.id,
           c.name,
           c.description,
-          c.year,
+          TO_CHAR(c.date, 'YYYY') as year,
           c.date,
           c.id_type_user,
           (
@@ -286,7 +286,7 @@ const getCourses = async (req, res) => {
           c.id,
           c.name,
           c.description,
-          c.year,
+          TO_CHAR(c.date, 'YYYY') as year,
           c.date,
           c.id_type_user,
           (
@@ -525,7 +525,7 @@ const getCourseWithLessons = async (req, res) => {
     const courseQuery = `SELECT c.id,
                           c.name,
                           c.description,
-                          c.year,
+                          TO_CHAR(c.date, 'YYYY') as year,
                           c.id_type_user,
                           COUNT(CASE WHEN l.type = 1 THEN 1 END) as lessons_count,
                           COALESCE(SUM(EXTRACT(EPOCH FROM l.duration)), 0) as total_seconds,
@@ -671,7 +671,7 @@ const getCourseInfo = async (req, res) => {
     const courseQuery = `SELECT c.id,
                           c.name,
                           c.description,
-                          c.year,
+                          TO_CHAR(c.date, 'YYYY') as year,
                           COUNT(CASE WHEN l.type = 1 THEN 1 END) as lessons_count,
                           COALESCE(SUM(EXTRACT(EPOCH FROM l.duration)), 0) as total_seconds,
                           ARRAY(

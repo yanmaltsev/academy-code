@@ -55,7 +55,7 @@ const getUsersCount = async (req, res) => {
 // Функция подсчета компаний
 const getCompanyCount = async (req, res) => {
     try {
-        const allCompanies = await pool.query(`SELECT id FROM company`);
+        const allCompanies = await pool.query(`SELECT id FROM companies`);
         const countAll = allCompanies.rowCount;
 
         res.json({

@@ -54,9 +54,8 @@ const getTest = async (req, res) => {
 
         const questionsQuery = `
             SELECT 
-                id,
-                question,
-                image
+              id,
+              question
             FROM questions 
             WHERE id_test = $1
             ORDER BY id
@@ -66,10 +65,10 @@ const getTest = async (req, res) => {
 
         const answersQuery = `
             SELECT 
-                id,
-                answer,
-                id_question,
-                correct
+              id,
+              answer,
+              id_question,
+              correct
             FROM answers 
             WHERE id_test = $1
             ORDER BY id_question, id
@@ -126,8 +125,14 @@ const submitTest = async (req, res) => {
   const userId = req.user.id;
 
   try {
-    // Получаем все вопросы теста
-    const questionsQuery = 'SELECT id FROM questions WHERE id_test = $1';
+    // Получаем все вопросы теста с их правильными ответами
+    const questionsQuery = `
+      SELECT q.id, a.id as answer_id, a.correct 
+      FROM questions q
+      LEFT JOIN answers a ON a.id_question = q.id AND a.id_test = q.id_test
+      WHERE q.id_test = $1
+      ORDER BY q.id, a.id
+    `;
     const questionsResult = await pool.query(questionsQuery, [lessonId]);
     
     if (questionsResult.rows.length === 0) {
@@ -137,38 +142,65 @@ const submitTest = async (req, res) => {
       });
     }
 
-    const questions = questionsResult.rows;
-    let correctAnswersCount = 0;
-
-    // Проверяем каждый ответ
-    for (const question of questions) {
-      const userAnswerId = answers[question.id];
-      
-      if (userAnswerId) {
-        // Проверяем, правильный ли ответ
-        const answerCheckQuery = `
-          SELECT correct FROM answers 
-          WHERE id = $1 AND id_question = $2
-        `;
-        const answerCheckResult = await pool.query(answerCheckQuery, [userAnswerId, question.id]);
-        
-        if (answerCheckResult.rows.length > 0 && answerCheckResult.rows[0].correct) {
-          correctAnswersCount++;
-        }
+    // Группируем ответы по вопросам
+    const questionsMap = new Map();
+    questionsResult.rows.forEach(row => {
+      if (!questionsMap.has(row.id)) {
+        questionsMap.set(row.id, {
+          questionId: row.id,
+          correctAnswers: []
+        });
       }
+      if (row.correct && row.answer_id) {
+        questionsMap.get(row.id).correctAnswers.push(row.answer_id);
+      }
+    });
+
+    const questions = Array.from(questionsMap.values());
+    let correctAnswersCount = 0;
+    let detailedResults = {};
+
+    // Проверяем каждый вопрос
+    for (const question of questions) {
+      const userAnswerIds = answers[question.questionId];
+      const correctAnswerIds = question.correctAnswers;
+      
+      let isCorrect = false;
+      
+      // Преобразуем userAnswerIds в массив, если это не массив
+      const userAnswersArray = Array.isArray(userAnswerIds) 
+        ? userAnswerIds 
+        : (userAnswerIds ? [userAnswerIds] : []);
+      
+      // Сортируем для сравнения
+      const sortedUserAnswers = [...userAnswersArray].sort();
+      const sortedCorrectAnswers = [...correctAnswerIds].sort();
+      
+      // Проверяем совпадение массивов
+      if (sortedUserAnswers.length === sortedCorrectAnswers.length &&
+          sortedUserAnswers.every((val, index) => val === sortedCorrectAnswers[index])) {
+        isCorrect = true;
+        correctAnswersCount++;
+      }
+      
+      detailedResults[question.questionId] = {
+        isCorrect,
+        userAnswers: userAnswersArray,
+        correctAnswers: correctAnswerIds
+      };
     }
 
     const totalQuestions = questions.length;
     const percentage = Math.round((correctAnswersCount / totalQuestions) * 100);
 
-    // Проверяем, существует ли уже запись в users_lessons для этого пользователя и теста
+    // Проверяем, существует ли уже запись в users_lessons
     const checkExistingQuery = `
-      SELECT id FROM users_lessons 
+      SELECT id, attempt, datetime FROM users_lessons 
       WHERE id_user = $1 AND id_lesson = $2
     `;
     const existingResult = await pool.query(checkExistingQuery, [userId, lessonId]);
 
-    let previousAttempt = 0;
+    let previousAttempt = null;
     if (existingResult.rows.length > 0) {
       // Обновляем существующую запись
       const updateQuery = `
@@ -203,6 +235,7 @@ const submitTest = async (req, res) => {
         correctAnswers: correctAnswersCount,
         totalQuestions: totalQuestions,
         percentage: percentage,
+        detailedResults: detailedResults
       },
       previousAttempt: previousAttempt.rows[0]
     });

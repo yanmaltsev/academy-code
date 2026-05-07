@@ -194,7 +194,7 @@ const registerUser = async (req, res) => {
 
         // 1. Создаем компанию
         const companyQuery = `
-            INSERT INTO company (name) 
+            INSERT INTO companies (name) 
             VALUES ('Название компании') 
             RETURNING id
         `;
@@ -583,7 +583,7 @@ const registerUserViaBot = async (req, res) => {
         await pool.query('BEGIN');
 
         const companyQuery = `
-            INSERT INTO company (name) 
+            INSERT INTO companies (name) 
             VALUES ('Название компании') 
             RETURNING id
         `;

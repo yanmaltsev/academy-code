@@ -25,7 +25,7 @@ const getCompanies = async (req, res) => {
                     FROM users u 
                     WHERE u.id_company = c.id
                 ) AS total_employees
-            FROM company c
+            FROM companies c
             ${whereClause}
             ORDER BY c.id ASC;`, queryParams);
 

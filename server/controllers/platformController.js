@@ -187,7 +187,7 @@ const getLatestContent = async (req, res) => {
             '{}'
           ) as hashtags
       FROM avtokratiya_materials am
-      LEFT JOIN type_avtokratiya_materials mc ON mc.id = am.id_category
+      LEFT JOIN types_avtokratiya_materials mc ON mc.id = am.id_category
       ORDER BY am.date DESC
       LIMIT 10
     `;
@@ -238,7 +238,7 @@ const getLatestContent = async (req, res) => {
               '{}'
             ) as hashtags
         FROM avtokratiya_materials am
-        LEFT JOIN type_avtokratiya_materials mc ON mc.id = am.id_category
+        LEFT JOIN types_avtokratiya_materials mc ON mc.id = am.id_category
         ORDER BY am.id_category, am.date ASC
       `;
     }

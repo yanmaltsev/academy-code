@@ -150,11 +150,26 @@ const TestPage = () => {
             navigate(`/course/${courseId}`);
     };
 
-    const handleAnswerChange = (questionId, answerId) => {
-        setUserAnswers(prev => ({
-            ...prev,
-            [questionId]: answerId
-        }));
+    const handleAnswerChange = (questionId, answerId, isMultipleCorrect) => {
+        if (isMultipleCorrect) {
+            // Для чекбоксов - множественный выбор
+            setUserAnswers(prev => {
+                const currentAnswers = prev[questionId] || [];
+                const newAnswers = currentAnswers.includes(answerId)
+                    ? currentAnswers.filter(id => id !== answerId)
+                    : [...currentAnswers, answerId];
+                return {
+                    ...prev,
+                    [questionId]: newAnswers
+                };
+            });
+        } else {
+            // Для radio - одиночный выбор
+            setUserAnswers(prev => ({
+                ...prev,
+                [questionId]: answerId
+            }));
+        }
     };
 
     const handleSubmit = async () => {
@@ -204,6 +219,7 @@ const TestPage = () => {
         setResults(null);
         setPreviousAttempt(null);
         setShowTest(true);
+        setShowConfetti(false);
 
         const shuffledAnswers = [...answers];
         for (let i = shuffledAnswers.length - 1; i > 0; i--) {
@@ -223,6 +239,12 @@ const TestPage = () => {
     // Группируем ответы по вопросам
     const getAnswersForQuestion = (questionId) => {
         return answers.filter(answer => answer.id_question === questionId);
+    };
+
+    const hasMultipleCorrectAnswers = (questionId) => {
+        const questionAnswers = answers.filter(answer => answer.id_question === questionId);
+        const correctCount = questionAnswers.filter(answer => answer.correct === true).length;
+        return correctCount > 1;
     };
 
     const getRetryButtonTitle = () => {
@@ -316,38 +338,45 @@ const TestPage = () => {
                                     <div className='badge-completed'>Проходной балл: <strong>70%</strong></div>
                                 </div>
                                 <div className='questions-list'>
-                                    {questions.map((question, index) => (
-                                        <div className="question-content" key={question.id} >              
-                                            <span className="question">{index + 1}. {question.question}</span>
+                                    {questions.map((question, index) => {
+                                        const isMultipleCorrect = hasMultipleCorrectAnswers(question.id);
+                                        const currentAnswer = userAnswers[question.id];
+                                        
+                                        return (
+                                            <div className="question-content" key={question.id}>              
+                                                <span className="question">{index + 1}. {question.question}</span>
 
-                                            {question.image && (
-                                                <img 
-                                                    src={`${imageBaseUrl}/questions/${question.id}.png`}
-                                                    alt={question.question} 
-                                                    className="question-img"
-                                                    onError={(e) => {
-                                                        e.target.onerror = null;
-                                                    }}
-                                                />
-                                            )}
-                                            
-                                            <div className="answers-list">
-                                                {getAnswersForQuestion(question.id).map((answer) => (
-                                                    <label key={answer.id} className="answer-option">
-                                                        <input
-                                                            type="radio"
-                                                            name={`question-${question.id}`}
-                                                            value={answer.id}
-                                                            checked={userAnswers[question.id] === answer.id}
-                                                            onChange={() => handleAnswerChange(question.id, answer.id)}
-                                                            className="answer-radio"
-                                                        />
-                                                        <span className="answer-text">{answer.answer}</span>
-                                                    </label>
-                                                ))}
+                                                {question.image && (
+                                                    <img 
+                                                        src={`${imageBaseUrl}/questions/${question.id}.png`}
+                                                        alt={question.question} 
+                                                        className="question-img"
+                                                        onError={(e) => {
+                                                            e.target.onerror = null;
+                                                        }}
+                                                    />
+                                                )}
+                                                
+                                                <div className="answers-list">
+                                                    {getAnswersForQuestion(question.id).map((answer) => (
+                                                        <label key={answer.id} className={isMultipleCorrect ? "checkbox-label answer-option" : "answer-option"}>
+                                                            <input
+                                                                type={isMultipleCorrect ? "checkbox" : "radio"}
+                                                                name={`question-${question.id}`}
+                                                                value={answer.id}
+                                                                checked={isMultipleCorrect 
+                                                                    ? (Array.isArray(currentAnswer) && currentAnswer.includes(answer.id))
+                                                                    : (currentAnswer === answer.id)}
+                                                                onChange={() => handleAnswerChange(question.id, answer.id, isMultipleCorrect)}
+                                                                className={isMultipleCorrect ? "checkbox-input" : "answer-radio"}
+                                                            />
+                                                            <span className={isMultipleCorrect ? "checkbox-text" : "answer-text"}>{answer.answer}</span>
+                                                        </label>
+                                                    ))}
+                                                </div>
                                             </div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                                 
                                 {questions.length > 0 && (
@@ -355,7 +384,12 @@ const TestPage = () => {
                                         className="button button-normal button-primary-gradient"
                                         onClick={handleSubmit}
                                         disabled={submitting || Object.keys(userAnswers).length === 0 || 
-                                                Object.values(userAnswers).some(answer => answer === '')}
+                                            Object.values(userAnswers).some(answer => {
+                                                if (Array.isArray(answer)) {
+                                                    return answer.length === 0;
+                                                }
+                                                return answer === '';
+                                            })}
                                     >
                                         {submitting ? 'Проверка...' : 'Сдать тест'}
                                     </button>

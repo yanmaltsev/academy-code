@@ -29,7 +29,7 @@ const getUserProfile = async (req, res) => {
           )
         ) as positions
       FROM users u
-      LEFT JOIN company c ON u.id_company = c.id
+      LEFT JOIN companies c ON u.id_company = c.id
       LEFT JOIN users_positions up ON u.id = up.id_user
       LEFT JOIN positions p ON up.id_position = p.id
       WHERE u.id = $1
@@ -175,7 +175,7 @@ const updateUserProfile = async (req, res) => {
 
     // Обновляем название компании
     if (id_company) {
-      const companyQuery = 'UPDATE company SET name = $1 WHERE id = $2';
+      const companyQuery = 'UPDATE companies SET name = $1 WHERE id = $2';
       await pool.query(companyQuery, [company_name, id_company]);
     }
 
