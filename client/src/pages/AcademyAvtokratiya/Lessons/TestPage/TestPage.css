@@ -118,8 +118,8 @@
                         appearance: none;
                         -webkit-appearance: none;
                         -moz-appearance: none;
-                        width: 20px;
-                        height: 20px;
+                        min-width: 20px;
+                        min-height: 20px;
                         border: 2px solid #CACCD2;
                         border-radius: 50%;
                         outline: none;

@@ -45,19 +45,19 @@
           align-items: center;
 
           .radio-input{
-              appearance: none;
-              -webkit-appearance: none;
-              -moz-appearance: none;
-              width: 20px;
-              height: 20px;
-              border: 2px solid #CACCD2;
-              border-radius: 50%;
-              outline: none;
-              cursor: pointer;
-              background-color: white;
-              margin-right: 10px;
-              position: relative;
-              transition: all 0.2s ease;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            min-width: 20px;
+            min-height: 20px;
+            border: 2px solid #CACCD2;
+            border-radius: 50%;
+            outline: none;
+            cursor: pointer;
+            background-color: white;
+            margin-right: 10px;
+            position: relative;
+            transition: all 0.2s ease;
           }
 
           .radio-input:checked {
