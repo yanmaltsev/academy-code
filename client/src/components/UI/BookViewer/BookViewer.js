@@ -161,23 +161,38 @@ const BookViewer = ({ pdfUrl, bookName }) => {
             const containerWidth = pageContainer.clientWidth;
             const containerHeight = pageContainer.clientHeight;
             
-            // Рассчитываем оптимальный масштаб
+            // Учитываем плотность пикселей экрана (для Retina и 4K)
+            const pixelRatio = window.devicePixelRatio || 1;
+            
+            // Рассчитываем масштаб для чёткого отображения
             const viewport = page.getViewport({ scale: 1 });
+            
+            // Базовый масштаб для заполнения контейнера
             const scaleX = containerWidth / viewport.width;
             const scaleY = containerHeight / viewport.height;
-            const scale = Math.min(scaleX, scaleY, 1.5);
+            const fitScale = Math.min(scaleX, scaleY);
+            
+            // Увеличиваем масштаб с учётом плотности пикселей
+            // Минимум 2, лучше 2.5-3 для качества
+            const scale = Math.max(fitScale * pixelRatio, 2.0);
             
             const scaledViewport = page.getViewport({ scale });
             
+            // Устанавливаем реальные размеры canvas (для чёткого рендера)
             canvas.width = scaledViewport.width;
             canvas.height = scaledViewport.height;
-            canvas.style.width = '100%';
+            
+            // CSS размеры - растягиваем обратно до размеров контейнера
+            canvas.style.width = `${containerWidth}px`;
             canvas.style.height = 'auto';
-            canvas.style.objectFit = 'contain';
+            canvas.style.display = 'block';
             
             const renderContext = {
                 canvasContext: canvas.getContext('2d'),
                 viewport: scaledViewport,
+                // Добавляем улучшенные настройки рендеринга
+                background: 'white',
+                enableWebGL: true, // Ускоряет рендеринг
             };
             
             await page.render(renderContext).promise;
