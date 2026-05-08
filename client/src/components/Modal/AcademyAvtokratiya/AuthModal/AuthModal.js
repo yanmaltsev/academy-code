@@ -147,11 +147,11 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess, onSwitchToRegister }) => {
                         {userType === 'lpr' && (
                             <div className="auth-form">
                                 <div className="form-group">
-                                    <label className="input-label">Telegram / email</label>
+                                    <label className="input-label">email / логин</label>
                                     <input 
                                         type="text" 
                                         name="login"
-                                        placeholder="@username или email"
+                                        placeholder="email или логин"
                                         className="form-input"
                                         value={formData.login}
                                         onChange={handleInputChange}
