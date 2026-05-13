@@ -633,7 +633,6 @@ const CoursesPage = () => {
                     <div className="course-favorite">
                       <FavoriteHeart courseId={course.id} />
                     </div>
-                    {console.log(course.date)}
                     {isLessonNew(course.date) && (
                       <div className="course-new">Новое</div>
                     )}
