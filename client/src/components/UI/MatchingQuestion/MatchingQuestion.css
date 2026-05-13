@@ -1,0 +1,154 @@
+@import '../../../styles/variables.css';
+
+.matching-question {
+    width: 100%;
+
+    .matching-vertical-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+
+        .targets-section {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 100%;
+
+            .target-item {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                padding: 15px;
+                border: 2px dashed var(--border-color);
+                border-radius: 15px;
+                min-height: 50px;
+                transition: all 0.3s ease;
+                background-color: #fafafa;
+                flex-wrap: wrap;
+                position: relative;
+
+                .target-left-text {
+                    font-size: 16px;
+                    line-height: 22px;
+                    word-wrap: break-word;
+                    word-break: break-word;
+                    overflow-wrap: break-word;
+                    hyphens: auto;
+                }
+
+                .target-placeholder {
+                    color: #999;
+                    font-size: 14px;
+                    font-style: italic;
+                }
+
+                .target-matched-box {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    background: linear-gradient(90deg, #DDA00033 10%, rgba(221, 160, 0, 0) 100%);
+                    padding: 8px 15px;
+                    border-radius: 10px;
+                    flex: 1;
+                    justify-content: space-between;
+
+                    .matched-text {
+                        font-size: 16px;
+                        line-height: 22px;
+                        word-wrap: break-word;
+                        word-break: break-word;
+                        overflow-wrap: break-word;
+                        hyphens: auto;
+                    }
+
+                    .clear-match-btn {
+                        background: none;
+                        border: none;
+                        color: #999;
+                        font-size: 24px;
+                        cursor: pointer;
+                        padding: 0 5px;
+                        line-height: 1;
+                        transition: color 0.2s;
+                        flex-shrink: 0;
+                    }
+
+                    .clear-match-btn:hover {
+                        color: #ff4444;
+                    }
+                }
+            }
+
+            .target-item.matched {
+                border: 1px solid var(--border-color);
+                background-color: white;
+            }
+
+            .target-item.drag-over {
+                transform: scale(1.02);
+            }
+        }
+
+        .draggables-section{
+            background-color: #f5f5f5;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+
+            .draggables-label {
+                font-size: 14px;
+                color: #666;
+                font-weight: 500;
+                margin-bottom: 10px;
+            }
+
+            .draggables-list{
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+
+                .draggable-item {
+                    padding: 12px 20px;
+                    background-color: white;
+                    border: 1px solid var(--border-color);
+                    border-radius: 10px;
+                    cursor: grab;
+                    font-size: 16px;
+                    line-height: 22px;
+                    transition: all 0.2s ease;
+                    user-select: none;
+                    word-wrap: break-word;
+                    word-break: break-word;
+                    overflow-wrap: break-word;
+                    hyphens: auto;
+                    max-width: 100%;
+                }
+
+                .draggable-item:hover:not(.dragging) {
+                    border-color: var(--primary-color);
+                    background-color: #DDA00033;
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px #DDA00033;
+                }
+
+                .draggable-item:active {
+                    cursor: grabbing;
+                }
+
+                .draggable-item.dragging {
+                    opacity: 0.5;
+                    transform: scale(0.95);
+                }
+
+                .no-items-message {
+                    color: #999;
+                    font-style: italic;
+                    padding: 10px;
+                    width: 100%;
+                    text-align: center;
+                }
+            }
+        }
+    }
+}

@@ -81,6 +81,11 @@
           }
         }
       }
+
+      .custom-tooltip {
+        width: 220px !important;
+        margin-left: -60px;
+      }
     }
   }
 }
@@ -116,6 +121,11 @@
               line-height: 18px;
             }
           }
+        }
+
+        .custom-tooltip {
+          width: 200px !important;
+          margin-left: -90px;
         }
       }
     }

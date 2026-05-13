@@ -147,7 +147,7 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess, onSwitchToRegister }) => {
                         {userType === 'lpr' && (
                             <div className="auth-form">
                                 <div className="form-group">
-                                    <label className="input-label">email / логин</label>
+                                    <label className="input-label">Email / Логин</label>
                                     <input 
                                         type="text" 
                                         name="login"
@@ -200,7 +200,7 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess, onSwitchToRegister }) => {
                                                     width: "100%",
                                                     cursor: "pointer"}}
                                         >
-                                            Потеряли пароль?
+                                            Забыли пароль?
                                         </button>
                                     </div>
                                 </div>

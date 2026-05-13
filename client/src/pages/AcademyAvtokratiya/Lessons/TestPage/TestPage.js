@@ -9,10 +9,11 @@ import ContentMenuModal from '../../../../components/Modal/AcademyAvtokratiya/Co
 import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
 import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
 import ConfettiEffect from '../../../../components/UI/ConfettiEffect/ConfettiEffect';
+import MatchingQuestion from '../../../../components/UI/MatchingQuestion/MatchingQuestion';
 
 const TestPage = () => {
     const navigate = useNavigate();
-     const location = useLocation();
+    const location = useLocation();
     const { lessonId } = useParams();
     const [test, setTest] = useState(null);
     const [questions, setQuestions] = useState([]);
@@ -29,6 +30,8 @@ const TestPage = () => {
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
     const [showConfetti, setShowConfetti] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
+    const [matchingPairs, setMatchingPairs] = useState({}); // Пары для вопросов
+    const [matchingUserAnswers, setMatchingUserAnswers] = useState({}); // Ответы пользователя
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -80,6 +83,14 @@ const TestPage = () => {
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
+    // Функция обработки изменений в matching вопросах
+    const handleMatchingChange = (questionId, matches) => {
+        setMatchingUserAnswers(prev => ({
+            ...prev,
+            [questionId]: matches
+        }));
+    };
+
     const handleOpenMenu = (e) => {
         e.stopPropagation();
         setIsMenuOpen(true);
@@ -92,7 +103,6 @@ const TestPage = () => {
     const loadTestData = async (id) => {
         try {
             const token = localStorage.getItem('token');
-            // Загружаем данные теста и предыдущие результаты
             const response = await fetch(`${API_BASE_URL}/tests/${id}`, {
                 method: 'GET',
                 headers: {
@@ -104,17 +114,22 @@ const TestPage = () => {
             if (data.success) {
                 setTest(data.test);
                 setQuestions(data.questions);
+                
                 const shuffledAnswers = [...data.answers];
                 for (let i = shuffledAnswers.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     [shuffledAnswers[i], shuffledAnswers[j]] = [shuffledAnswers[j], shuffledAnswers[i]];
                 }
                 setAnswers(shuffledAnswers);
+
+                // Сохраняем matching пары
+                const matchingPairsData = data.matchingPairs || {};
+                setMatchingPairs(matchingPairsData);
+
                 setCourseId(data.test.id_course);
                 setCourseName(data.test.name_course);
                 document.title = data.test.name;
                 
-                // Если есть предыдущая попытка, показываем результаты
                 if (data.previousAttempt && !showTest) {
                     setPreviousAttempt(data.previousAttempt);
                     setResults({
@@ -123,10 +138,12 @@ const TestPage = () => {
                         percentage: Math.round((data.previousAttempt.score / data.questions.length) * 100)
                     });
                 } else {
-                    // Инициализируем пустые ответы пользователя
+                    // Инициализируем пустые ответы для обычных вопросов
                     const initialAnswers = {};
                     data.questions.forEach(question => {
-                        initialAnswers[question.id] = '';
+                        if (question.type !== 2) { // Только для обычных вопросов
+                            initialAnswers[question.id] = '';
+                        }
                     });
                     setUserAnswers(initialAnswers);
                 }
@@ -152,7 +169,6 @@ const TestPage = () => {
 
     const handleAnswerChange = (questionId, answerId, isMultipleCorrect) => {
         if (isMultipleCorrect) {
-            // Для чекбоксов - множественный выбор
             setUserAnswers(prev => {
                 const currentAnswers = prev[questionId] || [];
                 const newAnswers = currentAnswers.includes(answerId)
@@ -164,7 +180,6 @@ const TestPage = () => {
                 };
             });
         } else {
-            // Для radio - одиночный выбор
             setUserAnswers(prev => ({
                 ...prev,
                 [questionId]: answerId
@@ -176,6 +191,18 @@ const TestPage = () => {
         setSubmitting(true);
         try {
             const token = localStorage.getItem('token');
+            
+            // Форматируем matching ответы для отправки на сервер
+            const formattedMatchingAnswers = {};
+            Object.keys(matchingUserAnswers).forEach(questionId => {
+                const matches = matchingUserAnswers[questionId];
+                // Преобразуем объект { "левый текст": "правый текст" } в массив пар
+                formattedMatchingAnswers[questionId] = Object.entries(matches).map(([leftText, rightText]) => ({
+                    leftText,
+                    rightText
+                }));
+            });
+            
             const response = await fetch(`${API_BASE_URL}/tests/${lessonId}/submit`, {
                 method: 'POST',
                 headers: {
@@ -183,7 +210,8 @@ const TestPage = () => {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    answers: userAnswers
+                    answers: userAnswers,
+                    matchingAnswers: formattedMatchingAnswers // ✅ Отправляем отформатированные ответы
                 })
             });
 
@@ -191,7 +219,7 @@ const TestPage = () => {
             
             if (data.success) {
                 setResults(data.results);
-                setShowTest(false); // После отправки скрываем тест и показываем результаты
+                setShowTest(false);
 
                 if (data.previousAttempt) {
                     setPreviousAttempt(data.previousAttempt);
@@ -220,6 +248,7 @@ const TestPage = () => {
         setPreviousAttempt(null);
         setShowTest(true);
         setShowConfetti(false);
+        setMatchingUserAnswers({}); // ✅ Сбрасываем matching ответы
 
         const shuffledAnswers = [...answers];
         for (let i = shuffledAnswers.length - 1; i > 0; i--) {
@@ -228,15 +257,15 @@ const TestPage = () => {
         }
         setAnswers(shuffledAnswers);
         
-        // Сбрасываем ответы пользователя
         const initialAnswers = {};
         questions.forEach(question => {
-            initialAnswers[question.id] = '';
+            if (question.type !== 2) {
+                initialAnswers[question.id] = '';
+            }
         });
         setUserAnswers(initialAnswers);
     };
 
-    // Группируем ответы по вопросам
     const getAnswersForQuestion = (questionId) => {
         return answers.filter(answer => answer.id_question === questionId);
     };
@@ -249,12 +278,33 @@ const TestPage = () => {
 
     const getRetryButtonTitle = () => {
         if (!previousAttempt) return "";
-
         if (previousAttempt.attempt === 3) {
             return "Вы использовали все 3 попытки. Следующие 3 попытки откроются в 08:00 по МСК";
         }
-        
         return '';
+    };
+
+    // Проверка, все ли вопросы отвечены
+    const isAllQuestionsAnswered = () => {
+        // Проверяем обычные вопросы
+        const regularQuestions = questions.filter(q => q.type !== 2);
+        const allRegularAnswered = regularQuestions.every(question => {
+            const answer = userAnswers[question.id];
+            if (Array.isArray(answer)) {
+                return answer.length > 0;
+            }
+            return answer && answer !== '';
+        });
+        
+        // Проверяем matching вопросы
+        const matchingQuestionsList = questions.filter(q => q.type === 2);
+        const allMatchingAnswered = matchingQuestionsList.every(question => {
+            const matches = matchingUserAnswers[question.id];
+            const pairs = matchingPairs[question.id] || [];
+            return matches && Object.keys(matches).length === pairs.length;
+        });
+        
+        return allRegularAnswered && allMatchingAnswered;
     };
 
     if (loading) {
@@ -341,6 +391,25 @@ const TestPage = () => {
                                     {questions.map((question, index) => {
                                         const isMultipleCorrect = hasMultipleCorrectAnswers(question.id);
                                         const currentAnswer = userAnswers[question.id];
+                                        const isMatching = question.type === 2;
+                                        
+                                        if (isMatching) {
+                                            const pairs = matchingPairs[question.id] || [];
+                                            
+                                            // ✅ Важно: pairs уже должен быть массивом объектов
+                                            // Не нужно дополнительно обрабатывать
+                                            return (
+                                                <div className="question-content" key={question.id}>
+                                                    <span className="question">{index + 1}. {question.question}</span>
+                                                    <MatchingQuestion
+                                                        question={question}
+                                                        pairs={pairs}
+                                                        onMatchChange={handleMatchingChange}
+                                                        userMatches={matchingUserAnswers[question.id] || {}}
+                                                    />
+                                                </div>
+                                            );
+                                        }
                                         
                                         return (
                                             <div className="question-content" key={question.id}>              
@@ -383,13 +452,7 @@ const TestPage = () => {
                                     <button 
                                         className="button button-normal button-primary-gradient"
                                         onClick={handleSubmit}
-                                        disabled={submitting || Object.keys(userAnswers).length === 0 || 
-                                            Object.values(userAnswers).some(answer => {
-                                                if (Array.isArray(answer)) {
-                                                    return answer.length === 0;
-                                                }
-                                                return answer === '';
-                                            })}
+                                        disabled={submitting || !isAllQuestionsAnswered()}
                                     >
                                         {submitting ? 'Проверка...' : 'Сдать тест'}
                                     </button>

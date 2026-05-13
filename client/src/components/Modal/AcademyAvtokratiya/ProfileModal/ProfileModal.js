@@ -117,6 +117,9 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
             company_name: data.user.company?.name || data.user.company_name || prev.company_name
           }));
         }
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       } else {
         setMessage(data.message || 'Ошибка обновления профиля');
       }
@@ -234,7 +237,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
         </div>
 
         <div className="modal-body">
-          
+
           <div className="profile-fields-grid">
             <div className='username-field'>
               <div 

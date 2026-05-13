@@ -196,7 +196,7 @@ const AvtokratiyaPage = () => {
         },
         {
             id: 6,
-            title: 'Полезные материалы',
+            title: 'Материалы',
             count: counts.materials,
             icon: 'materials',
             path: 'materials'
@@ -257,7 +257,7 @@ const AvtokratiyaPage = () => {
             case 'Лекция':
                 navigate(`/avtokratiya/lectures/${item.id}`);
                 break;
-            case 'Полезные материалы':
+            case 'Материалы':
                 navigate(`/avtokratiya/materials/${item.id}`);
                 break;
             case 'Саммари книг':
@@ -351,7 +351,7 @@ const AvtokratiyaPage = () => {
                                                     switch(item.category_name) {
                                                         case 'Автократия FM':
                                                             return <Icon url='/images/icons/fm_icon.svg' width={60} height={60}/>;
-                                                        case 'Полезные материалы':
+                                                        case 'Материалы':
                                                             return <Icon url='/images/icons/material_icon.svg' width={60} height={60}/>;
                                                         case 'Саммари книг':
                                                             return <Icon url='/images/icons/book_icon.svg' width={60} height={60}/>;

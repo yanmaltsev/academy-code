@@ -55,7 +55,8 @@ const getTest = async (req, res) => {
         const questionsQuery = `
             SELECT 
               id,
-              question
+              question,
+              type
             FROM questions 
             WHERE id_test = $1
             ORDER BY id
@@ -75,39 +76,66 @@ const getTest = async (req, res) => {
         `;
 
         const answersResult = await pool.query(answersQuery, [lessonId]);
+        
+        // Получаем пары для вопросов на соответствие (type = 2)
+        const matchingPairsQuery = `
+          SELECT 
+            id,
+            id_question,
+            left_text,
+            right_text
+          FROM matching_pairs 
+          WHERE id_question IN (
+            SELECT id FROM questions WHERE id_test = $1 AND type = 2
+          )
+          ORDER BY id_question
+        `;
+        const matchingPairsResult = await pool.query(matchingPairsQuery, [lessonId]);
+
+        // Группируем пары по вопросам
+        const matchingPairsMap = new Map();
+        matchingPairsResult.rows.forEach(pair => {
+          if (!matchingPairsMap.has(pair.id_question)) {
+            matchingPairsMap.set(pair.id_question, []);
+          }
+          matchingPairsMap.get(pair.id_question).push({
+            id: pair.id,
+            leftText: pair.left_text,
+            rightText: pair.right_text
+          });
+        });
 
         // Проверяем, есть ли предыдущая попытка
         const previousAttemptQuery = `
             SELECT 
-                score, 
-                datetime,
-                NOW()::time as u,
-                CURRENT_DATE + TIME '05:00' as a,
-                CURRENT_DATE - INTERVAL '1 day' + TIME '05:00' as b,
-                CASE
-                  WHEN NOW()::time >= TIME '05:00' AND datetime >= CURRENT_DATE + TIME '05:00'
-                    THEN attempt
-                  WHEN NOW()::time < TIME '05:00' AND datetime >= (CURRENT_DATE - INTERVAL '1 day' + TIME '05:00') AND datetime < (CURRENT_DATE + TIME '05:00')
-                    THEN attempt 
-                  ELSE 0
-                END as attempt
+              score, 
+              datetime,
+              NOW()::time as u,
+              CURRENT_DATE + TIME '05:00' as a,
+              CURRENT_DATE - INTERVAL '1 day' + TIME '05:00' as b,
+              CASE
+                WHEN NOW()::time >= TIME '05:00' AND datetime >= CURRENT_DATE + TIME '05:00'
+                  THEN attempt
+                WHEN NOW()::time < TIME '05:00' AND datetime >= (CURRENT_DATE - INTERVAL '1 day' + TIME '05:00') AND datetime < (CURRENT_DATE + TIME '05:00')
+                  THEN attempt 
+                ELSE 0
+              END as attempt
             FROM users_lessons 
             WHERE id_user = $1 AND id_lesson = $2
             ORDER BY datetime DESC
             LIMIT 1;
         `;
         const previousAttemptResult = await pool.query(previousAttemptQuery, [userId, lessonId]);
-        console.log("---");
-        console.log(previousAttemptResult.rows[0]);
 
         const previousAttempt = previousAttemptResult.rows.length > 0 ? previousAttemptResult.rows[0] : null;
 
         res.json({
-            success: true,
-            test: test,
-            questions: questionsResult.rows,
-            answers: answersResult.rows,
-            previousAttempt: previousAttempt
+          success: true,
+          test: test,
+          questions: questionsResult.rows,
+          answers: answersResult.rows,
+          matchingPairs: Object.fromEntries(matchingPairsMap), // Преобразуем Map в объект
+          previousAttempt: previousAttempt
         });
 
     } catch (error) {
@@ -121,13 +149,13 @@ const getTest = async (req, res) => {
 
 const submitTest = async (req, res) => {
   const { lessonId } = req.params;
-  const { answers } = req.body;
+  const { answers, matchingAnswers } = req.body; // Добавляем matchingAnswers
   const userId = req.user.id;
 
   try {
-    // Получаем все вопросы теста с их правильными ответами
+    // Получаем все вопросы теста
     const questionsQuery = `
-      SELECT q.id, a.id as answer_id, a.correct 
+      SELECT q.id, q.type, a.id as answer_id, a.correct 
       FROM questions q
       LEFT JOIN answers a ON a.id_question = q.id AND a.id_test = q.id_test
       WHERE q.id_test = $1
@@ -142,12 +170,36 @@ const submitTest = async (req, res) => {
       });
     }
 
-    // Группируем ответы по вопросам
+    // Получаем правильные пары для matching вопросов
+    const matchingPairsQuery = `
+      SELECT id_question, left_text, right_text
+      FROM matching_pairs
+      WHERE id_question IN (
+        SELECT id FROM questions WHERE id_test = $1 AND type = 2
+      )
+      ORDER BY id_question
+    `;
+    const matchingPairsResult = await pool.query(matchingPairsQuery, [lessonId]);
+    
+    // Группируем правильные пары по вопросам
+    const correctMatchingMap = new Map();
+    matchingPairsResult.rows.forEach(pair => {
+      if (!correctMatchingMap.has(pair.id_question)) {
+        correctMatchingMap.set(pair.id_question, []);
+      }
+      correctMatchingMap.get(pair.id_question).push({
+        leftText: pair.left_text,
+        rightText: pair.right_text
+      });
+    });
+
+    // Группируем обычные ответы по вопросам
     const questionsMap = new Map();
     questionsResult.rows.forEach(row => {
       if (!questionsMap.has(row.id)) {
         questionsMap.set(row.id, {
           questionId: row.id,
+          type: row.type,
           correctAnswers: []
         });
       }
@@ -162,32 +214,71 @@ const submitTest = async (req, res) => {
 
     // Проверяем каждый вопрос
     for (const question of questions) {
-      const userAnswerIds = answers[question.questionId];
-      const correctAnswerIds = question.correctAnswers;
-      
       let isCorrect = false;
       
-      // Преобразуем userAnswerIds в массив, если это не массив
-      const userAnswersArray = Array.isArray(userAnswerIds) 
-        ? userAnswerIds 
-        : (userAnswerIds ? [userAnswerIds] : []);
-      
-      // Сортируем для сравнения
-      const sortedUserAnswers = [...userAnswersArray].sort();
-      const sortedCorrectAnswers = [...correctAnswerIds].sort();
-      
-      // Проверяем совпадение массивов
-      if (sortedUserAnswers.length === sortedCorrectAnswers.length &&
-          sortedUserAnswers.every((val, index) => val === sortedCorrectAnswers[index])) {
-        isCorrect = true;
-        correctAnswersCount++;
+      if (question.type === 2) {
+        // Это matching вопрос
+        const userMatches = matchingAnswers?.[question.questionId] || [];
+        const correctPairs = correctMatchingMap.get(question.questionId) || [];
+        
+        // Проверяем, что количество пар совпадает
+        if (userMatches.length === correctPairs.length) {
+          // Создаем карту правильных ответов для быстрой проверки
+          const correctMap = new Map();
+          correctPairs.forEach(pair => {
+            correctMap.set(pair.leftText, pair.rightText);
+          });
+          
+          // Проверяем каждую пользовательскую пару
+          let allMatchesCorrect = true;
+          for (const userMatch of userMatches) {
+            const correctRightText = correctMap.get(userMatch.leftText);
+            if (!correctRightText || correctRightText !== userMatch.rightText) {
+              allMatchesCorrect = false;
+              break;
+            }
+          }
+          
+          isCorrect = allMatchesCorrect;
+        } else {
+          isCorrect = false;
+        }
+        
+        if (isCorrect) {
+          correctAnswersCount++;
+        }
+        
+        detailedResults[question.questionId] = {
+          isCorrect,
+          type: 'matching',
+          userMatches: userMatches,
+          correctMatches: correctPairs
+        };
+      } else {
+        // Обычный вопрос (type 1)
+        const userAnswerIds = answers[question.questionId];
+        const correctAnswerIds = question.correctAnswers;
+        
+        const userAnswersArray = Array.isArray(userAnswerIds) 
+          ? userAnswerIds 
+          : (userAnswerIds ? [userAnswerIds] : []);
+        
+        const sortedUserAnswers = [...userAnswersArray].sort();
+        const sortedCorrectAnswers = [...correctAnswerIds].sort();
+        
+        if (sortedUserAnswers.length === sortedCorrectAnswers.length &&
+            sortedUserAnswers.every((val, index) => val === sortedCorrectAnswers[index])) {
+          isCorrect = true;
+          correctAnswersCount++;
+        }
+        
+        detailedResults[question.questionId] = {
+          isCorrect,
+          type: 'regular',
+          userAnswers: userAnswersArray,
+          correctAnswers: correctAnswerIds
+        };
       }
-      
-      detailedResults[question.questionId] = {
-        isCorrect,
-        userAnswers: userAnswersArray,
-        correctAnswers: correctAnswerIds
-      };
     }
 
     const totalQuestions = questions.length;
@@ -202,7 +293,6 @@ const submitTest = async (req, res) => {
 
     let previousAttempt = null;
     if (existingResult.rows.length > 0) {
-      // Обновляем существующую запись
       const updateQuery = `
         UPDATE users_lessons 
         SET 
@@ -218,15 +308,16 @@ const submitTest = async (req, res) => {
         WHERE id_user = $2 AND id_lesson = $3
         RETURNING attempt, score, datetime;
       `;
-      previousAttempt = await pool.query(updateQuery, [correctAnswersCount, userId, lessonId]);
+      const updateResult = await pool.query(updateQuery, [correctAnswersCount, userId, lessonId]);
+      previousAttempt = updateResult.rows[0];
     } else {
-      // Создаем новую запись
       const insertQuery = `
         INSERT INTO users_lessons (id_user, id_lesson, score, attempt)
         VALUES ($1, $2, $3, 1)
         RETURNING attempt, score, datetime;
       `;
-      previousAttempt = await pool.query(insertQuery, [userId, lessonId, correctAnswersCount]);
+      const insertResult = await pool.query(insertQuery, [userId, lessonId, correctAnswersCount]);
+      previousAttempt = insertResult.rows[0];
     }
 
     res.json({
@@ -237,7 +328,7 @@ const submitTest = async (req, res) => {
         percentage: percentage,
         detailedResults: detailedResults
       },
-      previousAttempt: previousAttempt.rows[0]
+      previousAttempt: previousAttempt
     });
 
   } catch (error) {

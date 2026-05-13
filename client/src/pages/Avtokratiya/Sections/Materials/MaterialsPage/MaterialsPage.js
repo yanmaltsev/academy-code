@@ -60,9 +60,9 @@ const MaterialsPage = () => {
             case 'materials':
                 return {
                     categoryId: '2',
-                    categoryName: 'Полезные материалы',
+                    categoryName: 'Материалы',
                     icon: '/images/icons/avtokratiya_sections/materials.svg',
-                    title: 'Полезные материалы',
+                    title: 'Материалы',
                     basePath: '/avtokratiya/materials',
                     img: '/images/icons/material_icon.svg'
                 };

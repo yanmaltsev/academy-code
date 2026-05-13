@@ -99,59 +99,59 @@
 
 @media (max-width: 1024px) {
     .svg-auth {
-        display: block;
+      display: block;
     }
 
     .button-login .button-text,
     .header-links {
-        display: none !important;
+      display: none !important;
     }
     
     .header-menu-button {
-        display: block;
+      display: block;
     }
 
     .phone-header-links {
-        display: flex;
-        flex-direction: column;
-        background-color: #2E2E2E;
-        border-radius: 0px 0px 20px 20px;
-        z-index: 1001;
-        position: relative;
-        transition: all 200ms ease;
-        height: 0px;
-        overflow: hidden;
-        padding: 0px 26px;
-        margin-top: -9px;
+      display: flex;
+      flex-direction: column;
+      background-color: #2E2E2E;
+      border-radius: 0px 0px 20px 20px;
+      z-index: 1001;
+      position: relative;
+      transition: all 200ms ease;
+      height: 0px;
+      overflow: hidden;
+      padding: 0px 26px;
+      margin-top: -9px;
     }
 
     .phone-header-links.open {
-        height: 222px;
-        padding: 10px 26px;
+      height: 222px;
+      padding: 10px 26px;
     }
 
     .phone-header-links a {
-        color: white;
-        text-decoration: none;
-        padding: 4px;
+      color: white;
+      text-decoration: none;
+      padding: 4px;
     }
 
     .header-unauthorized-content {
-        padding: 9px 14px;
-        transition: all 200ms ease;
+      padding: 9px 14px;
+      transition: all 200ms ease;
     }
 
     .header-unauthorized-content.open {
-        border-radius: 20px 20px 8px 8px;
+      border-radius: 20px 20px 8px 8px;
     }
 
     .button-login {
-        border-radius: 50% !important;
-        padding: 10px !important;
+      border-radius: 50% !important;
+      padding: 10px !important;
     }
 
     .button-login svg {
-        width: 24px;
+      width: 20px;
     }
 }
 

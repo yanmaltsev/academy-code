@@ -16,9 +16,12 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   const [userProfile, setUserProfile] = useState(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const profileDropdownRef = useRef(null);
+  const [avatarVersion, setAvatarVersion] = useState(Date.now());
 
   // Проверка, является ли пользователь LPR
   const isLPR = user?.positions?.some(position => position?.name === 'lpr');
+
+  const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
   // Проверка, нужно ли показывать тарифы и оплату
   const shouldShowPayment = () => {
@@ -59,6 +62,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
       const data = await response.json();
       if (data.success) {
         setUserProfile(data.user);
+        setAvatarVersion(Date.now());
       }
     } catch (error) {
       console.error('Ошибка загрузки профиля:', error);
@@ -195,7 +199,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
 
   const formatSubscriptionIcon = (userProfile) => {
     if (!userProfile) {
-      return '';
+      return 'star_black';
     }
     
     if (userProfile.unlimited) {
@@ -291,17 +295,18 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
               )}
                 
               <div className="profile-dropdown-container" ref={profileDropdownRef}>
-                {!isMobile ?
-                  (<button className="header-button" onClick={toggleProfileDropdown}>
-                    <Icon url='/images/icons/profile_circle.svg' width="28px" height="28px"/>
-                    <span className="button-text">{userProfile?.name}</span>
-                    <Icon url='/images/icons/arrow_down.svg' width="10px" height="5px"/>
-                  </button>) :
-                  (
-                    <button style={{background: "none", border: "none", alignItems: "center", display: "flex"}} onClick={toggleProfileDropdown}>
-                      <Icon url='/images/icons/profile_circle_header.svg' width="40px" height="40px"/>
-                    </button>)
-                }
+                <button className="header-button" onClick={toggleProfileDropdown}>
+                  <img
+                    src={`${imageBaseUrl}/users/${userProfile?.id}.png?v=${avatarVersion}`}
+                    width="28px" height="28px" style={{borderRadius: "50px"}}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = `/images/icons/profile_circle.svg`;
+                    }}
+                  />
+                  <span className="button-text">{userProfile?.name}</span>
+                  <Icon url='/images/icons/arrow_down.svg' width="10px" height="5px"/>
+                </button>
                 
                 <div className={`profile-dropdown ${isProfileDropdownOpen ? 'profile-dropdown-open' : ''}`}>
                   <div style={{margin:"10px"}}>
