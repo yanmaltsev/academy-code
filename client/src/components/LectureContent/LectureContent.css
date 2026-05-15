@@ -1,0 +1,91 @@
+.course-content-menu{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .type-toggle{
+        background-color: var(--bg-white);
+
+        .toggle-option.active{
+            background-color: #EDEEF0;
+            box-shadow: none;
+        }
+    }
+
+    .course-lessons-list{
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+
+        .course-module-section{
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .course-lesson-item{
+            background-color: var(--bg-white);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+
+            .course-lesson-left{
+                display: flex;
+                align-items: center;
+                gap: 10px;
+
+                .course-lesson-info{
+                    span{
+                        display: -webkit-box;
+                        -webkit-line-clamp: 1;
+                        -webkit-box-orient: vertical;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        word-break: break-word;
+                        font-size: 16px;
+                        line-height: 22px;
+                        font-weight: var(--font-weight-bold);
+                        color: var(--text-dark);
+                    }
+
+                    .course-lesson-details{
+                        display: flex;
+                        align-items: center;
+                        gap: 5px;
+                        font-size: 14px;
+                        line-height: 20px;
+                        color: #8C8D90;
+
+                        span{
+                            font-size: 14px;
+                            line-height: 20px;
+                            color: #8C8D90;
+                            font-weight: var(--font-weight-normal);
+                        }
+                    }
+                }
+            }
+
+            .course-lesson-right{
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+        .disabled-lesson{
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .additional-materials{
+            border: 1px solid #CACCD2;
+        }
+
+        .additional-materials.active-material{
+            border-color: #DDA000;
+        }
+    }
+}

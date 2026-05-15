@@ -15,8 +15,10 @@ const CoursesPage = () => {
   const [courses, setCourses] = useState([]);
   const [filteredCourses, setFilteredCourses] = useState([]);
   const [types_business, setTypesBusiness] = useState([]);
+  const [tags, setTags] = useState([]);
   const [positions, setPositions] = useState([]);
   const [selectedBusinessType, setSelectedBusinessType] = useState('');
+  const [selectedTags, setSelectedTags] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [userProgress, setUserProgress] = useState({});
@@ -25,6 +27,7 @@ const CoursesPage = () => {
   const [user, setUser] = useState(null);
   const [searchTimeout, setSearchTimeout] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [businessDropdownOpen, setBusinessDropdownOpen] = useState(false);
   const [selectedPositionIds, setSelectedPositionIds] = useState([]);
   const [favoriteCourses, setFavoriteCourses] = useState([]);
   const [loadingFavorites, setLoadingFavorites] = useState(false);
@@ -39,6 +42,7 @@ const CoursesPage = () => {
     hasPrevPage: false
   });
   const dropdownRef = useRef(null);
+  const businessDropdownRef = useRef(null);
 
   const isLPR = JSON.parse(localStorage.getItem('user'))?.positions?.some(position => position?.name === 'lpr');
   const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
@@ -95,7 +99,7 @@ const CoursesPage = () => {
       const token = localStorage.getItem('token');
       if (!token) return;
 
-      const response = await fetch(`${API_BASE_URL}/user/favorites`, {
+      const response = await fetch(`${API_BASE_URL}/user/favorites/courses`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -114,7 +118,7 @@ const CoursesPage = () => {
     }
   }, []);
 
-  const loadCourses = useCallback(async (search = '', selectedPositionIds = [], page = 1, showOnlyFav = showOnlyFavorites, businessType = selectedBusinessType) => {
+  const loadCourses = useCallback(async (search = '', selectedPositionIds = [], page = 1, showOnlyFav = showOnlyFavorites, businessType = selectedBusinessType, tags = selectedTags) => {
     try {
       setLoading(true);
       const token = localStorage.getItem('token');
@@ -153,6 +157,12 @@ const CoursesPage = () => {
         url.searchParams.append('businessType', businessType);
       }
 
+      if (tags && tags.length > 0) {
+        tags.forEach(tagId => {
+          url.searchParams.append('tags', tagId);
+        });
+      }
+
       const response = await fetch(url, {
         method: 'GET',
         headers: {
@@ -188,7 +198,7 @@ const CoursesPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [isAvtokratiyaPage, showOnlyFavorites, selectedBusinessType]);
+  }, [isAvtokratiyaPage, showOnlyFavorites, selectedBusinessType, selectedTags]);
 
   const loadTypesBusiness = async () => {
     try {
@@ -210,6 +220,29 @@ const CoursesPage = () => {
       }
     } catch (error) {
       console.error('Ошибка загрузки типов бизнеса:', error);
+    }
+  };
+
+  const loadTags = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE_URL}/platform/tags`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        setTags(data.tags);
+      } else {
+        console.error('Ошибка загрузки тегов');
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки тегов:', error);
     }
   };
 
@@ -290,10 +323,11 @@ const CoursesPage = () => {
   };
 
   useEffect(() => {
-    loadCourses(searchQuery, selectedPositionIds, 1, showOnlyFavorites, selectedBusinessType);
+    loadCourses(searchQuery, selectedPositionIds, 1, showOnlyFavorites, selectedBusinessType, selectedTags);
     loadTypesBusiness();
+    loadTags();
     loadPositions(); 
-  }, [searchQuery, selectedPositionIds, showOnlyFavorites, selectedBusinessType]);
+  }, [searchQuery, selectedPositionIds, showOnlyFavorites, selectedBusinessType, selectedTags]);
 
   useEffect(() => {
     setSearchQuery('');
@@ -302,6 +336,14 @@ const CoursesPage = () => {
     setShowOnlyFavorites(false);
     loadCourses('', [], 1, false, '');
   }, [isAvtokratiyaPage]);
+
+  const handleTagClick = (tagId) => {
+    const newSelectedTags = selectedTags.includes(tagId) 
+      ? selectedTags.filter(id => id !== tagId)
+      : [...selectedTags, tagId];
+    
+    setSelectedTags(newSelectedTags);
+  };
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -361,10 +403,13 @@ const CoursesPage = () => {
     if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
       setDropdownOpen(false);
     }
+    if (businessDropdownRef.current && !businessDropdownRef.current.contains(event.target)) {
+      setBusinessDropdownOpen(false);
+    }
   }, []);
 
   useEffect(() => {
-    if (dropdownOpen) {
+    if (dropdownOpen || businessDropdownOpen) {
       document.addEventListener('mousedown', handleClickOutside);
     } else {
       document.removeEventListener('mousedown', handleClickOutside);
@@ -373,7 +418,7 @@ const CoursesPage = () => {
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [dropdownOpen, handleClickOutside]);
+  }, [dropdownOpen, businessDropdownOpen, handleClickOutside]);
 
   const toggleFavorite = useCallback(async (courseId, e) => {
     e.stopPropagation();
@@ -383,7 +428,7 @@ const CoursesPage = () => {
       const token = localStorage.getItem('token');
       const isFavorite = favoriteCourses.includes(courseId);
 
-      const response = await fetch(`${API_BASE_URL}/user/favorites/${courseId}`, {
+      const response = await fetch(`${API_BASE_URL}/user/favorites/courses/${courseId}`, {
         method: isFavorite ? 'DELETE' : 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -492,67 +537,6 @@ const CoursesPage = () => {
               </h1>
             </div>
             <div className='header-right'>
-              <div className="header-actions">
-                <div className="filter-section">
-                  <div className='filter-seacrh-favorite'>
-                    <div className="search-input-wrapper">
-                      <span className="search-prefix"><Icon url='/images/icons/search.svg' width="20px" height="20px"/></span>
-                      <input
-                        type="text"
-                        placeholder="Поиск..."
-                        value={searchQuery}
-                        onChange={handleSearchChange}
-                        className="form-input"
-                      />
-                    </div>
-
-                    {favoriteCourses.length > 0 && (
-                      <div className="favorite-filter">
-                        <button 
-                          className={`favorite-toggle-btn ${showOnlyFavorites ? 'active' : ''}`}
-                          onClick={handleFavoriteFilter}
-                        >
-                          <img 
-                            src="/images/icons/heart_gray.svg" 
-                            alt="Избранное"
-                            className="heart-icon"
-                            width="20" 
-                            height="20"
-                          />
-                          <span>Избранные</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {(positions.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage &&
-                  (
-                    <div className="positions-dropdown-filter" ref={dropdownRef}>
-                      <div className="dropdown">
-                        <button className="dropdown-toggle form-select" onClick={toggleDropdown}>
-                          Должности
-                        </button>
-                        <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`}>
-                          {positions.map((position) => (
-                            <div key={position.id} className="dropdown-item">
-                              <label className="checkbox-label">
-                                <input
-                                  type="checkbox"
-                                  className="checkbox-input"
-                                  checked={selectedPositionIds.includes(position.id)}
-                                  onChange={() => handlePositionCheckboxChange(position.id)}
-                                />
-                                <span className="checkbox-text">{position.ru_name}</span>
-                              </label>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
               <div className="view-toggle">
                 <button 
                   className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
@@ -579,24 +563,117 @@ const CoursesPage = () => {
               </div>
             </div>
           </div>
+          <div className='header-bottom'>
+            <div className="search-input-wrapper">
+              <span className="search-prefix"><Icon url='/images/icons/search.svg' width="20px" height="20px"/></span>
+              <input
+                type="text"
+                placeholder="Поиск..."
+                value={searchQuery}
+                onChange={handleSearchChange}
+                className="form-input"
+              />
+            </div>
+            <div className="filter-section">
+              <div className="favorite-filter">
+                <button 
+                  className={`favorite-toggle-btn ${showOnlyFavorites ? 'active' : ''}`}
+                  onClick={handleFavoriteFilter}
+                >
+                  <img 
+                    src="/images/icons/heart_gray.svg" 
+                    alt="Избранное"
+                    className="heart-icon"
+                    width="20" 
+                    height="17"
+                  />
+                  <span>Избранные</span>
+                </button>
+              </div>
+
+              {(positions.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage &&
+              (
+                <div className="positions-dropdown-filter" ref={dropdownRef}>
+                  <div className="dropdown">
+                    <button className="dropdown-toggle form-select" onClick={toggleDropdown}>
+                      Должности
+                    </button>
+                    <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`}>
+                      {positions.map((position) => (
+                        <div key={position.id} className="dropdown-item">
+                          <label className="checkbox-label">
+                            <input
+                              type="checkbox"
+                              className="checkbox-input"
+                              checked={selectedPositionIds.includes(position.id)}
+                              onChange={() => handlePositionCheckboxChange(position.id)}
+                            />
+                            <span className="checkbox-text">{position.ru_name}</span>
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {types_business.length > 0 && (
+                <div className="positions-dropdown-filter" ref={businessDropdownRef}>
+                  <div className="dropdown">
+                    <button 
+                      className="dropdown-toggle form-select" 
+                      onClick={() => setBusinessDropdownOpen(!businessDropdownOpen)}
+                    >
+                      Тип бизнеса
+                    </button>
+                    <div className={`dropdown-menu ${businessDropdownOpen ? 'show' : ''}`}>
+                      <div className="dropdown-item">
+                        <label className="checkbox-label">
+                          <input
+                            type="radio"
+                            className="radio-input"
+                            checked={selectedBusinessType === ''}
+                            onChange={() => {
+                              handleBusinessTypeChange('');
+                              setBusinessDropdownOpen(false);
+                            }}
+                          />
+                          <span className="checkbox-text">Все</span>
+                        </label>
+                      </div>
+                      {types_business.map((type, index) => (
+                        <div key={index} className="dropdown-item">
+                          <label className="checkbox-label">
+                            <input
+                              type="radio"
+                              className="radio-input"
+                              checked={selectedBusinessType === type.name}
+                              onChange={() => {
+                                handleBusinessTypeChange(type.name);
+                                setBusinessDropdownOpen(false);
+                              }}
+                            />
+                            <span className="checkbox-text">{type.name}</span>
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
-        {types_business.length > 0 && (
-          <div className="business-types-section">
-            <button 
-              className={`business-type-btn ${selectedBusinessType === '' ? 'active' : ''}`}
-              onClick={() => handleBusinessTypeChange('')}
-            >
-              Все
-            </button>
-            
-            {types_business.map((type, index) => (
+        {tags.length > 0 && (
+          <div className="tags-section">
+            {tags.map((tag, index) => (
               <button
                 key={index}
-                className={`business-type-btn ${selectedBusinessType === type.name ? 'active' : ''}`}
-                onClick={() => handleBusinessTypeChange(type.name)}
+                className={`tag-btn ${selectedTags.includes(tag.id) ? 'active' : ''}`}
+                onClick={() => handleTagClick(tag.id)}
               >
-                {type.name}
+                {tag.name}
               </button>
             ))}
           </div>

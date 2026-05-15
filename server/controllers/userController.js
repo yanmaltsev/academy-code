@@ -457,6 +457,238 @@ const removeFavoriteCourse = async (req, res) => {
   }
 };
 
+const getFavoriteMaterials = async (req, res) => {
+  const userId = req.user.id;
+
+  try {
+    const query = `
+      SELECT ufm.id_material 
+      FROM users_favorite_materials ufm
+      WHERE ufm.id_user = $1
+    `;
+
+    const result = await pool.query(query, [userId]);
+    const favoriteMaterials = result.rows.map(row => row.id_material);
+
+    res.json({
+      success: true,
+      favoriteMaterials: favoriteMaterials
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения избранных материалов:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении избранных материалов'
+    });
+  }
+};
+
+// Добавить материал в избранное
+const addFavoriteMaterial = async (req, res) => {
+  const userId = req.user.id;
+  const { materialId } = req.params;
+
+  try {
+    const materialCheck = await pool.query(
+      'SELECT id FROM avtokratiya_materials WHERE id = $1',
+      [materialId]
+    );
+
+    if (materialCheck.rows.length === 0) {
+      return res.status(404).json({
+          success: false,
+          message: 'Материал не найден'
+      });
+    }
+
+    const checkQuery = `
+      SELECT id FROM users_favorite_materials 
+      WHERE id_user = $1 AND id_material = $2
+    `;
+
+    const checkResult = await pool.query(checkQuery, [userId, materialId]);
+
+    if (checkResult.rows.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Материал уже в избранном'
+      });
+    }
+
+    const insertQuery = `
+      INSERT INTO users_favorite_materials (id_user, id_material)
+      VALUES ($1, $2)
+      RETURNING id
+    `;
+
+    await pool.query(insertQuery, [userId, materialId]);
+
+    res.json({
+      success: true,
+      message: 'Материал добавлен в избранное'
+    });
+
+  } catch (error) {
+    console.error('Ошибка добавления материала в избранное:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при добавлении материала в избранное'
+    });
+  }
+};
+
+// Удалить материал из избранного
+const removeFavoriteMaterial = async (req, res) => {
+  const userId = req.user.id;
+  const { materialId } = req.params;
+
+  try {
+    const deleteQuery = `
+      DELETE FROM users_favorite_materials 
+      WHERE id_user = $1 AND id_material = $2
+      RETURNING id
+    `;
+
+    const result = await pool.query(deleteQuery, [userId, materialId]);
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Материал не найден в избранном'
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Материал удален из избранного'
+    });
+
+  } catch (error) {
+    console.error('Ошибка удаления материала из избранного:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при удалении материала из избранного'
+    });
+  }
+};
+
+const getFavoriteLessons = async (req, res) => {
+  const userId = req.user.id;
+
+  try {
+    const query = `
+      SELECT ufl.id_lesson 
+      FROM users_favorite_lessons ufl
+      WHERE ufl.id_user = $1
+    `;
+
+    const result = await pool.query(query, [userId]);
+    const favoriteLessons = result.rows.map(row => row.id_lesson);
+
+    res.json({
+      success: true,
+      favoriteLessons: favoriteLessons
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения избранных уроков:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении избранных уроков'
+    });
+  }
+};
+
+// Добавить урок в избранное
+const addFavoriteLesson = async (req, res) => {
+  const userId = req.user.id;
+  const { lessonId } = req.params;
+
+  try {
+    const lessonCheck = await pool.query(
+      'SELECT id FROM lessons WHERE id = $1',
+      [lessonId]
+    );
+
+    if (lessonCheck.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Урок не найден'
+      });
+    }
+
+    const checkQuery = `
+      SELECT id FROM users_favorite_lessons 
+      WHERE id_user = $1 AND id_lesson = $2
+    `;
+
+    const checkResult = await pool.query(checkQuery, [userId, lessonId]);
+
+    if (checkResult.rows.length > 0) {
+      return res.status(400).json({
+          success: false,
+          message: 'Урок уже в избранном'
+      });
+    }
+
+    const insertQuery = `
+      INSERT INTO users_favorite_lessons (id_user, id_lesson)
+      VALUES ($1, $2)
+      RETURNING id
+    `;
+
+    await pool.query(insertQuery, [userId, lessonId]);
+
+    res.json({
+      success: true,
+      message: 'Урок добавлен в избранное'
+    });
+
+  } catch (error) {
+    console.error('Ошибка добавления урока в избранное:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при добавлении урока в избранное'
+    });
+  }
+};
+
+// Удалить урок из избранного
+const removeFavoriteLesson = async (req, res) => {
+  const userId = req.user.id;
+  const { lessonId } = req.params;
+
+  try {
+    const deleteQuery = `
+      DELETE FROM users_favorite_lessons 
+      WHERE id_user = $1 AND id_lesson = $2
+      RETURNING id
+    `;
+
+    const result = await pool.query(deleteQuery, [userId, lessonId]);
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Урок не найден в избранном'
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Урок удален из избранного'
+    });
+
+  } catch (error) {
+    console.error('Ошибка удаления урока из избранного:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при удалении урока из избранного'
+    });
+  }
+};
+
 const getUserAccess = async (req, res) => {
   const userId = req.user.id;
 
@@ -640,6 +872,12 @@ module.exports = {
   getFavoriteCourses,
   addFavoriteCourse,
   removeFavoriteCourse,
+  getFavoriteMaterials,
+  addFavoriteMaterial,
+  getFavoriteLessons,
+  addFavoriteLesson,
+  removeFavoriteLesson,
+  removeFavoriteMaterial,
   getUserAccess,
   getUserStats,
   uploadAvatar

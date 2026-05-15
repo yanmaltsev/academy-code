@@ -4,6 +4,7 @@ import './LessonPage.css';
 import { API_BASE_URL } from '../../../../api/api';
 import Icon from '../../../../components/UI/Icon/Icon';
 import CourseContent from '../../../../components/CourseContent/CourseContent';
+import LectureContent from '../../../../components/LectureContent/LectureContent';
 import ContentMenuModal from '../../../../components/Modal/AcademyAvtokratiya/ContentMenuModal/ContentMenuModal';
 import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
 import ConfettiEffect from '../../../../components/UI/ConfettiEffect/ConfettiEffect';
@@ -752,7 +753,7 @@ const LessonPage = () => {
                         </div>
                     )}
                 />
-                <div className={lesson.id_category === 1 ? 'content-lesson-course' : 'content-lesson-course not-course'}>
+                <div className={(lesson.id_category === 1 || lesson.id_category === 5) ? 'content-lesson-course' : 'content-lesson-course not-course'}>
                     <div className='content-lesson'>
                         {/* Видео */}
                         {renderLessonContent()}
@@ -907,7 +908,13 @@ const LessonPage = () => {
                         </div>
                     </div>
                     <div className='content-course'>
-                        <CourseContent courseId={course?.id} lessonId={lessonId}/>
+                        <div className='content-course'>
+                            {lesson?.id_category === 5 ? (
+                                <LectureContent lessonId={lessonId} />
+                            ) : (
+                                <CourseContent courseId={course?.id} lessonId={lessonId}/>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>

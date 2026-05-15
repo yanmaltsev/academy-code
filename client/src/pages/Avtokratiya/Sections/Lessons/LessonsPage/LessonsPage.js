@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Icon from '../../../../../components/UI/Icon/Icon';
 import BackNavigation from '../../../../../components/UI/BackNavigation/BackNavigation';
 import LessonsList from '../../../../../components/LessonsList/LessonsList';
+import { API_BASE_URL } from '../../../../../api/api';
 
 const LessonsPage = () => {
     const navigate = useNavigate();
@@ -27,6 +28,12 @@ const LessonsPage = () => {
             window.location.href = "/";
         }
     }
+
+    // Состояния для фильтров
+    const [tags, setTags] = useState([]);
+    const [selectedTags, setSelectedTags] = useState([]);
+    const [favoriteLessons, setFavoriteLessons] = useState([]);
+    const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
 
     // Определяем категорию по текущему пути
     const getCategoryFromPath = () => {
@@ -88,30 +95,142 @@ const LessonsPage = () => {
     const config = getCategoryConfig();
     document.title = config.title + ' | Автократия';
 
+    // Загрузка тегов
+    const loadTags = useCallback(async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`${API_BASE_URL}/platform/tags`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                setTags(data.tags);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки тегов:', error);
+        }
+    }, []);
+
+    // Загрузка избранных уроков
+    const loadFavoriteLessons = useCallback(async () => {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            const response = await fetch(`${API_BASE_URL}/user/favorites/lessons`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    setFavoriteLessons(data.favoriteLessons || []);
+                }
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки избранных уроков:', error);
+        }
+    }, []);
+
+    // Загружаем теги и избранное при монтировании
+    useEffect(() => {
+        loadTags();
+        loadFavoriteLessons();
+    }, []);
+
+    // Сбрасываем фильтры при смене категории
+    useEffect(() => {
+        setSelectedTags([]);
+        setShowOnlyFavorites(false);
+    }, [location.pathname]);
+
     const handleBack = () => {
         navigate('/avtokratiya');
+    };
+
+    const handleTagClick = (tagId) => {
+        setSelectedTags(prev => 
+            prev.includes(tagId) 
+                ? prev.filter(id => id !== tagId)
+                : [...prev, tagId]
+        );
+    };
+
+    const handleFavoriteFilter = () => {
+        setShowOnlyFavorites(prev => !prev);
+    };
+
+    // Обновление избранных после действий в LessonsList
+    const handleFavoritesUpdate = (updatedFavorites) => {
+        setFavoriteLessons(updatedFavorites);
     };
 
     return (
         <div className="page">
             <div className="container">
-                <BackNavigation 
-                    text="Назад"
-                    onClick={handleBack}
-                />
                 <div className="header-page">
+                    <div className='back-section' onClick={handleBack}>
+                        <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                        <span className="back-navigation__text">Назад</span>
+                    </div>
                     <div className='header-top'>
                         <div className="header-left">
                             <Icon url={config.icon} width="42px" height="42px"/>
                             <h1 className="h1">{config.title}</h1>
                         </div>
+                        <div className='header-right'>
+                            <div className="lessons-filters">
+                                <div className="favorite-filter">
+                                    <button 
+                                        className={`favorite-toggle-btn ${showOnlyFavorites ? 'active' : ''}`}
+                                        onClick={handleFavoriteFilter}
+                                    >
+                                        <img 
+                                            src="/images/icons/heart_gray.svg" 
+                                            alt="Избранное"
+                                            className="heart-icon"
+                                            width="20" 
+                                            height="17"
+                                        />
+                                        <span>Избранные</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
+
+                {tags.length > 0 && (
+                    <div className="tags-section">
+                        {tags.map((tag) => (
+                            <button
+                                key={tag.id}
+                                className={`tag-btn ${selectedTags.includes(tag.id) ? 'active' : ''}`}
+                                onClick={() => handleTagClick(tag.id)}
+                            >
+                                {tag.name}
+                            </button>
+                        ))}
+                    </div>
+                )}
 
                 <LessonsList 
                     categoryId={config.categoryId}
                     categoryName={config.categoryName}
                     basePath={config.basePath}
+                    selectedTags={selectedTags}
+                    showOnlyFavorites={showOnlyFavorites}
+                    onFavoritesUpdate={handleFavoritesUpdate}
                 />
             </div>
         </div>

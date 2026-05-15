@@ -202,8 +202,8 @@
   align-items: center;
 }
 
-.filter-section .search-input-wrapper > input{
-  width: 280px;
+.search-input-wrapper > input{
+  width: 360px;
 }
 
 .filter-section .filter-seacrh-favorite{
@@ -211,7 +211,7 @@
   gap: 10px;
 }
 
-.business-types-section{
+.tags-section{
   background: var(--bg-white);
   padding: 15px 30px;
   border-radius: 20px;
@@ -221,13 +221,17 @@
   overflow-x: auto;
 }
 
-.business-types-section::-webkit-scrollbar {
+.header-page:has(.filter-section){
+  gap: 10px;
+}
+
+.tags-section::-webkit-scrollbar {
   display: none;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
-.business-type-btn{
+.tag-btn{
   background-color: var(--bg-white);
   border: 1px solid #DEE1E8;
   padding: 12px 20px;
@@ -239,7 +243,7 @@
   white-space: nowrap;
 }
 
-.business-type-btn.active,
+.tag-btn.active,
 .favorite-toggle-btn.active {
   color: var(--text-white);
   background-color: #DDA000;
@@ -276,6 +280,7 @@
   border-radius: 50px;
   border: 1px solid var(--border-color);
   cursor: pointer;
+  font-family: var(--font-family);;
 }
 
 .favorite-toggle-btn.active .heart-icon {
@@ -283,7 +288,7 @@
 }
 
 .positions-dropdown-filter .dropdown-toggle {
-  width: 160px;
+  width: auto;
   text-align: left;
   cursor: pointer;
   background-color: white;
@@ -297,13 +302,16 @@
   align-items: center;
   justify-content: space-between;
   color: var(--text-dark);
+  gap: 10px;
 }
 
 .positions-dropdown-filter .dropdown-toggle::after {
   content: "";
   float: right;
   width: 12px;
+  min-width: 12px;
   height: 6px;
+  min-height: 6px;
   background-image: url("data:image/svg+xml,%3Csvg width='12' height='7' viewBox='0 0 12 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%234A4B4C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-position: center;
 }
@@ -354,14 +362,18 @@
     align-items: normal;
   }
 
+  .header-bottom:has(.filter-section){
+    flex-direction: column;
+    gap: 10px;
+  }
+
   .courses-grid, .courses-grid.list, .right-panel.expanded .courses-grid.grid{
     grid-template-columns: repeat(2, 1fr);
   }
 
   .filter-section{
-    flex-direction: column;
     align-items: start;
-    gap: 10px;
+    gap: 5px;
     width: 100%;
   }
 
@@ -372,42 +384,40 @@
     width: 100%;
   }
 
-  .filter-section > .filter-seacrh-favorite > .favorite-filter .favorite-toggle-btn span {
+  .filter-section > .favorite-filter .favorite-toggle-btn span {
     display: none;
   }
 
-  .filter-section .search-input-wrapper > input{
+  .search-input-wrapper > input{
     width: 100%;
   }
 
-  .positions-dropdown-filter,
-  .positions-dropdown-filter .dropdown-toggle,
   .positions-dropdown-filter .dropdown-menu.show{
     width: 100%;
   }
 
+  .positions-dropdown-filter,
+  .positions-dropdown-filter .dropdown-toggle{
+    width: 100%;
+  }
+
+  .positions-dropdown-filter .dropdown-toggle{
+    gap: 5px;
+    padding: 10px 15px;
+  }
+
   .favorite-toggle-btn{
-    padding: 14px;
+    padding: 10px;
   }
 
   .search-input-wrapper{
     width: 100%;
   }
 
-  .business-types-section{
+  .tags-section{
     background: transparent;
     padding: 0px;
     border: none;
-  }
-
-  .business-types-section button:nth-child(2) {
-    font-size: 0;
-    display: flex;
-  }
-
-  .business-types-section > .business-type-btn:nth-child(2)::after {
-    content: 'Магазины';
-    font-size: 14px;
   }
 
   .courses-grid{
@@ -422,6 +432,11 @@
   .courses-grid .course-header > .course-title-row {
     -webkit-line-clamp: 2;
   }
+
+  .positions-dropdown-filter .checkbox-text{
+    font-size: 14px;
+    line-height: 20px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -434,10 +449,14 @@
     align-items: normal;
   }
 
-  .filter-section{
+  .header-bottom:has(.filter-section){
     flex-direction: column;
-    align-items: start;
     gap: 10px;
+  }
+
+  .filter-section{
+    align-items: start;
+    gap: 5px;
     width: 100%;
   }
 
@@ -448,42 +467,46 @@
     width: 100%;
   }
 
-  .filter-section > .filter-seacrh-favorite > .favorite-filter .favorite-toggle-btn span {
+  .filter-section > .favorite-filter .favorite-toggle-btn span {
     display: none;
   }
 
-  .filter-section .search-input-wrapper > input{
+  .search-input-wrapper > input{
     width: 100%;
+  }
+
+  .positions-dropdown-filter .dropdown-menu.show{
+    width: 200px;
+
+    .dropdown-item{
+      padding: 4px 12px;
+    }
   }
 
   .positions-dropdown-filter,
-  .positions-dropdown-filter .dropdown-toggle,
-  .positions-dropdown-filter .dropdown-menu.show{
+  .positions-dropdown-filter .dropdown-toggle{
     width: 100%;
   }
 
+  .positions-dropdown-filter .dropdown-toggle{
+    font-size: 14px;
+    line-height: 20px;
+    gap: 5px;
+    padding: 10px 15px;
+  }
+
   .favorite-toggle-btn{
-    padding: 14px;
+    padding: 10px;
   }
 
   .search-input-wrapper{
     width: 100%;
   }
 
-  .business-types-section{
+  .tags-section{
     background: transparent;
     padding: 0px;
     border: none;
-  }
-
-  .business-types-section button:nth-child(2) {
-    font-size: 0;
-    display: flex;
-  }
-
-  .business-types-section > .business-type-btn:nth-child(2)::after {
-    content: 'Магазины';
-    font-size: 14px;
   }
 
   .courses-grid{
@@ -559,5 +582,10 @@
     min-width: 0;
     white-space: nowrap;
     justify-content: center;
+  }
+
+  .positions-dropdown-filter .checkbox-text{
+    font-size: 14px;
+    line-height: 20px;
   }
 }

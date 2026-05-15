@@ -536,6 +536,16 @@ body {
   background-color: #F4F5F7;
 }
 
+.back-section{
+  display: flex;
+  gap: 13px;
+  color: #2E2E2E;
+  font-size: 14px;
+  line-height: 20px;
+  align-items: center;
+  cursor: pointer;
+}
+
 @media (min-width: 768px) and (max-width: 1024px) {
   .container {
     margin: 0 20px;

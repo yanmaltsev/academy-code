@@ -48,6 +48,7 @@
                     line-height: 20px;
                     background-color: #EDEEF0;
                     border-radius: 10px;
+                    height: fit-content;
                 }
             }
 

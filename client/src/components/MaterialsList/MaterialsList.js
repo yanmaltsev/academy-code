@@ -7,10 +7,20 @@ import Pagination from '../UI/Pagination/Pagination';
 
 const ITEMS_PER_PAGE = 10;
 
-const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
+const MaterialsList = ({ 
+    categoryId, 
+    categoryName, 
+    basePath, 
+    icon, 
+    selectedTags = [], 
+    showOnlyFavorites = false,
+    onFavoritesUpdate 
+}) => {
     const navigate = useNavigate();
     const [materials, setMaterials] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [favoriteMaterials, setFavoriteMaterials] = useState([]);
+    const [loadingFavorites, setLoadingFavorites] = useState(new Set()); // Храним id материалов, которые сейчас обновляются
     const [pagination, setPagination] = useState({
         currentPage: 1,
         totalPages: 1,
@@ -41,6 +51,32 @@ const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
         return `${day} ${month} ${year}`;
     };
 
+    // Загрузка избранных материалов
+    const loadFavoriteMaterials = useCallback(async () => {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            const response = await fetch(`${API_BASE_URL}/user/favorites/materials`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    setFavoriteMaterials(data.favoriteMaterials || []);
+                }
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки избранных материалов:', error);
+        }
+    }, []);
+
+    // Загрузка материалов с учетом фильтров
     const loadMaterials = useCallback(async (page = 1) => {
         try {
             setLoading(true);
@@ -49,6 +85,14 @@ const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
             let url = `${API_BASE_URL}/materials?page=${page}&limit=${ITEMS_PER_PAGE}`;
             if (categoryId) {
                 url += `&category=${categoryId}`;
+            }
+            if (showOnlyFavorites) {
+                url += `&favorites=true`;
+            }
+            if (selectedTags && selectedTags.length > 0) {
+                selectedTags.forEach(tagId => {
+                    url += `&tags=${tagId}`;
+                });
             }
             
             const response = await fetch(url, {
@@ -78,13 +122,84 @@ const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
         } finally {
             setLoading(false);
         }
-    }, [categoryId]);
+    }, [categoryId, showOnlyFavorites, selectedTags]);
 
-    // Загружаем материалы при изменении категории или страницы
+    // Загружаем материалы при изменении зависимостей
+    useEffect(() => {
+        loadFavoriteMaterials();
+    }, []);
+
     useEffect(() => {
         loadMaterials(1);
-    }, [categoryId]);
+    }, [categoryId, showOnlyFavorites, selectedTags]);
 
+    // Переключение избранного для материала (без перезагрузки списка)
+    const toggleFavorite = useCallback(async (materialId, e) => {
+        e.stopPropagation();
+        
+        // Оптимистичное обновление UI
+        const isFavorite = favoriteMaterials.includes(materialId);
+        
+        // Добавляем id в загрузку
+        setLoadingFavorites(prev => new Set([...prev, materialId]));
+        
+        // Оптимистично обновляем состояние избранного
+        let updatedFavorites;
+        if (isFavorite) {
+            updatedFavorites = favoriteMaterials.filter(id => id !== materialId);
+        } else {
+            updatedFavorites = [...favoriteMaterials, materialId];
+        }
+        setFavoriteMaterials(updatedFavorites);
+        
+        // Уведомляем родительский компонент об изменении избранных
+        if (onFavoritesUpdate) {
+            onFavoritesUpdate(updatedFavorites);
+        }
+        
+        try {
+            const token = localStorage.getItem('token');
+            
+            const response = await fetch(`${API_BASE_URL}/user/favorites/materials/${materialId}`, {
+                method: isFavorite ? 'DELETE' : 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                // Если запрос не удался, откатываем изменения
+                setFavoriteMaterials(favoriteMaterials);
+                if (onFavoritesUpdate) {
+                    onFavoritesUpdate(favoriteMaterials);
+                }
+                console.error('Ошибка обновления избранного');
+            }
+        } catch (error) {
+            // При ошибке откатываем изменения
+            setFavoriteMaterials(favoriteMaterials);
+            if (onFavoritesUpdate) {
+                onFavoritesUpdate(favoriteMaterials);
+            }
+            console.error('Ошибка обновления избранного:', error);
+        } finally {
+            // Убираем id из загрузки
+            setLoadingFavorites(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(materialId);
+                return newSet;
+            });
+            
+            // Если включен фильтр "только избранные" и мы удалили материал из избранного,
+            // перезагружаем список чтобы убрать материал
+            if (showOnlyFavorites && isFavorite) {
+                loadMaterials(pagination.currentPage);
+            }
+        }
+    }, [favoriteMaterials, showOnlyFavorites, pagination.currentPage, loadMaterials, onFavoritesUpdate]);
+
+    // Обработчик клика по карточке
     const handleCardClick = (material) => {
         if (material.disabled) {
             alert('Этот материал доступен только по подписке. Оформите подписку для полного доступа.');
@@ -93,28 +208,49 @@ const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
         navigate(`${basePath}/${material.id}`);
     };
 
+    // Обработчик изменения страницы
     const handlePageChange = (page) => {
         loadMaterials(page);
-        // Прокрутка к началу списка
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Функция проверки: является ли урок новым (дата не старше 10 дней)
-    const isLessonNew = (dateString) => {
+    // Функция проверки: является ли материал новым (дата не старше 10 дней)
+    const isMaterialNew = (dateString) => {
         if (!dateString) return false;
         
-        const lessonDate = new Date(dateString);
+        const materialDate = new Date(dateString);
         const currentDate = new Date();
         
-        // Обнуляем время для корректного сравнения только по датам
-        lessonDate.setHours(0, 0, 0, 0);
+        materialDate.setHours(0, 0, 0, 0);
         currentDate.setHours(0, 0, 0, 0);
         
-        const diffTime = currentDate - lessonDate;
+        const diffTime = currentDate - materialDate;
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         
-        // Если разница в днях от 0 до 10 включительно — показываем метку "Новое"
         return diffDays >= 0 && diffDays <= 10;
+    };
+
+    // Компонент сердечка избранного
+    const FavoriteHeart = ({ materialId }) => {
+        const isFavorite = favoriteMaterials.includes(materialId);
+        const isLoading = loadingFavorites.has(materialId);
+        
+        return (
+            <button 
+                className={`favorite-heart ${isFavorite ? 'active' : ''}`}
+                onClick={(e) => toggleFavorite(materialId, e)}
+                disabled={isLoading}
+                aria-label={isFavorite ? 'Удалить из избранного' : 'Добавить в избранное'}
+            >
+                <img 
+                    src={`/images/icons/${isFavorite ? 'favorite_active' : 'favorite_gray'}.svg`}
+                    alt={isFavorite ? 'В избранном' : 'Добавить в избранное'}
+                    width="36"
+                    height="36"
+                    className="favorite-icon"
+                />
+            </button>
+        );
     };
 
     if (loading) {
@@ -144,12 +280,16 @@ const MaterialsList = ({ categoryId, categoryName, basePath, icon }) => {
                     >
                         <div className="material-image-container">
                             <Icon url={icon} width={60} height={60}/>
+                            {isMaterialNew(material.date) && (
+                                <div className="material-new-badge">Новое</div>
+                            )}
                         </div>
                         <div className='material-item-information'>
                             <div className="material-item-action">
                                 <div className="material-category">
                                     {categoryName || 'Материал'}
                                 </div>
+                                <FavoriteHeart materialId={material.id} />
                             </div>
                             <div className="material-name">{material.name}</div>
                             <div className="material-description">{material.description}</div>

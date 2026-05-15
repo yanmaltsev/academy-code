@@ -6,10 +6,19 @@ import Pagination from '../UI/Pagination/Pagination';
 
 const ITEMS_PER_PAGE = 10;
 
-const LessonsList = ({ categoryId, categoryName, basePath }) => {
+const LessonsList = ({ 
+    categoryId, 
+    categoryName, 
+    basePath, 
+    selectedTags = [], 
+    showOnlyFavorites = false,
+    onFavoritesUpdate 
+}) => {
     const navigate = useNavigate();
     const [lessons, setLessons] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [favoriteLessons, setFavoriteLessons] = useState([]);
+    const [loadingFavorites, setLoadingFavorites] = useState(new Set());
     const [pagination, setPagination] = useState({
         currentPage: 1,
         totalPages: 1,
@@ -49,26 +58,57 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
         const lessonDate = new Date(dateString);
         const currentDate = new Date();
         
-        // Обнуляем время для корректного сравнения только по датам
         lessonDate.setHours(0, 0, 0, 0);
         currentDate.setHours(0, 0, 0, 0);
         
         const diffTime = currentDate - lessonDate;
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         
-        // Если разница в днях от 0 до 10 включительно — показываем метку "Новое"
         return diffDays >= 0 && diffDays <= 10;
     };
 
+    // Загрузка избранных уроков
+    const loadFavoriteLessons = useCallback(async () => {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            const response = await fetch(`${API_BASE_URL}/user/favorites/lessons`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    setFavoriteLessons(data.favoriteLessons || []);
+                }
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки избранных уроков:', error);
+        }
+    }, []);
+
+    // Загрузка уроков с учетом фильтров
     const loadLessons = useCallback(async (page = 1) => {
         try {
             setLoading(true);
             const token = localStorage.getItem('token');
             
-            // Формируем URL с категорией и пагинацией
             let url = `${API_BASE_URL}/lessons?page=${page}&limit=${ITEMS_PER_PAGE}`;
             if (categoryId) {
                 url += `&category=${categoryId}`;
+            }
+            if (showOnlyFavorites) {
+                url += `&favorites=true`;
+            }
+            if (selectedTags && selectedTags.length > 0) {
+                selectedTags.forEach(tagId => {
+                    url += `&tags=${tagId}`;
+                });
             }
             
             const response = await fetch(url, {
@@ -98,12 +138,82 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
         } finally {
             setLoading(false);
         }
-    }, [categoryId]);
+    }, [categoryId, showOnlyFavorites, selectedTags]);
 
-    // Загружаем уроки при изменении категории
+    // Загружаем избранное при монтировании
+    useEffect(() => {
+        loadFavoriteLessons();
+    }, []);
+
+    // Загружаем уроки при изменении зависимостей
     useEffect(() => {
         loadLessons(1);
-    }, [categoryId, loadLessons]);
+    }, [categoryId, showOnlyFavorites, selectedTags]);
+
+    // Переключение избранного для урока (без перезагрузки списка)
+    const toggleFavorite = useCallback(async (lessonId, e) => {
+        e.stopPropagation();
+        
+        const isFavorite = favoriteLessons.includes(lessonId);
+        
+        // Добавляем id в загрузку
+        setLoadingFavorites(prev => new Set([...prev, lessonId]));
+        
+        // Оптимистично обновляем состояние избранного
+        let updatedFavorites;
+        if (isFavorite) {
+            updatedFavorites = favoriteLessons.filter(id => id !== lessonId);
+        } else {
+            updatedFavorites = [...favoriteLessons, lessonId];
+        }
+        setFavoriteLessons(updatedFavorites);
+        
+        // Уведомляем родительский компонент об изменении избранных
+        if (onFavoritesUpdate) {
+            onFavoritesUpdate(updatedFavorites);
+        }
+        
+        try {
+            const token = localStorage.getItem('token');
+            
+            const response = await fetch(`${API_BASE_URL}/user/favorites/lessons/${lessonId}`, {
+                method: isFavorite ? 'DELETE' : 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                // Если запрос не удался, откатываем изменения
+                setFavoriteLessons(favoriteLessons);
+                if (onFavoritesUpdate) {
+                    onFavoritesUpdate(favoriteLessons);
+                }
+                console.error('Ошибка обновления избранного');
+            }
+        } catch (error) {
+            // При ошибке откатываем изменения
+            setFavoriteLessons(favoriteLessons);
+            if (onFavoritesUpdate) {
+                onFavoritesUpdate(favoriteLessons);
+            }
+            console.error('Ошибка обновления избранного:', error);
+        } finally {
+            // Убираем id из загрузки
+            setLoadingFavorites(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(lessonId);
+                return newSet;
+            });
+            
+            // Если включен фильтр "только избранные" и мы удалили урок из избранного,
+            // перезагружаем список чтобы убрать урок
+            if (showOnlyFavorites && isFavorite) {
+                loadLessons(pagination.currentPage);
+            }
+        }
+    }, [favoriteLessons, showOnlyFavorites, pagination.currentPage, loadLessons, onFavoritesUpdate]);
 
     const handleCardClick = (lesson) => {
         if (lesson.disabled) {
@@ -116,6 +226,29 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
     const handlePageChange = (page) => {
         loadLessons(page);
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Компонент сердечка избранного
+    const FavoriteHeart = ({ lessonId }) => {
+        const isFavorite = favoriteLessons.includes(lessonId);
+        const isLoading = loadingFavorites.has(lessonId);
+        
+        return (
+            <button 
+                className={`favorite-heart ${isFavorite ? 'active' : ''}`}
+                onClick={(e) => toggleFavorite(lessonId, e)}
+                disabled={isLoading}
+                aria-label={isFavorite ? 'Удалить из избранного' : 'Добавить в избранное'}
+            >
+                <img 
+                    src={`/images/icons/${isFavorite ? 'favorite_active' : 'favorite_gray'}.svg`}
+                    alt={isFavorite ? 'В избранном' : 'Добавить в избранное'}
+                    width="36"
+                    height="36"
+                    className="favorite-icon"
+                />
+            </button>
+        );
     };
 
     if (loading) {
@@ -161,6 +294,7 @@ const LessonsList = ({ categoryId, categoryName, basePath }) => {
                                 <div className="lesson-category">
                                     {categoryName || 'Урок'}
                                 </div>
+                                <FavoriteHeart lessonId={lesson.id} />
                             </div>
                             <div className="lesson-name">{lesson.name}</div>
                             <div className="lesson-description">{lesson.description}</div>

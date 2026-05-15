@@ -339,13 +339,175 @@ const recordLessonProgress = async (req, res) => {
 const getLessons = async (req, res) => {
     try {
         const userId = req.user.id;
-        const { category, page = 1, limit = 10 } = req.query;
+        const { category, page = 1, limit = 10, favorites = 'false', tags } = req.query;
         const offset = (parseInt(page) - 1) * parseInt(limit);
+        const showOnlyFavorites = favorites === 'true';
         
         // Проверяем доступ
         const hasAccess = await checkUserAccess(userId);
         
-        // Получаем общее количество материалов для категории
+        // Получаем избранные уроки пользователя
+        let favoriteLessonIds = [];
+        if (showOnlyFavorites) {
+            const favResult = await pool.query(
+                `SELECT id_lesson FROM users_favorite_lessons WHERE id_user = $1`,
+                [userId]
+            );
+            favoriteLessonIds = favResult.rows.map(row => row.id_lesson);
+            
+            if (favoriteLessonIds.length === 0) {
+                return res.json({
+                    success: true,
+                    lessons: [],
+                    has_access: hasAccess,
+                    pagination: {
+                        currentPage: parseInt(page),
+                        totalPages: 0,
+                        totalItems: 0,
+                        itemsPerPage: parseInt(limit),
+                        hasNextPage: false,
+                        hasPrevPage: false
+                    }
+                });
+            }
+        }
+        
+        // Особый случай для категории 5 - группировка по названию и автору
+        if (category === '5') {
+            let countQuery = `
+                SELECT COUNT(*) as total
+                FROM (
+                    SELECT DISTINCT ON (l.name, l.id_author, COALESCE(l.description, '')) l.id
+                    FROM lessons l
+                    WHERE l.id_category = 5
+            `;
+            let countParams = [];
+            let countParamCounter = 1;
+            
+            // Добавляем фильтр по избранным
+            if (showOnlyFavorites && favoriteLessonIds.length > 0) {
+                countQuery += ` AND l.id = ANY($${countParamCounter})`;
+                countParams.push(favoriteLessonIds);
+                countParamCounter++;
+            }
+            
+            // Добавляем фильтр по тегам
+            if (tags) {
+                const tagIds = Array.isArray(tags) ? tags : [tags];
+                if (tagIds.length > 0) {
+                    countQuery += ` AND EXISTS (
+                        SELECT 1 FROM lessons_hashtags lh
+                        WHERE lh.id_lesson = l.id AND lh.id_hashtag = ANY($${countParamCounter})
+                    )`;
+                    countParams.push(tagIds);
+                    countParamCounter++;
+                }
+            }
+            
+            countQuery += `) as grouped_lessons`;
+            
+            const countResult = await pool.query(countQuery, countParams);
+            const totalCount = parseInt(countResult.rows[0]?.total) || 0;
+            
+            let query = `
+                SELECT DISTINCT ON (l.name, l.id_author, COALESCE(l.description, ''))
+                    l.id, 
+                    l.name, 
+                    l.description, 
+                    l.date,
+                    l.id_author,
+                    u.name as author_name,
+                    u.surname as author_surname,
+                    COALESCE(
+                        (
+                            SELECT ARRAY_AGG(h.name ORDER BY h.number)
+                            FROM lessons_hashtags lh
+                            JOIN hashtags h ON lh.id_hashtag = h.id
+                            WHERE lh.id_lesson = l.id
+                        ),
+                        '{}'
+                    ) as hashtags
+                FROM lessons l
+                LEFT JOIN users u ON l.id_author = u.id
+                WHERE l.id_category = 5
+            `;
+            
+            let queryParams = [];
+            let paramCounter = 1;
+            
+            // Добавляем фильтр по избранным
+            if (showOnlyFavorites && favoriteLessonIds.length > 0) {
+                query += ` AND l.id = ANY($${paramCounter})`;
+                queryParams.push(favoriteLessonIds);
+                paramCounter++;
+            }
+            
+            // Добавляем фильтр по тегам
+            if (tags) {
+                const tagIds = Array.isArray(tags) ? tags : [tags];
+                if (tagIds.length > 0) {
+                    query += ` AND EXISTS (
+                        SELECT 1 FROM lessons_hashtags lh
+                        WHERE lh.id_lesson = l.id AND lh.id_hashtag = ANY($${paramCounter})
+                    )`;
+                    queryParams.push(tagIds);
+                    paramCounter++;
+                }
+            }
+            
+            query += ` ORDER BY l.name, l.id_author, COALESCE(l.description, ''), l.date ASC`;
+
+            const sortOrder = hasAccess ? 'DESC' : 'ASC';
+            query = `
+                SELECT * FROM (${query}) as grouped_lessons
+                ORDER BY date ${sortOrder}
+            `;
+            
+            query += ` LIMIT $${paramCounter} OFFSET $${paramCounter + 1}`;
+            queryParams.push(parseInt(limit), offset);
+            
+            const result = await pool.query(query, queryParams);
+            
+            // Добавляем флаг disabled
+            let lessonsWithDisabled = result.rows;
+            
+            if (!hasAccess) {
+                const globalStartIndex = offset;
+                
+                lessonsWithDisabled = result.rows.map((lesson, index) => {
+                    const globalIndex = globalStartIndex + index;
+                    const isFirstGlobal = globalIndex === 0;
+                    
+                    return {
+                        ...lesson,
+                        disabled: !isFirstGlobal
+                    };
+                });
+            } else {
+                lessonsWithDisabled = result.rows.map(lesson => ({
+                    ...lesson,
+                    disabled: false
+                }));
+            }
+            
+            const totalPages = Math.ceil(totalCount / parseInt(limit));
+
+            return res.json({
+                success: true,
+                lessons: lessonsWithDisabled,
+                has_access: hasAccess,
+                pagination: {
+                    currentPage: parseInt(page),
+                    totalPages: totalPages,
+                    totalItems: totalCount,
+                    itemsPerPage: parseInt(limit),
+                    hasNextPage: parseInt(page) < totalPages,
+                    hasPrevPage: parseInt(page) > 1
+                }
+            });
+        }
+        
+        // Стандартная логика для остальных категорий
         let countQuery = `
             SELECT COUNT(*) as total
             FROM lessons
@@ -358,6 +520,26 @@ const getLessons = async (req, res) => {
             countQuery += ` AND id_category = $${countParamCounter}`;
             countParams.push(category);
             countParamCounter++;
+        }
+        
+        // Добавляем фильтр по избранным
+        if (showOnlyFavorites && favoriteLessonIds.length > 0) {
+            countQuery += ` AND id = ANY($${countParamCounter})`;
+            countParams.push(favoriteLessonIds);
+            countParamCounter++;
+        }
+        
+        // Добавляем фильтр по тегам
+        if (tags) {
+            const tagIds = Array.isArray(tags) ? tags : [tags];
+            if (tagIds.length > 0) {
+                countQuery += ` AND EXISTS (
+                    SELECT 1 FROM lessons_hashtags lh
+                    WHERE lh.id_lesson = lessons.id AND lh.id_hashtag = ANY($${countParamCounter})
+                )`;
+                countParams.push(tagIds);
+                countParamCounter++;
+            }
         }
         
         const countResult = await pool.query(countQuery, countParams);
@@ -391,7 +573,26 @@ const getLessons = async (req, res) => {
             paramCounter++;
         }
         
-        // Определяем порядок сортировки
+        // Добавляем фильтр по избранным
+        if (showOnlyFavorites && favoriteLessonIds.length > 0) {
+            query += ` AND id = ANY($${paramCounter})`;
+            queryParams.push(favoriteLessonIds);
+            paramCounter++;
+        }
+        
+        // Добавляем фильтр по тегам
+        if (tags) {
+            const tagIds = Array.isArray(tags) ? tags : [tags];
+            if (tagIds.length > 0) {
+                query += ` AND EXISTS (
+                    SELECT 1 FROM lessons_hashtags lh
+                    WHERE lh.id_lesson = l.id AND lh.id_hashtag = ANY($${paramCounter})
+                )`;
+                queryParams.push(tagIds);
+                paramCounter++;
+            }
+        }
+        
         const sortOrder = hasAccess ? 'DESC' : 'ASC';
         
         query += ` ORDER BY date ${sortOrder} LIMIT $${paramCounter} OFFSET $${paramCounter + 1}`;
@@ -399,21 +600,18 @@ const getLessons = async (req, res) => {
         
         const result = await pool.query(query, queryParams);
         
-        // Добавляем флаг disabled для материалов (если нет доступа)
         let lessonsWithDisabled = result.rows;
         
         if (!hasAccess) {
-            // Вычисляем глобальный индекс первого элемента на текущей странице
             const globalStartIndex = offset;
             
             lessonsWithDisabled = result.rows.map((lesson, index) => {
                 const globalIndex = globalStartIndex + index;
-                // Только первый элемент в общем списке (глобальный индекс = 0) доступен
                 const isFirstGlobal = globalIndex === 0;
                 
                 return {
                     ...lesson,
-                    disabled: !isFirstGlobal // true для всех, кроме самого первого материала
+                    disabled: !isFirstGlobal
                 };
             });
         } else {
@@ -440,10 +638,99 @@ const getLessons = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Ошибка получения материалов:', error);
+        console.error('Ошибка получения уроков:', error);
         res.status(500).json({
             success: false,
-            message: 'Ошибка сервера при получении материалов'
+            message: 'Ошибка сервера при получении уроков'
+        });
+    }
+};
+
+const getLectures = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const { lessonId } = req.params;
+        
+        if (!lessonId) {
+            return res.status(400).json({
+                success: false,
+                message: 'Не указан ID лекции'
+            });
+        }
+        
+        // Сначала получаем информацию о текущей лекции (название, описание, автор)
+        const currentLessonQuery = `
+            SELECT 
+                l.name,
+                l.description,
+                l.id_author
+            FROM lessons l
+            WHERE l.id = $1 AND l.id_category = 5
+        `;
+        
+        const currentLessonResult = await pool.query(currentLessonQuery, [lessonId]);
+        
+        if (currentLessonResult.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Лекция не найдена'
+            });
+        }
+        
+        const currentLesson = currentLessonResult.rows[0];
+        
+        // Получаем все лекции с таким же названием, описанием и автором, сортированные по дате
+        const query = `
+            SELECT 
+                l.id,
+                l.name,
+                l.date,
+                l.id_author,
+                u.name as author_name,
+                u.surname as author_surname,
+                CONCAT(u.name, ' ', u.surname) as author,
+                l.duration,
+                EXISTS (
+                    SELECT 1 
+                    FROM users_lessons ul 
+                    WHERE ul.id_lesson = l.id 
+                    AND ul.id_user = $1 
+                    AND ul.datetime IS NOT NULL
+                ) as completed
+            FROM lessons l
+            LEFT JOIN users u ON l.id_author = u.id
+            WHERE l.id_category = 5 
+                AND l.name = $2 
+                AND COALESCE(l.description, '') = COALESCE($3, '')
+                AND l.id_author = $4
+            ORDER BY l.date ASC
+        `;
+        
+        const result = await pool.query(query, [
+            userId,
+            currentLesson.name,
+            currentLesson.description || '',
+            currentLesson.id_author
+        ]);
+        
+        // Преобразуем duration из формата HH:MM:SS в объект
+        const lectures = result.rows.map(lecture => {            
+            return {
+                ...lecture,
+                duration: lecture.duration
+            };
+        });
+        
+        res.json({
+            success: true,
+            lectures: lectures
+        });
+        
+    } catch (error) {
+        console.error('Ошибка получения лекций:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Ошибка сервера при получении лекций'
         });
     }
 };
@@ -453,5 +740,6 @@ module.exports = {
   getLesson,
   recordLessonProgress,
   getFile,
-  getLessons
+  getLessons,
+  getLectures
 };

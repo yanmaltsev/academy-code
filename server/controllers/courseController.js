@@ -2,7 +2,7 @@ const pool = require('../config/database');
 const { checkUserAccess } = require('../utils/accessCheck');
 
 const getCourses = async (req, res) => {
-  const { search, positions, positionFilter, page = 1, limit = 12, favorites = 'false', businessType } = req.query;
+  const { search, positions, positionFilter, page = 1, limit = 12, favorites = 'false', businessType, tags } = req.query;
   const userId = req.user.id;
   const offset = (parseInt(page) - 1) * parseInt(limit);
   const showOnlyFavorites = favorites === 'true';
@@ -246,6 +246,18 @@ const getCourses = async (req, res) => {
         paramCounter++;
       }
 
+      if (tags && tags.length > 0) {
+        const tagIds = Array.isArray(tags) ? tags : [tags];
+        const condition = ` AND EXISTS (
+          SELECT 1 FROM courses_hashtags ch
+          WHERE ch.id_course = c.id AND ch.id_hashtag = ANY($${paramCounter})
+        )`;
+        baseQuery += condition;
+        baseCountQuery += condition;
+        queryParams.push(tagIds);
+        paramCounter++;
+      }
+
       // Добавляем условие избранного
       if (showOnlyFavorites && favoriteCourseIds.length > 0) {
         const favCondition = ` AND c.id = ANY($${paramCounter})`;
@@ -458,6 +470,19 @@ const getCourses = async (req, res) => {
         baseCountQuery += condition;
         queryParams.push(businessType);
         countParams.push(businessType);
+        countParamCounter++;
+      }
+
+      if (tags && tags.length > 0) {
+        const tagIds = Array.isArray(tags) ? tags : [tags];
+        const condition = ` AND EXISTS (
+          SELECT 1 FROM courses_hashtags ch
+          WHERE ch.id_course = c.id AND ch.id_hashtag = ANY($${countParamCounter})
+        )`;
+        baseQuery += condition;
+        baseCountQuery += condition;
+        queryParams.push(tagIds);
+        countParams.push(tagIds);
         countParamCounter++;
       }
 

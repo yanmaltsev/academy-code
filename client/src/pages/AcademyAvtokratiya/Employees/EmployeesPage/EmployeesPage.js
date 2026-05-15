@@ -387,8 +387,8 @@ const EmployeesPage = () => {
                     className="button button-normal button-primary-gradient"
                     onClick={handleAddEmployee}
                   >
-                  <Icon url='/images/icons/plus_white.svg' width={12} height={12}/>
-                  Добавить сотрудника
+                    <Icon url='/images/icons/plus_white.svg' width={12} height={12}/>
+                    Добавить сотрудника
                   </button>
                 }   
               </div>

@@ -105,7 +105,11 @@ const getAvtokratiyaCounts = async (req, res) => {
         COUNT(CASE WHEN id_category = 2 THEN 1 END) as masterclass_count,
         COUNT(CASE WHEN id_category = 3 THEN 1 END) as live_count,
         COUNT(CASE WHEN id_category = 4 THEN 1 END) as analysis_count,
-        COUNT(CASE WHEN id_category = 5 THEN 1 END) as lectures_count
+        (
+          SELECT COUNT(DISTINCT (name, id_author, description))
+          FROM lessons
+          WHERE id_category = 5
+        ) as lectures_count
       FROM lessons
     `;
 
@@ -272,9 +276,34 @@ const getLatestContent = async (req, res) => {
   }
 };
 
+const getTags = async (req, res) => {
+  try {
+    const query = `
+      SELECT id, name, number
+      FROM hashtags 
+      ORDER BY number
+    `;
+
+    const result = await pool.query(query);
+
+    res.json({
+      success: true,
+      tags: result.rows
+    });
+
+  } catch (error) {
+    console.error('Ошибка получения тегов:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при получении тегов'
+    });
+  }
+};
+
 module.exports = {
     sendFeedback,
     getPages,
     getAvtokratiyaCounts,
-    getLatestContent
+    getLatestContent,
+    getTags
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import Header from '../NotAuthorized/Header/Header';
 import Menu from '../Authorized/Menu/Menu';
@@ -9,22 +9,34 @@ import './Layout.css';
 import Icon from '../../../UI/Icon/Icon';
 import { API_BASE_URL } from '../../../../api/api';
 
-const Layout = ({ children }) => {
+const Layout = ({ children, pageId, fallbackPath = '/' }) => {
   const [user, setUser] = useState(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
   const [isEmailConfirmed, setIsEmailConfirmed] = useState(null);
   const [checkingEmail, setCheckingEmail] = useState(true);
+  const [accessChecked, setAccessChecked] = useState(false);
+  const [hasAccess, setHasAccess] = useState(true);
+  const checkPerformed = useRef(false);
   const location = useLocation();
   
-  // Загружаем сохранённое состояние из localStorage
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     const saved = localStorage.getItem('sidebarCollapsed');
     return saved === 'true';
   });
 
-  // Список публичных маршрутов, доступных без подтверждения почты
   const publicRoutes = ['/', '/terms', '/privacy', '/join', '/confirm-email'];
+
+  // Проверка должностей пользователя
+  const checkUserPositions = (userData) => {
+    try {
+      const user = JSON.parse(userData);
+      return user?.positions?.some(position => position?.name === 'lpr');
+    } catch (error) {
+      console.error('Ошибка проверки должностей:', error);
+      return false;
+    }
+  };
 
   useEffect(() => {
     const handleResize = () => {
@@ -66,19 +78,47 @@ const Layout = ({ children }) => {
     }
   }, []);
 
-  // Проверка подтверждения почты для авторизованных пользователей
+  // Проверка подтверждения почты и прав доступа
   useEffect(() => {
-    const checkEmailConfirmation = async () => {
+    const checkAuthAndAccess = async () => {
       const token = localStorage.getItem('token');
       const userData = localStorage.getItem('user');
       
-      // Если пользователь не авторизован, не проверяем почту
+      // Если пользователь не авторизован
       if (!token || !userData) {
         setCheckingEmail(false);
+        setAccessChecked(true);
+        setHasAccess(true); // Для неавторизованных доступ открыт
+        return;
+      }
+
+      // Проверяем токен на истечение
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const expiryDate = new Date(payload.exp * 1000);
+        
+        if (new Date() > expiryDate) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          setUser(null);
+          setCheckingEmail(false);
+          setAccessChecked(true);
+          setHasAccess(true);
+          return;
+        }
+      } catch (error) {
+        console.error('Ошибка проверки токена:', error);
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setUser(null);
+        setCheckingEmail(false);
+        setAccessChecked(true);
+        setHasAccess(true);
         return;
       }
 
       try {
+        // Получаем профиль пользователя (содержит и статус почты)
         const response = await fetch(`${API_BASE_URL}/user/profile`, {
           method: 'GET',
           headers: {
@@ -90,45 +130,98 @@ const Layout = ({ children }) => {
         const data = await response.json();
         
         if (data.success) {
+          // Проверяем подтверждение почты
           const emailConfirmed = data.user?.email_confirmation || false;
           setIsEmailConfirmed(emailConfirmed);
           
-          // Обновляем user в state, если информация о подтверждении почты изменилась
+          // Обновляем user в state
           if (data.user && JSON.stringify(data.user) !== JSON.stringify(user)) {
             setUser(data.user);
             localStorage.setItem('user', JSON.stringify(data.user));
           }
+
+          // Если есть pageId, проверяем права доступа
+          if (pageId) {
+            // Проверяем, является ли пользователь LPR
+            const isLpr = checkUserPositions(userData);
+            
+            if (isLpr) {
+              setHasAccess(true);
+            } else {
+              // Проверяем доступ к конкретной странице
+              try {
+                const accessResponse = await fetch(`${API_BASE_URL}/user/access`, {
+                  method: 'GET',
+                  headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                  }
+                });
+
+                const accessData = await accessResponse.json();
+                
+                if (accessData.success) {
+                  const pageAccess = accessData.access.find(item => item.id_page === pageId);
+                  const hasPageAccess = pageAccess?.id_access === 1 || pageAccess?.id_access === 2;
+                  setHasAccess(hasPageAccess);
+                } else {
+                  setHasAccess(false);
+                }
+              } catch (error) {
+                console.error('Ошибка загрузки прав доступа:', error);
+                setHasAccess(false);
+              }
+            }
+          } else {
+            setHasAccess(true); // Если нет pageId, доступ открыт
+          }
         } else {
           setIsEmailConfirmed(false);
+          setHasAccess(false);
         }
       } catch (error) {
-        console.error('Ошибка проверки подтверждения почты:', error);
+        console.error('Ошибка проверки данных:', error);
         setIsEmailConfirmed(false);
+        if (pageId) {
+          setHasAccess(false);
+        }
       } finally {
         setCheckingEmail(false);
+        setAccessChecked(true);
       }
     };
 
-    checkEmailConfirmation();
-  }, []); // Пустой массив зависимостей, чтобы проверить только при монтировании
+    checkAuthAndAccess();
+  }, [pageId]); // Добавляем pageId в зависимости
 
   const isAuthenticated = !!user;
   const isPublicRoute = publicRoutes.includes(location.pathname);
   
   // Проверяем, нужно ли делать редирект для авторизованных пользователей с неподтвержденной почтой
-  const shouldRedirect = isAuthenticated && 
-                        !checkingEmail && 
-                        !isEmailConfirmed && 
-                        !isPublicRoute;
+  const shouldRedirectEmail = isAuthenticated && 
+                              !checkingEmail && 
+                              !isEmailConfirmed && 
+                              !isPublicRoute;
 
-  // Пока проверяем почту, ничего не показываем (избегаем мерцания)
-  if (isAuthenticated && checkingEmail) {
+  // Проверяем доступ к защищенным страницам
+  const shouldRedirectAccess = isAuthenticated && 
+                               !checkingEmail && 
+                               accessChecked && 
+                               !hasAccess;
+
+  // Пока проверяем данные, ничего не показываем
+  if (isAuthenticated && (checkingEmail || !accessChecked)) {
     return null;
   }
 
-  // Если нужно сделать редирект
-  if (shouldRedirect) {
+  // Редирект при неподтвержденной почте
+  if (shouldRedirectEmail) {
     return <Navigate to="/" replace />;
+  }
+
+  // Редирект при отсутствии доступа
+  if (shouldRedirectAccess) {
+    return <Navigate to={fallbackPath} replace />;
   }
 
   return (
