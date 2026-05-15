@@ -6,6 +6,7 @@ import Icon from '../../../../components/UI/Icon/Icon';
 import CourseContent from '../../../../components/CourseContent/CourseContent';
 import LectureContent from '../../../../components/LectureContent/LectureContent';
 import ContentMenuModal from '../../../../components/Modal/AcademyAvtokratiya/ContentMenuModal/ContentMenuModal';
+import LectureMenuModal from '../../../../components/Modal/Avtokratiya/LectureMenuModal/LectureMenuModal';
 import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
 import ConfettiEffect from '../../../../components/UI/ConfettiEffect/ConfettiEffect';
 
@@ -747,7 +748,7 @@ const LessonPage = () => {
                     text="Назад"
                     onClick={handleBack}
                     extra_text={lesson?.id_category === 1 ? course?.name : lesson.name}
-                    right_element={isMobile && lesson?.id_category === 1 && (
+                    right_element={isMobile && (lesson?.id_category === 1 || lesson?.id_category === 5) && (
                         <div onClick={handleOpenMenu} style={{height: "40px"}}>
                             <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
                         </div>
@@ -918,13 +919,22 @@ const LessonPage = () => {
                     </div>
                 </div>
             </div>
-            <ContentMenuModal 
-                isOpen={isMenuOpen}
-                onClose={handleCloseMenu}
-                courseId={course?.id}
-                lessonId={lessonId}
-                courseName={course?.name}
-            />
+            {lesson?.id_category === 5 ? (
+                <LectureMenuModal 
+                    isOpen={isMenuOpen}
+                    onClose={handleCloseMenu}
+                    lectureId={lessonId}
+                    lectureName={lesson?.name}
+                />
+            ) : (
+                <ContentMenuModal 
+                    isOpen={isMenuOpen}
+                    onClose={handleCloseMenu}
+                    courseId={course?.id}
+                    lessonId={lessonId}
+                    courseName={course?.name}
+                />
+            )}
         </div>
     );
 };
