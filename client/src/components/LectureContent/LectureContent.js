@@ -100,7 +100,7 @@ const LectureContent = ({ lessonId }) => {
                                 height="32"
                             />
                             <div className="course-lesson-info">
-                                <span>Часть {index+1}</span>
+                                <span>Лекция {index+1}</span>
                                 <div className="course-lesson-details" style={{display: "flex"}}>
                                     {lecture.author && (
                                         <>
