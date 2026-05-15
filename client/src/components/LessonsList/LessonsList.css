@@ -155,6 +155,10 @@
                     align-items: normal;
                     margin-bottom: 0px;
                 }
+
+                .lesson-name{
+                    margin-top: -10px;
+                }
             }
         }
     }
@@ -182,6 +186,10 @@
                     gap: 10px;
                     align-items: normal;
                     margin-bottom: 0px;
+                }
+
+                .lesson-name{
+                    margin-top: -10px;
                 }
             }
         }
