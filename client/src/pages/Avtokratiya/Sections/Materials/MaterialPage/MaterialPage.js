@@ -4,6 +4,7 @@ import Icon from '../../../../../components/UI/Icon/Icon';
 import BackNavigation from '../../../../../components/UI/BackNavigation/BackNavigation';
 import AudioPlayer from '../../../../../components/UI/AudioPlayer/AudioPlayer';
 import BookViewer from '../../../../../components/UI/BookViewer/BookViewer';
+import FullscreenBookModal from '../../../../../components/Modal/Avtokratiya/FullscreenBookModal/FullscreenBookModal';
 import { API_BASE_URL } from '../../../../../api/api';
 import './MaterialPage.css';
 import { data } from 'jquery';
@@ -17,6 +18,7 @@ const MaterialPage = () => {
     const [loading, setLoading] = useState(true);
     const [materialAudioUrl, setMaterialAudioUrl] = useState(null);
     const [materialLoading, setMaterialLoading] = useState(true);
+    const [isBookFullscreen, setIsBookFullscreen] = useState(false);
     const [files, setFiles] = useState([]);
     const [errorMessage, setErrorMessage] = useState('');
 
@@ -195,6 +197,13 @@ const MaterialPage = () => {
                             <BookViewer 
                                 pdfUrl={`${baseUrl}/books/${material.id}.pdf`}
                                 bookName={material.name}
+                                onFullscreen={() => setIsBookFullscreen(true)}
+                            />
+                            <FullscreenBookModal 
+                                pdfUrl={`${baseUrl}/books/${material.id}.pdf`}
+                                bookName={material.name}
+                                isOpen={isBookFullscreen}
+                                onClose={() => setIsBookFullscreen(false)}
                             />
                         </div>
                     )}

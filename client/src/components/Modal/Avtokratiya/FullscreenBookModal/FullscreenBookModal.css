@@ -1,0 +1,152 @@
+.fullscreen-book-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+
+    .fullscreen-book-content {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+
+        .fullscreen-book-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 40px;
+            backdrop-filter: blur(10px);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+
+            .fullscreen-book-title {
+                color: white;
+                font-size: 18px;
+                margin: 0;
+                font-weight: 500;
+            }
+
+            .fullscreen-book-close {
+                border: none;
+                border-radius: 50%;
+                width: 40px;
+                height: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+            }
+        }
+
+        .fullscreen-book-viewer {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 80px 40px 20px;
+            position: relative;
+            overflow: hidden;
+            height: 100vh;
+            box-sizing: border-box;
+
+            .fullscreen-book-controls {
+                display: flex;
+                align-items: center;
+                gap: 20px;
+                background: rgb(57 57 57);
+                margin-bottom: 10px;
+                backdrop-filter: blur(10px);
+                border-radius: 12px;
+                padding: 10px 20px;
+                flex-shrink: 0;
+
+                .fullscreen-control-btn {
+                    background: rgba(255, 255, 255, 0.3);
+                    border: none;
+                    border-radius: 8px;
+                    width: 40px;
+                    height: 40px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                    color: white;
+                }
+
+                .fullscreen-control-btn:nth-of-type(2) {
+                    img {
+                        transform: rotate(180deg);
+                    }
+                }
+
+                .fullscreen-control-btn:hover:not(:disabled) {
+                    transform: scale(1.05);
+                }
+
+                .fullscreen-control-btn:disabled {
+                    opacity: 0.3;
+                    cursor: not-allowed;
+                }
+            }
+        }
+    }
+}
+
+.fullscreen-book-loading,
+.fullscreen-book-error {
+    color: white;
+    font-size: 18px;
+    text-align: center;
+}
+
+.fullscreen-page-counter {
+    color: white;
+    font-size: 14px;
+    min-width: 150px;
+    text-align: center;
+}
+
+.fullscreen-book-container {
+    width: 100%;
+    max-width: 1400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex: 1;
+    min-height: 0;
+}
+
+.fullscreen-book-flip {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+}
+
+.fullscreen-book-page {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+}
+
+.fullscreen-page-canvas {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}

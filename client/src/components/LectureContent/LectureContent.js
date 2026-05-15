@@ -104,7 +104,7 @@ const LectureContent = ({ lessonId }) => {
                                 <div className="course-lesson-details" style={{display: "flex"}}>
                                     {lecture.author && (
                                         <>
-                                            <span>{lecture.author}</span>
+                                            {lecture.author}
                                             <Icon url='/images/icons/point.svg' width={3} height={3}/>
                                         </>
                                     )}

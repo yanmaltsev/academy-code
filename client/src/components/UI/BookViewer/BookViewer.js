@@ -4,7 +4,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import Icon from '../Icon/Icon';
 import './BookViewer.css';
 
-const BookViewer = ({ pdfUrl, bookName }) => {
+const BookViewer = ({ pdfUrl, bookName, onFullscreen }) => {
     const [numPages, setNumPages] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -14,6 +14,18 @@ const BookViewer = ({ pdfUrl, bookName }) => {
     const pdfRef = useRef(null);
     const pagesRendered = useRef(new Set());
     const renderTimeoutRef = useRef(null);
+
+    useEffect(() => {
+        if (numPages && pdfRef.current) {
+            // Небольшая задержка для перерисовки при изменении размеров
+            const timer = setTimeout(() => {
+                pagesRendered.current.clear();
+                renderVisiblePages();
+            }, 300);
+            
+            return () => clearTimeout(timer);
+        }
+    }, [numPages]);
 
     useEffect(() => {
         const handleResize = () => {
@@ -173,7 +185,6 @@ const BookViewer = ({ pdfUrl, bookName }) => {
             const fitScale = Math.min(scaleX, scaleY);
             
             // Увеличиваем масштаб с учётом плотности пикселей
-            // Минимум 2, лучше 2.5-3 для качества
             const scale = Math.max(fitScale * pixelRatio, 2.0);
             
             const scaledViewport = page.getViewport({ scale });
@@ -190,9 +201,8 @@ const BookViewer = ({ pdfUrl, bookName }) => {
             const renderContext = {
                 canvasContext: canvas.getContext('2d'),
                 viewport: scaledViewport,
-                // Добавляем улучшенные настройки рендеринга
                 background: 'white',
-                enableWebGL: true, // Ускоряет рендеринг
+                enableWebGL: true,
             };
             
             await page.render(renderContext).promise;
@@ -270,6 +280,15 @@ const BookViewer = ({ pdfUrl, bookName }) => {
 
     return (
         <div className="book-viewer">
+            {!isMobile && onFullscreen && (
+                <button 
+                    className="book-fullscreen-btn"
+                    onClick={onFullscreen}
+                    title="Открыть на весь экран"
+                >
+                    <Icon url='/images/icons/fullscreen.svg' width="20" height="20" />
+                </button>
+            )}
             <div className="book-controls">
                 <button 
                     onClick={goToPrevPage} 

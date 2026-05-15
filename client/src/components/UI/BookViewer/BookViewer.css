@@ -130,6 +130,32 @@
     }
 }
 
+.book-viewer {
+    position: relative;
+}
+
+.book-fullscreen-btn {
+    position: absolute;
+    right: 0px;
+    z-index: 10;
+    background: #F4F5F7;
+    border: none;
+    border-radius: 50px;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(5px);
+}
+
+.book-fullscreen-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
 .book-viewer-error {
     display: flex;
     flex-direction: column;
