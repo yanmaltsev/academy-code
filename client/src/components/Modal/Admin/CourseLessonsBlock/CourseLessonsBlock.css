@@ -1,0 +1,88 @@
+.list-title {
+    color: white;
+}
+
+.margin-bottom-10 {
+    margin-bottom: 10px;
+}
+
+.margin-bottom-15 {
+    margin-bottom: 15px;
+}
+
+.lesson-item {
+    padding: 14px 16px;
+    background: rgb(23, 25, 24);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    text-align: right;
+}
+
+.add-lesson-button,
+.delete-lesson-button {
+    background-color: transparent;
+    border: none;
+    color: #ff394d;
+    height: 24px;
+    cursor: pointer;
+    top: 1px;
+    position: relative;
+}
+
+.add-lesson-button svg,
+.delete-lesson-button svg {
+    width: 24px;
+    height: auto;
+}
+
+.delete-lesson-button svg {
+    transform: rotate(180deg);
+}
+
+.file-name-gap {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.flex-title-button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.drag-top {
+    contain: paint;
+}
+
+.drag-bottom {
+    height: 0px;
+    overflow: hidden;
+}
+
+.drag-bottom.visible {
+    overflow: auto;
+    height: auto;
+}
+
+.admin-button.hidden {
+    display: none;
+}
+
+.file-name-gap svg {
+    min-width: 16px;
+}
+
+.lesson-actions-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.lesson-actions-buttons.hidden {
+    display: none;
+}

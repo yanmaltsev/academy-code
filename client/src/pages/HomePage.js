@@ -644,7 +644,7 @@ const HomePage = () => {
             </div>
         </section>
 
-        <section id='block2'>
+        <section id='block2' style={{ display: 'none' }}>
             <div className='container-landing'>
                 <div className='block2-intro'>
                     <h2>При управлении автобизнесом возникают сотни вопросов, каждый из которых критически важен</h2>
@@ -691,7 +691,7 @@ const HomePage = () => {
             </div>
         </section>
 
-        <section id='block3'>
+        <section id='block3' style={{ display: 'none' }}>
             <div className='container-landing'>
                 <div className="yellow-gradient mobile-white-gradient"></div>
 
@@ -927,7 +927,7 @@ const HomePage = () => {
             </div>
         </section>
 
-        <section id='block5'>
+        <section id='block5' style={{ display: 'none' }}>
             <div className='container-landing'>
                 <div className='block5-intro'>
                     <h2>100+ полезных контактов<br />для нетворкинга и партнерств</h2>
@@ -1027,7 +1027,7 @@ const HomePage = () => {
             </div>
         </section>
 
-        <section id='block7'>
+        <section id='block7' style={{ display: 'none' }}>
             <div className='container-landing'>
                 <div className='block7-intro'>
                     <h2>Собирать бизнес по частям или получить всё в одном месте</h2>
@@ -1079,7 +1079,7 @@ const HomePage = () => {
             </div>
         </section>
 
-        <section id='block8'>
+        <section id='block8' style={{ display: 'none' }}>
             <div className='container-landing'>
                 <div className='block8-intro'>
                     <h2>В клубе уже более 100 собственников СТО <br className='mobile-show' /> и магазинов запчастей</h2>
@@ -1204,7 +1204,7 @@ const HomePage = () => {
             </div>
         </section>
 
-        <section id='block11'>
+        <section id='block11' style={{ display: 'none' }}>
             <div className='container-landing'>
                 <div className='system-wrap'>
                     <img className='mobile-none' src='/images/homePage/block11/bg.png' />

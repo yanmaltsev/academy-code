@@ -333,7 +333,7 @@ const getCourseWithLessons = async (req, res) => {
                           ) as business_types
                           FROM courses c
                           LEFT JOIN lessons l ON c.id = l.id_course
-                          LEFT JOIN users u ON c.id_author = u.id
+                          LEFT JOIN users u ON l.id_author = u.id
                           WHERE c.id = $1
                           GROUP BY c.id, u.id`;
     const courseResult = await pool.query(courseQuery, [courseId]);
@@ -472,7 +472,7 @@ const getCourseInfo = async (req, res) => {
                           ) as earned_scores
                           FROM courses c
                           LEFT JOIN lessons l ON c.id = l.id_course
-                          LEFT JOIN users u ON c.id_author = u.id
+                          LEFT JOIN users u ON l.id_author = u.id
                           WHERE c.id = $1
                           GROUP BY c.id, u.id`;
     const courseResult = await pool.query(courseQuery, [courseId, userId]);

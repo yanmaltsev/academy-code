@@ -39,3 +39,19 @@
 .mb-15 {
     margin-bottom: 15px;
 }
+
+.questions-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.question-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.question-input {
+    width: 100% !important;
+}

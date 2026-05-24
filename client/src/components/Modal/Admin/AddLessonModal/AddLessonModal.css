@@ -1,0 +1,69 @@
+.hidden {
+    display: none;
+}
+
+.add-lesson-overlay .modal-content {
+    max-width: 640px;
+}
+
+.test-questions-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.test-question-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.test-question-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.test-question-number {
+    font-weight: 600;
+}
+
+.test-answers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.test-answer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-input-answer {
+    flex: 1;
+}
+
+.test-answer-correct {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.test-answer-correct input {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.admin-button-small {
+    padding: 4px 10px;
+    font-size: 13px;
+}

@@ -135,3 +135,46 @@
 .form-input-small {
     padding: 4px 10px;
 }
+
+.grouped-admin-links {
+    display: flex;
+    gap: 10px;
+}
+
+.grouped-admin-links a {
+    color: white;
+    text-decoration: none;
+}
+
+.grouped-admin-links a.active {
+    color: #ff394d;
+    text-decoration: none;
+}
+
+textarea.form-input {
+    resize: none;
+    border-radius: 30px;
+}
+
+.custom-select {
+    font-family: var(--font-family);
+    width: 100%;
+    padding: 7px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 50px;
+    font-size: 16px;
+    line-height: 22px;
+    background: white;
+    transition: var(--transition);
+}
+
+.custom-select .select__control {
+    border: none;
+    box-shadow: unset;
+}
+
+.custom-select .select__menu {
+    width: 100%;
+    left: 0;
+    margin: 0px;
+}

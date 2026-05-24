@@ -1,41 +1,75 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const { 
-    getUsersCount, 
-    getCompanyCount, 
-    getEducationCount, 
-    getCompanies, 
+const multer = require('multer');
+const {
+    getUsersCount,
+    getCompanyCount,
+    getEducationCount,
+} = require('../controllers/adminDashboardController');
+const {
+    getCompanies,
+    addCompany,
     getEmployees,
+} = require('../controllers/adminCompanyController');
+const {
     getQuestions,
-    editQuestions
-} = require('../controllers/adminMainController');
-const { 
+    editQuestions,
+} = require('../controllers/adminQuestionController');
+const { getMaterials } = require('../controllers/adminMaterialsController');
+const {
+    getCourses,
+    getCoursesLessons,
+    getOtherCoursesLessons,
+    saveLessonsQueue,
+    addCourse,
+    editCourse,
+    deleteCourse,
+    getTypesInfoCourses,
+} = require('../controllers/adminCourseController');
+const {
+    getLessons,
+    getAddLessonInfo,
+    addLesson,
+    deleteLesson,
+    lessonInfo,
+} = require('../controllers/adminLessonController');
+const {
     getFeedback,
     changeFeedbackStatus,
     putFeedbackToArchive,
     removeFeedbackFromArchive,
 } = require('../controllers/adminFeedbackController');
-const { 
+const {
     getHashtags,
     addHashtag,
     deleteHashtag,
     editHashtag,
 } = require('../controllers/adminHashtagController');
-const { 
+const {
     getCarBusinessTypes,
     addBusinessType,
     editBusinessType,
     deleteBusinessType,
 } = require('../controllers/adminBusinessController');
-const { 
-    getPositions, 
+const {
+    getPositions,
     addPosition,
     editPosition,
     deletePosition,
 } = require('../controllers/adminPositionController');
+const {
+    getAuthors,
+    addAuthor,
+    editAuthor,
+    deleteAuthor,
+} = require('../controllers/adminAuthorController');
 const { authenticateAdmin } = require('../middleware/auth');
 
 const router = express.Router();
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024 }
+});
 
 router.post('/login', (req, res) => {
     const { password } = req.body;
@@ -76,6 +110,7 @@ router.post('/removeFeedbackFromArchive', authenticateAdmin, removeFeedbackFromA
 router.get('/companyCount', authenticateAdmin, getCompanyCount);
 router.get('/educationCount', authenticateAdmin, getEducationCount);
 router.get('/getCompanies', authenticateAdmin, getCompanies);
+router.post('/companies/add', authenticateAdmin, addCompany);
 router.get('/getPositions', authenticateAdmin, getPositions);
 router.post('/addPosition', authenticateAdmin, addPosition);
 router.post('/editPosition', authenticateAdmin, editPosition);
@@ -89,7 +124,26 @@ router.post('/addHashtag', authenticateAdmin, addHashtag);
 router.delete('/deleteHashtag', authenticateAdmin, deleteHashtag);
 router.post('/editHashtag', authenticateAdmin, editHashtag);
 router.get('/getEmployees', authenticateAdmin, getEmployees);
+router.get('/authors/get', authenticateAdmin, getAuthors);
+router.post('/authors/add', authenticateAdmin, addAuthor);
+router.post('/authors/edit', authenticateAdmin, editAuthor);
+router.delete('/authors/delete', authenticateAdmin, deleteAuthor);
 router.get('/getQuestions', authenticateAdmin, getQuestions);
 router.post('/editQuestions', authenticateAdmin, editQuestions);
+router.get('/getMaterials', authenticateAdmin, getMaterials);
+router.get('/getCourses', authenticateAdmin, getCourses);
+router.get('/getCourses/:id', authenticateAdmin, getCourses);
+router.get('/getCourses/lessons/:id', authenticateAdmin, getCoursesLessons);
+router.get('/getCourses/otherLessons/:id', authenticateAdmin, getOtherCoursesLessons);
+router.post('/courses/saveLessonsQueue', authenticateAdmin, saveLessonsQueue);
+router.post('/courses/add', authenticateAdmin, upload.single('image'), addCourse);
+router.post('/courses/edit', authenticateAdmin, upload.single('image'), editCourse);
+router.delete('/courses/delete', authenticateAdmin, deleteCourse);
+router.get('/courses/typesInfo', authenticateAdmin, getTypesInfoCourses);
+router.get('/lessons/get', authenticateAdmin, getLessons);
+router.get('/lessons/getAddLessonInfo', authenticateAdmin, getAddLessonInfo);
+router.post('/lessons/add', authenticateAdmin, addLesson);
+router.delete('/lessons/delete', authenticateAdmin, deleteLesson);
+router.get('/lessons/info/:id', authenticateAdmin, lessonInfo);
 
 module.exports = router;

@@ -1,0 +1,9 @@
+.table-course-image {
+    width: 200px;
+}
+
+.top-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}

@@ -58,7 +58,7 @@ const AdminDashboard = () => {
                 });
                 const companyData = await companyRes.json();
                 
-                if (countData.success) {
+                if (companyData.success) {
                     setCompanyCount(companyData.countAll);
                 }
 
@@ -70,9 +70,9 @@ const AdminDashboard = () => {
                 });
                 const coursesData = await coursesRes.json();
                 
-                if (countData.success) {
+                if (coursesData.success) {
                     setCoursesCount(coursesData.countCourses);
-                    setLessonsCount(coursesData.countLessons)
+                    setLessonsCount(coursesData.countLessons);
                 }
 
             } catch (e) {
@@ -91,21 +91,9 @@ const AdminDashboard = () => {
         <div>
                 
             <div className='admin-card'>
-                <strong>Сводка по пользователям</strong>
+                <strong>Активные пользователи</strong>
 
                 <div className='body-admin-card'>
-                    <div className='inner-admin-card'>
-                        Всего 
-                        <p>{usersCount}</p>
-                    </div>
-                    <div className='inner-admin-card'>
-                        Всего ЛПР
-                        <p>{lprCount}</p>
-                    </div>
-                    <div className='inner-admin-card'>
-                        Всего сотрудников
-                        <p>{staffCount}</p>
-                    </div>
                     <div className='inner-admin-card'>
                         Авторизованных сегодня
                         <p>{todayUsersCount}</p>
@@ -118,9 +106,28 @@ const AdminDashboard = () => {
                         Авторизованных за месяц
                         <p>{monthUsersCount}</p>
                     </div>
+                </div>
+            </div>
+
+            <div className='admin-card'>
+                <strong>Пользовательская статистика</strong>
+
+                <div className='body-admin-card'>
+                    {/* <div className='inner-admin-card'>
+                        Всего 
+                        <p>{usersCount}</p>
+                    </div> */}
                     <div className='inner-admin-card'>
-                        Количество активных подписчиков
+                        Активных подписок
                         <p>{subCount}</p>
+                    </div>
+                    <div className='inner-admin-card'>
+                        Всего ЛПР (активных)
+                        <p>{lprCount}</p>
+                    </div>
+                    <div className='inner-admin-card'>
+                        Всего сотрудников (активных)
+                        <p>{staffCount}</p>
                     </div>
                 </div>
             </div>

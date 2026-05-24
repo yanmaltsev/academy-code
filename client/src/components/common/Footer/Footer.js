@@ -14,9 +14,9 @@ const Footer = () => {
                     </div>
                     <div className='footer-links'>
                         <a href="#block6">Курсы</a>
-                        <a href="#block3">Что внутри?</a>
+                        {/* <a href="#block3">Что внутри?</a> */}
                         <a href="#block4">О нас</a>
-                        <a href="#block8">Отзывы</a>
+                        {/* <a href="#block8">Отзывы</a> */}
                         <a href="#block9">Стоимость</a>
                         <a href="#block10">FAQ</a>
                     </div>

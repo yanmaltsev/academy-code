@@ -12,7 +12,7 @@
 }
 
 .side-menu-button {
-    background: linear-gradient(270deg, #D72638 0%, #a51422 100%);
+    background: transparent;
     border-radius: 10px;
     padding: 10px;
     width: 100%;
@@ -23,6 +23,11 @@
     text-decoration: none;
     max-width: 300px;
     text-align: center;
+    border: 1px solid #a51422;
+}
+
+.side-menu-button.active {
+    background: linear-gradient(270deg, #D72638 0%, #a51422 100%);
 }
 
 .logo-admin {

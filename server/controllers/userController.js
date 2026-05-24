@@ -590,7 +590,7 @@ const getLastCourse = async (req, res) => {
     LEFT JOIN lessons l ON c.id = l.id_course
     LEFT JOIN users_lessons ul ON l.id = ul.id_lesson AND ul.id_user = $2
     WHERE c.id = $1
-    GROUP BY c.id`,
+    GROUP BY c.id, c.name, c.description`,
     [courseId, userId]
   );
 

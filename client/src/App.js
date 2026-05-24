@@ -28,6 +28,10 @@ import Positions from './pages/admin/Positions';
 import CarBusiness from './pages/admin/CarBusiness';
 import Hashtags from './pages/admin/Hashtags';
 import Materials from './pages/admin/Materials';
+import Questions from './pages/admin/Questions';
+import Courses from './pages/admin/Courses';
+import Lessons from './pages/admin/Lessons';
+import Authors from './pages/admin/Authors';
 import './styles/globals.css';
 import './styles/admin.css';
 
@@ -110,10 +114,14 @@ function App() {
           <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
           <Route path="/admin/feedback" element={<AdminLayout><Feedback /></AdminLayout>} />
           <Route path="/admin/companies" element={<AdminLayout><Companies /></AdminLayout>} />
+          <Route path="/admin/authors" element={<AdminLayout><Authors /></AdminLayout>} />
           <Route path="/admin/positions" element={<AdminLayout><Positions /></AdminLayout>} />
           <Route path="/admin/carBusiness" element={<AdminLayout><CarBusiness /></AdminLayout>} />
           <Route path="/admin/hashtags" element={<AdminLayout><Hashtags /></AdminLayout>} />
           <Route path="/admin/materials" element={<AdminLayout><Materials /></AdminLayout>} />
+          <Route path="/admin/questions" element={<AdminLayout><Questions /></AdminLayout>} />
+          <Route path="/admin/courses" element={<AdminLayout><Courses /></AdminLayout>} />
+          <Route path="/admin/lessons" element={<AdminLayout><Lessons /></AdminLayout>} />
         </Routes>
       </div>
     </Router>
