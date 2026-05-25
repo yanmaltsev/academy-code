@@ -931,7 +931,7 @@ section {
 /* Блок 4 */
 #block4 {
   background-color: #1C2127;
-  padding: 5.6% 9.7% 5.4%;
+  padding: 80px 9.7% 70px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1185,6 +1185,11 @@ section {
   line-height: 1.45;
 }
 
+.instagram {
+  font-size: 12px;
+  color: rgb(156, 156, 156);
+}
+
 /* Блок 5 */
 #block5 {
   background-color: #131415;
@@ -1295,8 +1300,8 @@ section {
 
 /* Блок 6 */
 #block6 {
-  background-color: #1C2127;
-  padding: 5.6% 9.7% 5.55%;
+  background-color: #131415;
+  padding: 80px 9.7% 70px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1686,8 +1691,8 @@ section {
 
 /* Блок 9 */
 #block9 {
-  background-color: #131415;
-  padding: 5.6% 9.7% 5.55%;
+  background-color: #1C2127;
+  padding: 80px 9.7% 70px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1811,8 +1816,8 @@ section {
 
 /* Блок 10 */
 #block10 {
-  background-color: #1C2127;
-  padding: 5.6% 9.7% 5.55%;
+  background-color: #131415;
+  padding: 80px 9.7% 70px;
   display: flex;
   flex-direction: column;
   align-items: center;
