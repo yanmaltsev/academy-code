@@ -1,14 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import '../AddPositionsModal/AddPositionsModal.css';
+import './EditAuthorModal.css';
 import Icon from '../../../UI/Icon/Icon';
 import { adminFetch } from '../../../../api/adminFetch';
 import { toast } from 'sonner';
+
+const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
 const EditAuthorModal = ({ isOpen, onClose, authorId, onAuthorUpdated }) => {
     const [login, setLogin] = useState('');
     const [name, setName] = useState('');
     const [surname, setSurname] = useState('');
     const [description, setDescription] = useState('');
+    const [image, setImage] = useState(null);
+    const [photoKey, setPhotoKey] = useState(Date.now());
     const token = localStorage.getItem('adminToken');
 
     useEffect(() => {
@@ -18,7 +23,6 @@ const EditAuthorModal = ({ isOpen, onClose, authorId, onAuthorUpdated }) => {
             try {
                 const res = await adminFetch(`http://localhost:5000/api/admin/authors/get?id=${authorId}`, {
                     headers: {
-                        'Content-Type': 'application/json',
                         Authorization: `Bearer ${token}`,
                     },
                 });
@@ -31,6 +35,8 @@ const EditAuthorModal = ({ isOpen, onClose, authorId, onAuthorUpdated }) => {
                 setName(author.name ?? '');
                 setSurname(author.surname ?? '');
                 setDescription(author.description ?? '');
+                setImage(null);
+                setPhotoKey(Date.now());
             } catch (e) {
                 console.error('Ошибка при загрузке данных:', e);
             }
@@ -43,13 +49,21 @@ const EditAuthorModal = ({ isOpen, onClose, authorId, onAuthorUpdated }) => {
         e.preventDefault();
 
         try {
+            const formData = new FormData();
+            formData.append('id', authorId);
+            formData.append('name', name);
+            formData.append('surname', surname);
+            formData.append('description', description);
+            if (image) {
+                formData.append('image', image);
+            }
+
             const response = await adminFetch('http://localhost:5000/api/admin/authors/edit', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({ id: authorId, name, surname, description }),
+                body: formData,
             });
 
             const data = await response.json();
@@ -71,6 +85,7 @@ const EditAuthorModal = ({ isOpen, onClose, authorId, onAuthorUpdated }) => {
     };
 
     const handleClose = () => {
+        setImage(null);
         onClose();
     };
 
@@ -88,6 +103,18 @@ const EditAuthorModal = ({ isOpen, onClose, authorId, onAuthorUpdated }) => {
 
                 <div className="modal-body">
                     <form onSubmit={handleSubmit}>
+                        <div className="form-group author-photo-preview">
+                            <label className="input-label">Текущее фото</label>
+                            <img
+                                className="author-edit-photo"
+                                src={`${imageBaseUrl}/users/${authorId}.png?t=${photoKey}`}
+                                alt=""
+                                onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = `${imageBaseUrl}/users/profile_default.svg`;
+                                }}
+                            />
+                        </div>
                         <div className="form-group">
                             <label className="input-label">Логин</label>
                             <input className="form-input" type="text" value={login} disabled />
@@ -120,6 +147,15 @@ const EditAuthorModal = ({ isOpen, onClose, authorId, onAuthorUpdated }) => {
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
                                 required
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label className="input-label">Новое фото</label>
+                            <input
+                                className="form-input"
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => setImage(e.target.files[0])}
                             />
                         </div>
 

@@ -83,6 +83,8 @@ const AddLessonModal = ({ isOpen, onClose, onLessonAdded, onLessonCreated }) => 
     };
 
     const removeQuestion = (questionKey) => {
+        if (!window.confirm('Удалить этот вопрос?')) return;
+
         setTestQuestions((prev) => {
             if (prev.length <= 1) return prev;
             return prev.filter((q) => q.key !== questionKey);

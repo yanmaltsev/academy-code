@@ -30,6 +30,7 @@ const {
     getLessons,
     getAddLessonInfo,
     addLesson,
+    editLesson,
     deleteLesson,
     lessonInfo,
 } = require('../controllers/adminLessonController');
@@ -128,9 +129,9 @@ router.post('/editHashtag', authenticateAdmin, editHashtag);
 router.get('/getEmployees', authenticateAdmin, getEmployees);
 router.get('/authors/get', authenticateAdmin, getAuthors);
 router.get('/authors/users-without-description', authenticateAdmin, getUsersWithoutDescription);
-router.post('/authors/add', authenticateAdmin, addAuthor);
-router.post('/authors/promote', authenticateAdmin, promoteUserToAuthor);
-router.post('/authors/edit', authenticateAdmin, editAuthor);
+router.post('/authors/add', authenticateAdmin, upload.single('image'), addAuthor);
+router.post('/authors/promote', authenticateAdmin, upload.single('image'), promoteUserToAuthor);
+router.post('/authors/edit', authenticateAdmin, upload.single('image'), editAuthor);
 router.delete('/authors/delete', authenticateAdmin, deleteAuthor);
 router.get('/getQuestions', authenticateAdmin, getQuestions);
 router.post('/editQuestions', authenticateAdmin, editQuestions);
@@ -147,6 +148,7 @@ router.get('/courses/typesInfo', authenticateAdmin, getTypesInfoCourses);
 router.get('/lessons/get', authenticateAdmin, getLessons);
 router.get('/lessons/getAddLessonInfo', authenticateAdmin, getAddLessonInfo);
 router.post('/lessons/add', authenticateAdmin, addLesson);
+router.post('/lessons/edit', authenticateAdmin, editLesson);
 router.delete('/lessons/delete', authenticateAdmin, deleteLesson);
 router.get('/lessons/info/:id', authenticateAdmin, lessonInfo);
 

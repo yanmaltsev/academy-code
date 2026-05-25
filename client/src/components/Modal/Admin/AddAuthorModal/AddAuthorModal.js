@@ -19,6 +19,7 @@ const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
     const [loading, setLoading] = useState(true);
     const [isAddCompanyOpen, setIsAddCompanyOpen] = useState(false);
     const [isPromoteUserOpen, setIsPromoteUserOpen] = useState(false);
+    const [image, setImage] = useState(null);
     const token = localStorage.getItem('adminToken');
 
     const loadCompanies = useCallback(async () => {
@@ -33,10 +34,12 @@ const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
             const data = await res.json();
 
             if (data.success) {
-                const formatted = data.requests.map((c) => ({
-                    value: c.id,
-                    label: c.name,
-                }));
+                const formatted = data.requests
+                    .filter((c) => c.name !== 'Название компании')
+                    .map((c) => ({
+                        value: c.id,
+                        label: c.name,
+                    }));
                 setCompanyList(formatted);
             }
         } catch (e) {
@@ -60,6 +63,7 @@ const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
         setCompany(null);
         setIsAddCompanyOpen(false);
         setIsPromoteUserOpen(false);
+        setImage(null);
     };
 
     const handleAuthorPromoted = () => {
@@ -96,21 +100,27 @@ const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
             return;
         }
 
+        if (!image) {
+            toast.error('Выберите фото автора');
+            return;
+        }
+
         try {
+            const formData = new FormData();
+            formData.append('login', login);
+            formData.append('password', password);
+            formData.append('name', name);
+            formData.append('surname', surname);
+            formData.append('description', description);
+            formData.append('id_company', company.value);
+            formData.append('image', image);
+
             const response = await adminFetch('http://localhost:5000/api/admin/authors/add', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({
-                    login,
-                    password,
-                    name,
-                    surname,
-                    description,
-                    id_company: company.value,
-                }),
+                body: formData,
             });
 
             const data = await response.json();
@@ -251,6 +261,16 @@ const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
                                     rows={4}
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
+                                    required
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label className="input-label">Фото</label>
+                                <input
+                                    className="form-input"
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => setImage(e.target.files[0])}
                                     required
                                 />
                             </div>

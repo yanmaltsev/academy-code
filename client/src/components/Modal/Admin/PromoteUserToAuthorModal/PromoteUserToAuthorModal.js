@@ -16,6 +16,7 @@ const PromoteUserToAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
     const [user, setUser] = useState(null);
     const [userList, setUserList] = useState([]);
     const [description, setDescription] = useState('');
+    const [image, setImage] = useState(null);
     const [loading, setLoading] = useState(true);
     const token = localStorage.getItem('adminToken');
 
@@ -55,6 +56,7 @@ const PromoteUserToAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
     const resetForm = () => {
         setUser(null);
         setDescription('');
+        setImage(null);
     };
 
     const handleSubmit = async (e) => {
@@ -66,16 +68,19 @@ const PromoteUserToAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
         }
 
         try {
+            const formData = new FormData();
+            formData.append('id', user.value);
+            formData.append('description', description);
+            if (image) {
+                formData.append('image', image);
+            }
+
             const response = await adminFetch('http://localhost:5000/api/admin/authors/promote', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({
-                    id: user.value,
-                    description,
-                }),
+                body: formData,
             });
 
             const data = await response.json();
@@ -145,6 +150,15 @@ const PromoteUserToAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
                                     required
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label className="input-label">Фото</label>
+                                <input
+                                    className="form-input"
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => setImage(e.target.files[0])}
                                 />
                             </div>
 

@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 
 const ITEMS_PER_PAGE = 15;
 const DEBOUNCE_DELAY = 1200;
+const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
 const Authors = () => {
     const [authors, setAuthors] = useState([]);
@@ -19,6 +20,7 @@ const Authors = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [search, setSearch] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
+    const [imageCacheKey, setImageCacheKey] = useState(Date.now());
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -45,6 +47,7 @@ const Authors = () => {
             if (data.success) {
                 setAuthors(data.requests);
                 setCurrentPage(1);
+                setImageCacheKey(Date.now());
             }
         } catch (e) {
             console.error('Ошибка при загрузке данных:', e);
@@ -194,6 +197,7 @@ const Authors = () => {
                 <thead>
                     <tr>
                         <th>ID</th>
+                        <th>Фото</th>
                         <th>Имя</th>
                         <th>Фамилия</th>
                         <th>Логин</th>
@@ -208,6 +212,17 @@ const Authors = () => {
                         currentItems.map((a) => (
                             <tr key={a.id}>
                                 <td>{a.id}</td>
+                                <td>
+                                    <img
+                                        className="table-author-image"
+                                        src={`${imageBaseUrl}/users/${a.id}.png?t=${imageCacheKey}`}
+                                        alt=""
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = `${imageBaseUrl}/users/profile_default.svg`;
+                                        }}
+                                    />
+                                </td>
                                 <td>{a.name || '-'}</td>
                                 <td>{a.surname || '-'}</td>
                                 <td>{a.login || '-'}</td>
@@ -251,7 +266,7 @@ const Authors = () => {
                         ))
                     ) : (
                         <tr>
-                            <td colSpan="8">Нет авторов</td>
+                            <td colSpan="9">Нет авторов</td>
                         </tr>
                     )}
                 </tbody>

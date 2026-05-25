@@ -29,7 +29,7 @@ const AdminSideMenu = () => {
                     isActive || isMaterialsSectionPath(pathname) ? 'active' : '',
                 ] .filter(Boolean) .join(' ')
             }>
-                Материалы
+                Обучение сотрудников
             </NavLink>
             <NavLink className='side-menu-button' to="/admin/companies">Компании</NavLink>
             <NavLink className='side-menu-button' to="/admin/authors">Авторы</NavLink>

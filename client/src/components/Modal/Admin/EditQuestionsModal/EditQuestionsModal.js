@@ -126,6 +126,8 @@ const EditQuestionsModal = ({ isOpen, onClose, testLessonId, onQuestionsUpdated 
     };
 
     const deleteQuestion = (questionId) => {
+        if (!window.confirm('Удалить этот вопрос?')) return;
+
         if (String(questionId).startsWith('new.')) {
             setQuestionRows((prev) => prev.filter((m) => String(m.id) !== String(questionId)));
             setChanges((prev) => prev.filter((c) => String(c.questionId) !== String(questionId)));

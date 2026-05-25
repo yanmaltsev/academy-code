@@ -4,6 +4,13 @@
     align-items: center;
 }
 
+.table-author-image {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
 .author-description-cell {
     max-width: 280px;
     white-space: nowrap;

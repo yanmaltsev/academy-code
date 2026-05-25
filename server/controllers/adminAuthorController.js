@@ -1,5 +1,40 @@
 const pool = require('../config/database');
 const bcrypt = require('bcryptjs');
+const { PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
+const { s3, BUCKET } = require('../config/s3');
+
+const USER_IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg'];
+
+const deleteUserImages = async (userId) => {
+    for (const ext of USER_IMAGE_EXTENSIONS) {
+        const key = `users/${userId}${ext}`;
+
+        try {
+            await s3.send(new DeleteObjectCommand({
+                Bucket: BUCKET,
+                Key: key,
+            }));
+        } catch (s3Error) {
+            if (s3Error.name !== 'NoSuchKey') {
+                console.error(`Ошибка S3 при удалении ${key}:`, s3Error);
+            }
+        }
+    }
+};
+
+const uploadUserImage = async (userId, image) => {
+    await deleteUserImages(userId);
+
+    const key = `users/${userId}.png`;
+
+    await s3.send(new PutObjectCommand({
+        Bucket: BUCKET,
+        Key: key,
+        Body: image.buffer,
+        ContentType: image.mimetype || 'image/png',
+        ACL: 'public-read',
+    }));
+};
 
 const getAuthors = async (req, res) => {
     try {
@@ -72,8 +107,9 @@ const getAuthors = async (req, res) => {
 const addAuthor = async (req, res) => {
     try {
         const { login, password, name, surname, description, id_company } = req.body;
+        const image = req.file;
 
-        if (!login || !password || !name || !surname || !description || !id_company) {
+        if (!login || !password || !name || !surname || !description || !id_company || !image) {
             return res.status(400).json({
                 success: false,
                 message: 'Заполните все обязательные поля',
@@ -111,6 +147,9 @@ const addAuthor = async (req, res) => {
             [login.trim(), hashedPassword, name.trim(), surname.trim(), description.trim(), companyId]
         );
 
+        const userId = result.rows[0].id;
+        await uploadUserImage(userId, image);
+
         res.status(201).json({
             success: true,
             message: 'Автор успешно добавлен',
@@ -129,6 +168,7 @@ const addAuthor = async (req, res) => {
 const editAuthor = async (req, res) => {
     try {
         const { id, name, surname, description } = req.body;
+        const image = req.file;
 
         if (!id || !name || !surname || !description) {
             return res.status(400).json({
@@ -156,6 +196,10 @@ const editAuthor = async (req, res) => {
             RETURNING id, login, name, surname, description`,
             [name.trim(), surname.trim(), description.trim(), id]
         );
+
+        if (image) {
+            await uploadUserImage(id, image);
+        }
 
         res.json({
             success: true,
@@ -239,6 +283,7 @@ const getUsersWithoutDescription = async (req, res) => {
 const promoteUserToAuthor = async (req, res) => {
     try {
         const { id, description } = req.body;
+        const image = req.file;
 
         if (!id || !description?.trim()) {
             return res.status(400).json({
@@ -266,6 +311,10 @@ const promoteUserToAuthor = async (req, res) => {
             RETURNING id, login, name, surname, description`,
             [description.trim(), id]
         );
+
+        if (image) {
+            await uploadUserImage(id, image);
+        }
 
         res.json({
             success: true,
