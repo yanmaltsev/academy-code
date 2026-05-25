@@ -761,7 +761,6 @@
 
     #block4 li::before {
         left: -2px;
-        top: 2px;
     }
 
     .image-wrap {
