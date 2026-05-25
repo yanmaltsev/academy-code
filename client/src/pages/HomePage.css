@@ -1003,6 +1003,8 @@ section {
   position: relative;
   padding-left: 16px;
   margin-bottom: 10px;
+  display: flex;
+  align-items: center;
 }
 
 #block4 li::before {
@@ -1010,9 +1012,9 @@ section {
   color: #FEDB69;
   font-size: 26px;
   position: absolute;
-  left: 0;
-  top: 4px;
+  left: 0px;
   line-height: 1;
+  margin-top: 2px;
 }
 
 .gray-info-block .left {
