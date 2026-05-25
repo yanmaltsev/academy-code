@@ -211,9 +211,82 @@ const deleteAuthor = async (req, res) => {
     }
 };
 
+const getUsersWithoutDescription = async (req, res) => {
+    try {
+        const result = await pool.query(
+            `SELECT u.id, u.login, u.name, u.surname, u.id_company,
+                c.name AS company_name
+            FROM users u
+            LEFT JOIN company c ON c.id = u.id_company
+            WHERE u.description IS NULL
+            ORDER BY u.surname, u.name`
+        );
+
+        res.json({
+            success: true,
+            requests: result.rows,
+        });
+    } catch (error) {
+        console.error('Ошибка при получении пользователей:', error);
+
+        res.status(500).json({
+            success: false,
+            requests: [],
+        });
+    }
+};
+
+const promoteUserToAuthor = async (req, res) => {
+    try {
+        const { id, description } = req.body;
+
+        if (!id || !description?.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: 'Выберите пользователя и укажите описание',
+            });
+        }
+
+        const existing = await pool.query(
+            'SELECT id FROM users WHERE id = $1 AND description IS NULL',
+            [id]
+        );
+
+        if (existing.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Пользователь не найден или уже является автором',
+            });
+        }
+
+        const result = await pool.query(
+            `UPDATE users
+            SET description = $1
+            WHERE id = $2 AND description IS NULL
+            RETURNING id, login, name, surname, description`,
+            [description.trim(), id]
+        );
+
+        res.json({
+            success: true,
+            message: 'Пользователь назначен автором',
+            author: result.rows[0],
+        });
+    } catch (error) {
+        console.error('Ошибка при назначении автора:', error);
+
+        res.status(500).json({
+            success: false,
+            message: 'Внутренняя ошибка сервера',
+        });
+    }
+};
+
 module.exports = {
     getAuthors,
     addAuthor,
     editAuthor,
     deleteAuthor,
+    getUsersWithoutDescription,
+    promoteUserToAuthor,
 };

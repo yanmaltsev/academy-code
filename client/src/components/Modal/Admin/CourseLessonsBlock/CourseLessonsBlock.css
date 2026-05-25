@@ -86,3 +86,7 @@
 .lesson-actions-buttons.hidden {
     display: none;
 }
+
+.drag-block {
+    margin-bottom: 12px;
+}

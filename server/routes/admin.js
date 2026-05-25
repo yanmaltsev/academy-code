@@ -62,6 +62,8 @@ const {
     addAuthor,
     editAuthor,
     deleteAuthor,
+    getUsersWithoutDescription,
+    promoteUserToAuthor,
 } = require('../controllers/adminAuthorController');
 const { authenticateAdmin } = require('../middleware/auth');
 
@@ -125,7 +127,9 @@ router.delete('/deleteHashtag', authenticateAdmin, deleteHashtag);
 router.post('/editHashtag', authenticateAdmin, editHashtag);
 router.get('/getEmployees', authenticateAdmin, getEmployees);
 router.get('/authors/get', authenticateAdmin, getAuthors);
+router.get('/authors/users-without-description', authenticateAdmin, getUsersWithoutDescription);
 router.post('/authors/add', authenticateAdmin, addAuthor);
+router.post('/authors/promote', authenticateAdmin, promoteUserToAuthor);
 router.post('/authors/edit', authenticateAdmin, editAuthor);
 router.delete('/authors/delete', authenticateAdmin, deleteAuthor);
 router.get('/getQuestions', authenticateAdmin, getQuestions);

@@ -24,6 +24,7 @@
     max-width: 300px;
     text-align: center;
     border: 1px solid #a51422;
+    font-size: 18px;
 }
 
 .side-menu-button.active {

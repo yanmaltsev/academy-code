@@ -1,3 +1,13 @@
 .author-company-add-btn {
     margin-top: 10px;
 }
+
+.author-promote-btn {
+    margin-bottom: 16px;
+    width: 100%;
+}
+
+.author-promote-empty {
+    margin: 0;
+    color: #666;
+}

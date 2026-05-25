@@ -6,6 +6,7 @@ import { adminFetch } from '../../../../api/adminFetch';
 import { toast } from 'sonner';
 import Select from 'react-select';
 import AddCompanyModal from '../AddCompanyModal/AddCompanyModal';
+import PromoteUserToAuthorModal from '../PromoteUserToAuthorModal/PromoteUserToAuthorModal';
 
 const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
     const [login, setLogin] = useState('');
@@ -17,6 +18,7 @@ const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
     const [companyList, setCompanyList] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isAddCompanyOpen, setIsAddCompanyOpen] = useState(false);
+    const [isPromoteUserOpen, setIsPromoteUserOpen] = useState(false);
     const token = localStorage.getItem('adminToken');
 
     const loadCompanies = useCallback(async () => {
@@ -57,6 +59,18 @@ const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
         setDescription('');
         setCompany(null);
         setIsAddCompanyOpen(false);
+        setIsPromoteUserOpen(false);
+    };
+
+    const handleAuthorPromoted = () => {
+        setIsPromoteUserOpen(false);
+
+        if (onAuthorAdded) {
+            onAuthorAdded();
+        }
+
+        resetForm();
+        onClose();
     };
 
     const handleCompanyCreated = (newCompany) => {
@@ -136,6 +150,16 @@ const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
         );
     }
 
+    if (isPromoteUserOpen) {
+        return (
+            <PromoteUserToAuthorModal
+                isOpen={true}
+                onClose={() => setIsPromoteUserOpen(false)}
+                onAuthorAdded={handleAuthorPromoted}
+            />
+        );
+    }
+
     return (
         <div className="modal-overlay" onMouseDown={handleClose}>
             <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
@@ -150,6 +174,14 @@ const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
                     {loading ? (
                         <div className="adminLoading">Загрузка...</div>
                     ) : (
+                        <>
+                            <button
+                                type="button"
+                                className="admin-button author-promote-btn"
+                                onClick={() => setIsPromoteUserOpen(true)}
+                            >
+                                Создать автора из существующего пользователя
+                            </button>
                         <form onSubmit={handleSubmit}>
                             <div className="form-group">
                                 <label className="input-label">Компания</label>
@@ -161,7 +193,7 @@ const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
                                     options={companyList}
                                     isSearchable
                                     isClearable
-                                    menuPlacement="top"
+                                    menuPlacement="bottom"
                                     placeholder="Выберите компанию"
                                 />
                                 <button
@@ -227,6 +259,7 @@ const AddAuthorModal = ({ isOpen, onClose, onAuthorAdded }) => {
                                 Добавить
                             </button>
                         </form>
+                        </>
                     )}
                 </div>
             </div>
