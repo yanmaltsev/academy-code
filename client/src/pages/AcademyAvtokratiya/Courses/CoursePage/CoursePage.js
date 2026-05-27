@@ -135,32 +135,73 @@ const CoursePage = () => {
     return (
         <div className="page">
             <div className="container">
-                <BackNavigation 
-                    text="Назад к Курсам"
-                    onClick={handleBack}
-                />
-
-                <div className='course-description-section'>
-                    <div className='course-description-left'>
-                        <div className='course-header'>
-                            <div className='course-name'>{course.name}</div>
-                            <div className='course-info'>
-                                <Metric 
-                                    value={course.duration} 
-                                    unit="hour" 
-                                    iconUrl='/images/icons/time_video.svg'
-                                />
-                                <Metric 
-                                    value={parseInt(course.lessons_count)} 
-                                    unit="lesson" 
-                                    iconUrl='/images/icons/video.svg'
-                                />
-                                <Metric 
-                                    value={parseInt(course.year)} 
-                                    unit="year" 
-                                    iconUrl='/images/icons/calendar_gray.svg'
+                <div className='course-information-section'>
+                    <div className='back-section' onClick={handleBack}>
+                        <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                        <span className="back-navigation__text">Назад к Курсам</span>
+                    </div>
+                    <div className='course-description-section'>
+                        <div className='course-description-left'>
+                            <div className='course-header'>
+                                <div className='course-name'>{course.name}</div>
+                                <div className='course-info'>
+                                    <Metric 
+                                        value={course.duration} 
+                                        unit="hour" 
+                                        iconUrl='/images/icons/time_video.svg'
+                                    />
+                                    <Metric 
+                                        value={parseInt(course.lessons_count)} 
+                                        unit="lesson" 
+                                        iconUrl='/images/icons/video.svg'
+                                    />
+                                    <Metric 
+                                        value={parseInt(course.year)} 
+                                        unit="year" 
+                                        iconUrl='/images/icons/calendar_gray.svg'
+                                    />
+                                </div>
+                                <img 
+                                    src={`${imageBaseUrl}/courses/${course.id}.png`}
+                                    alt={course.name}
+                                    className="course-image"
+                                    onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = `${imageBaseUrl}/courses/default.png`;
+                                    }}
                                 />
                             </div>
+                            <div className='course-description'>
+                                {course.description}
+                            </div>
+                            <div className='course-actions'>
+                                <div className='course-progress'>
+                                    <ProgressBar 
+                                        progress={course.total_scores > 0 ? Math.round(course.earned_scores*100/course.total_scores) : 0}
+                                    />
+                                    <div className='course-stats'>
+                                        <span>{course.total_scores > 0 ? Math.round(course.earned_scores*100/course.total_scores) : 0} %</span>
+                                        <Icon url='/images/icons/point.svg' width="3px" height="3px"/>
+                                        <span>ещё {remainingHours} {getHoursText(remainingHours)}</span>
+                                    </div>
+                                </div>
+                                <div className='courses-buttons'>
+                                    <button className='button button-normal button-primary-gradient' onClick={() => handleLessonAction(lesson)}>
+                                        <Icon 
+                                            url={lesson?.number === 1 ? '/images/icons/play_white.svg' : '/images/icons/play_circle.svg'} 
+                                            width={lesson?.number === 1 ? "20" : "28"}
+                                            height={lesson?.number === 1 ? "20" : "28"}
+                                        />
+                                        {lesson?.number === 1 ? 'Начать' : 'Продолжить'}
+                                    </button>
+                                    <button className='button button-normal button-white' onClick={() => handleReport(courseId)}>
+                                        <Icon url='/images/icons/report.svg' width="24" height="24"/>
+                                        Отчет
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div className='course-description-right'>
                             <img 
                                 src={`${imageBaseUrl}/courses/${course.id}.png`}
                                 alt={course.name}
@@ -170,92 +211,52 @@ const CoursePage = () => {
                                 e.target.src = `${imageBaseUrl}/courses/default.png`;
                                 }}
                             />
-                        </div>
-                        <div className='course-description'>
-                            {course.description}
-                        </div>
-                        <div className='course-actions'>
-                            <div className='course-progress'>
-                                <ProgressBar 
-                                    progress={course.total_scores > 0 ? Math.round(course.earned_scores*100/course.total_scores) : 0}
-                                />
-                                <div className='course-stats'>
-                                    <span>{course.total_scores > 0 ? Math.round(course.earned_scores*100/course.total_scores) : 0} %</span>
-                                    <Icon url='/images/icons/point.svg' width="3px" height="3px"/>
-                                    <span>ещё {remainingHours} {getHoursText(remainingHours)}</span>
-                                </div>
-                            </div>
-                            <div className='courses-buttons'>
-                                <button className='button button-normal button-primary-gradient' onClick={() => handleLessonAction(lesson)}>
-                                    <Icon 
-                                        url={lesson?.number === 1 ? '/images/icons/play_white.svg' : '/images/icons/play_circle.svg'} 
-                                        width={lesson?.number === 1 ? "20" : "28"}
-                                        height={lesson?.number === 1 ? "20" : "28"}
-                                    />
-                                    {lesson?.number === 1 ? 'Начать' : 'Продолжить'}
-                                </button>
-                                <button className='button button-normal button-white' onClick={() => handleReport(courseId)}>
-                                    <Icon url='/images/icons/report.svg' width="24" height="24"/>
-                                    Отчет
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div className='course-description-right'>
-                        <img 
-                            src={`${imageBaseUrl}/courses/${course.id}.png`}
-                            alt={course.name}
-                            className="course-image"
-                            onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src = `${imageBaseUrl}/courses/default.png`;
-                            }}
-                        />
 
-                        <div className='course-authors'>
-                            {course.authors && course.authors.length > 0 ? (
-                                course.authors.map((author, index) => (
-                                    <div key={author.id} className='course-author'>
-                                        <div className='author-name'>{author.name}</div>
-                                        {author.description && (
-                                            <div className='author-description'>{author.description}</div>
-                                        )}
+                            <div className='course-authors'>
+                                {course.authors && course.authors.length > 0 ? (
+                                    course.authors.map((author, index) => (
+                                        <div key={author.id} className='course-author'>
+                                            <div className='author-name'>{author.name}</div>
+                                            {author.description && (
+                                                <div className='author-description'>{author.description}</div>
+                                            )}
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className='course-author'>
+                                        <div className='author-name'>Автор не указан</div>
                                     </div>
-                                ))
-                            ) : (
-                                <div className='course-author'>
-                                    <div className='author-name'>Автор не указан</div>
-                                </div>
-                            )}
-                        </div>
-                        <div className='course-categories'>
-                            <span className='categories-title'>Категории</span>
-                            <div className='categories-list'>
-                            {course.business_types && course.business_types.length > 0 ? (
-                                course.business_types.map((type, index) => (
-                                <span key={index} className='category-tag'>
-                                    {type}
-                                    {index < course.business_types.length - 1 && ' '}
-                                </span>
-                                ))
-                            ) : (
-                                <span className='category-tag'>Нет категорий</span>
-                            )}
+                                )}
                             </div>
-                        </div>
-                        <div className='course-tags'>
-                            <span className='tags-title'>Теги</span>
-                            <div className='tags-list'>
-                                {course.hashtags && course.hashtags.length > 0 ? (
-                                    course.hashtags.map((tag, index) => (
-                                    <span key={index} className='tags-tag'>
-                                        {tag}
-                                        {index < course.hashtags.length - 1 && ' '}
+                            <div className='course-categories'>
+                                <span className='categories-title'>Категории</span>
+                                <div className='categories-list'>
+                                {course.business_types && course.business_types.length > 0 ? (
+                                    course.business_types.map((type, index) => (
+                                    <span key={index} className='category-tag'>
+                                        {type}
+                                        {index < course.business_types.length - 1 && ' '}
                                     </span>
                                     ))
                                 ) : (
-                                    <span className='tags-tag'>Нет тегов</span>
+                                    <span className='category-tag'>Нет категорий</span>
                                 )}
+                                </div>
+                            </div>
+                            <div className='course-tags'>
+                                <span className='tags-title'>Теги</span>
+                                <div className='tags-list'>
+                                    {course.hashtags && course.hashtags.length > 0 ? (
+                                        course.hashtags.map((tag, index) => (
+                                        <span key={index} className='tags-tag'>
+                                            {tag}
+                                            {index < course.hashtags.length - 1 && ' '}
+                                        </span>
+                                        ))
+                                    ) : (
+                                        <span className='tags-tag'>Нет тегов</span>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </div>

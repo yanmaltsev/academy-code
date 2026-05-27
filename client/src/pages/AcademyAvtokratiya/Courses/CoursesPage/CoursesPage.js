@@ -519,13 +519,13 @@ const CoursesPage = () => {
   return (
     <div className="page">
       <div className="container">
-        {isAvtokratiyaPage &&
-          <BackNavigation 
-            text="Назад"
-            onClick={handleBack}
-          />
-        }
         <div className="header-page" id='header-page'>
+          {isAvtokratiyaPage &&
+            <div className='back-section' onClick={handleBack} style={{marginBottom: "10px"}}>
+              <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+              <span className="back-navigation__text">Назад</span>
+            </div>
+          }
           <div className='header-top'>
             <div className="header-left">
               {isAvtokratiyaPage ? <Icon url='/images/icons/avtokratiya_sections/courses.svg' width="48px" height="48px"/> : <Icon url='/images/icons/book.svg' width="48px" height="48px"/>}

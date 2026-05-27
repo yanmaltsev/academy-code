@@ -184,11 +184,18 @@ const CourseReportPage = () => {
   return (
     <div className="page">
       <div className="container">
-        <BackNavigation 
-          text="Назад к Описанию курса"
-          onClick={handleBack}
-          h1={`Отчет по курсу: ${course.name}`}
-        />
+        <div className="header-page">
+          <div className='back-section' onClick={handleBack}>
+            <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+            <span className="back-navigation__text">Назад к Описанию курса</span>
+          </div>
+          <div className='header-top'>
+            <div className="header-left">
+              <Icon url='/images/icons/suitcase.svg' width="48px" height="48px"/>
+              <h1 className="h1">{`Отчет по курсу: ${course.name}`}</h1>
+            </div>
+          </div>
+        </div>
 
         <div className='course-progress-stats-section'>
           <div className='course-progress-section'>

@@ -118,7 +118,7 @@ const authUser = async (req, res) => {
         const token = jwt.sign(
             { 
                 id: user.id, 
-                login: user.login,
+                login: Buffer.from(user.login || '').toString('base64'),
                 company_id: user.id_company,
                 positions: userPositions.map(p => p.id),
                 id_type: user.id_type
