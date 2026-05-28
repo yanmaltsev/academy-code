@@ -32,6 +32,7 @@ import Questions from './pages/admin/Questions';
 import Courses from './pages/admin/Courses';
 import Lessons from './pages/admin/Lessons';
 import Authors from './pages/admin/Authors';
+import Banners from './pages/admin/Banners';
 import './styles/globals.css';
 import './styles/admin.css';
 
@@ -113,6 +114,7 @@ function App() {
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
           <Route path="/admin/feedback" element={<AdminLayout><Feedback /></AdminLayout>} />
+          <Route path="/admin/banner" element={<AdminLayout><Banners /></AdminLayout>} />
           <Route path="/admin/companies" element={<AdminLayout><Companies /></AdminLayout>} />
           <Route path="/admin/authors" element={<AdminLayout><Authors /></AdminLayout>} />
           <Route path="/admin/positions" element={<AdminLayout><Positions /></AdminLayout>} />

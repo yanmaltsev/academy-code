@@ -24,6 +24,7 @@ const AdminHeader = () => {
         if (pathname === '/admin/positions') return 'Должности';
         if (pathname === '/admin/carBusiness') return 'Типы автобизнеса';
         if (pathname === '/admin/hashtags') return 'Хэштеги';
+        if (pathname === '/admin/banner') return 'Баннеры';
         
         // Динамические пути
         if (pathname.startsWith('/admin/questions')) return materialsLinks;

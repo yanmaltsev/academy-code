@@ -66,6 +66,12 @@ const {
     getUsersWithoutDescription,
     promoteUserToAuthor,
 } = require('../controllers/adminAuthorController');
+const {
+    getBanners,
+    addBanner,
+    editBanner,
+    deleteBanner,
+} = require('../controllers/adminBannerController');
 const { authenticateAdmin } = require('../middleware/auth');
 
 const router = express.Router();
@@ -133,6 +139,10 @@ router.post('/authors/add', authenticateAdmin, upload.single('image'), addAuthor
 router.post('/authors/promote', authenticateAdmin, upload.single('image'), promoteUserToAuthor);
 router.post('/authors/edit', authenticateAdmin, upload.single('image'), editAuthor);
 router.delete('/authors/delete', authenticateAdmin, deleteAuthor);
+router.get('/banners/get', authenticateAdmin, getBanners);
+router.post('/banners/add', authenticateAdmin, upload.single('image'), addBanner);
+router.post('/banners/edit', authenticateAdmin, upload.single('image'), editBanner);
+router.delete('/banners/delete', authenticateAdmin, deleteBanner);
 router.get('/getQuestions', authenticateAdmin, getQuestions);
 router.post('/editQuestions', authenticateAdmin, editQuestions);
 router.get('/getMaterials', authenticateAdmin, getMaterials);
