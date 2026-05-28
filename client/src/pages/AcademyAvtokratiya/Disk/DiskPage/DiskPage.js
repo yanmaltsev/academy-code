@@ -1153,7 +1153,7 @@ const DiskPage = () => {
                                             <div className="dropdown">
                                                 <button 
                                                     className="disk-add-button" 
-                                                    onClick={toggleDropdown}
+                                                    onClick={toggleDropdown} style={{display: "flex"}}
                                                 >
                                                     <Icon url="/images/icons/plus_gray.svg" width={46} height={46} />
                                                     Добавить
