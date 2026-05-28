@@ -1212,7 +1212,7 @@ const DiskPage = () => {
                                         <span>Загрузите файлы или создайте новую папку</span>
                                     </div>
                                     {canEdit && (
-                                        <div className="disk-add-item-empty" ref={dropdownRef}>
+                                        <div className="disk-add-item-empty" ref={dropdownRef} style={{display: "flex"}}>
                                             <div className="dropdown" style={{width: "200px", left:"0"}}>
                                                 <button 
                                                     className="button button-normal button-primary-gradient" 
