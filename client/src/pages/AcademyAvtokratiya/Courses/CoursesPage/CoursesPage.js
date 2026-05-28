@@ -591,7 +591,7 @@ const CoursesPage = () => {
                 </button>
               </div>
 
-              {(positions.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage &&
+              {((positions.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage) &&
               (
                 <div className="positions-dropdown-filter" ref={dropdownRef}>
                   <div className="dropdown">
@@ -617,7 +617,7 @@ const CoursesPage = () => {
                 </div>
               )}
 
-              {(types_business.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage && (
+              {((types_business.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) || isAvtokratiyaPage) && (
                 <div className="positions-dropdown-filter" ref={businessDropdownRef}>
                   <div className="dropdown">
                     <button 
@@ -665,7 +665,7 @@ const CoursesPage = () => {
           </div>
         </div>
 
-        {(tags.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage && (
+        {((tags.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) || isAvtokratiyaPage) && (
           <div className="tags-section">
             {tags.map((tag, index) => (
               <button
