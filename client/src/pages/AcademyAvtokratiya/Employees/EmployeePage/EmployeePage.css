@@ -6,66 +6,72 @@
     gap: 20px;
 
     .employee-header{
-        display: flex;
-        justify-content: space-between;
-        align-self: center;
         border-radius: 20px;
         background-color: var(--bg-white);
         padding: 20px 30px;
         width: 100%;
+        display: flex;
+        flex-direction: column;
 
-        .employee-info-section{
+        .employee-header-info{
             display: flex;
-            gap: 10px;
-            align-items: center;
+            justify-content: space-between;
+            align-self: center;
+            width: 100%;
 
-            .employee-info{
+            .employee-info-section{
                 display: flex;
-                flex-direction: column;
-
-                span:nth-of-type(1){
-                    font-size: 24px;
-                    line-height: 32px;
-                    font-weight: var(--font-weight-bold);
-                }
-
-                span:nth-of-type(2){
-                    font-size: 16px;
-                    line-height: 22px;
-                    font-weight: #4A4B4C;
-                }
-            }
-        }
-
-        .employee-stats{
-            display: flex;
-            gap: 20px;
-
-            .courses-section {
-                display: flex;
+                gap: 10px;
                 align-items: center;
-                gap: 20px;
 
-                .course-block {
-                    border: 2px solid var(--text-light-gray);
-                    border-radius: 20px;
-                    padding: 10px 20px;
+                .employee-info{
                     display: flex;
                     flex-direction: column;
-                    width: 180px;
 
-                    span:first-child {
+                    span:nth-of-type(1){
                         font-size: 24px;
                         line-height: 32px;
                         font-weight: var(--font-weight-bold);
-                        color: var(--text-dark-gray);
                     }
 
-                    span:nth-child(2) {
-                        font-size: 14px;
-                        line-height: 20px;
-                        color: var(--text-gray);
-                        font-weight: var(--font-weight-bold);
+                    span:nth-of-type(2){
+                        font-size: 16px;
+                        line-height: 22px;
+                        font-weight: #4A4B4C;
+                    }
+                }
+            }
+
+            .employee-stats{
+                display: flex;
+                gap: 20px;
+
+                .courses-section {
+                    display: flex;
+                    align-items: center;
+                    gap: 20px;
+
+                    .course-block {
+                        border: 2px solid var(--text-light-gray);
+                        border-radius: 20px;
+                        padding: 10px 20px;
+                        display: flex;
+                        flex-direction: column;
+                        width: 180px;
+
+                        span:first-child {
+                            font-size: 24px;
+                            line-height: 32px;
+                            font-weight: var(--font-weight-bold);
+                            color: var(--text-dark-gray);
+                        }
+
+                        span:nth-child(2) {
+                            font-size: 14px;
+                            line-height: 20px;
+                            color: var(--text-gray);
+                            font-weight: var(--font-weight-bold);
+                        }
                     }
                 }
             }
@@ -218,15 +224,19 @@
     .employee-section{
         margin: 0px -15px;
         gap: 10px;
-
+        
         .employee-header{
-            flex-direction: column;
-            gap: 20px;
             padding: 20px;
+            gap: 20px;
 
-            .employee-stats{
-                .circular-progress-container{
-                    margin: auto;
+            .employee-header-info{
+                flex-direction: column;
+                gap: 20px; 
+
+                .employee-stats{
+                    .circular-progress-container{
+                        margin: auto;
+                    }
                 }
             }
         }

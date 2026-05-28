@@ -64,7 +64,7 @@ const LessonsList = ({
         const diffTime = currentDate - lessonDate;
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         
-        return diffDays >= 0 && diffDays <= 10;
+        return diffDays >= 0 && diffDays <= 14;
     };
 
     // Загрузка избранных уроков

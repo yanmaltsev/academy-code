@@ -240,7 +240,7 @@ const AvtokratiyaPage = () => {
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         
         // Если разница в днях от 0 до 10 включительно — показываем метку "Новое"
-        return diffDays >= 0 && diffDays <= 10;
+        return diffDays >= 0 && diffDays <= 14;
     };
 
     const handleContentClick = (item) => {

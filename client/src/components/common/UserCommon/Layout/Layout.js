@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import ReactDOM from 'react-dom';
 import { Navigate, useLocation } from 'react-router-dom';
 import Header from '../NotAuthorized/Header/Header';
 import Menu from '../Authorized/Menu/Menu';
@@ -9,6 +10,34 @@ import './Layout.css';
 import Icon from '../../../UI/Icon/Icon';
 import { API_BASE_URL } from '../../../../api/api';
 
+// Вынесли SupportButton за пределы Layout, чтобы избежать пересоздания при ререндерах
+const SupportButton = ({ show, onHide, onOpen }) => {
+  if (!show) return null;
+  
+  return ReactDOM.createPortal(
+    <div className="support-button-container">
+      <div className="support-button" onClick={onOpen}>
+        <img 
+          src='/images/icons/chat_menu.svg' 
+          alt="Чат поддержки" 
+          className="support-icon"
+        />
+        <button 
+          className="support-close-btn"
+          onClick={(e) => {
+            e.stopPropagation();
+            onHide();
+          }}
+          aria-label="Закрыть"
+        >
+          ×
+        </button>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
 const Layout = ({ children, pageId, fallbackPath = '/' }) => {
   const [user, setUser] = useState(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -17,6 +46,7 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
   const [checkingEmail, setCheckingEmail] = useState(true);
   const [accessChecked, setAccessChecked] = useState(false);
   const [hasAccess, setHasAccess] = useState(true);
+  const [showSupportIcon, setShowSupportIcon] = useState(true);
   const checkPerformed = useRef(false);
   const location = useLocation();
   
@@ -49,6 +79,32 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    const supportHiddenUntil = localStorage.getItem('supportHiddenUntil');
+    if (supportHiddenUntil) {
+      const hiddenUntil = new Date(parseInt(supportHiddenUntil));
+      const now = new Date();
+      if (now < hiddenUntil) {
+        setShowSupportIcon(false);
+      } else {
+        localStorage.removeItem('supportHiddenUntil');
+        setShowSupportIcon(true);
+      }
+    }
+  }, []);
+
+  // Функция для скрытия иконки на 12 часов
+  const hideSupportIcon = useCallback(() => {
+    const twelveHoursLater = Date.now() + (12 * 60 * 60 * 1000);
+    localStorage.setItem('supportHiddenUntil', twelveHoursLater.toString());
+    setShowSupportIcon(false);
+  }, []);
+
+  // Функция для открытия чата поддержки
+  const openSupportChat = useCallback(() => {
+    window.open('https://t.me/help_academy_avtokratiya', '_blank');
   }, []);
 
   const toggleSidebar = () => {
@@ -256,6 +312,12 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
           </div>
           
           <FooterUser />
+          {/* Передаем пропсы в SupportButton */}
+          <SupportButton 
+            show={isAuthenticated && showSupportIcon}
+            onHide={hideSupportIcon}
+            onOpen={openSupportChat}
+          />
         </>
         :
         <>

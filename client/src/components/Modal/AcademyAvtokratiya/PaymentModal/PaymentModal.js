@@ -458,7 +458,7 @@ const PaymentModal = ({ isOpen, onClose }) => {
                                             </>
                                         ) : (
                                             <div className="not-found">
-                                                <p>Информация о карте не найдена</p>
+                                                <p>Реквизиты появятся после первой оплаты</p>
                                             </div>
                                         )}
                                     </div>

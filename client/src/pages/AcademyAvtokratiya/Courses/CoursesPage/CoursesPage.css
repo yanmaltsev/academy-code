@@ -206,6 +206,10 @@
   width: 360px;
 }
 
+.search-input-wrapper-employee > input{
+  width: 600px;
+}
+
 .filter-section .filter-seacrh-favorite{
   display: flex;
   gap: 10px;
@@ -366,6 +370,10 @@
     gap: 10px;
   }
 
+  .header-bottom:has(.search-input-wrapper-employee){
+    flex-direction: row;
+  }
+
   .courses-grid, .courses-grid.list, .right-panel.expanded .courses-grid.grid{
     grid-template-columns: repeat(2, 1fr);
   }
@@ -374,6 +382,10 @@
     align-items: start;
     gap: 5px;
     width: 100%;
+  }
+
+  .search-input-wrapper-employee + .filter-section {
+    width: auto;
   }
 
   .filter-section > .filter-seacrh-favorite{
@@ -453,10 +465,18 @@
     gap: 10px;
   }
 
+  .header-bottom:has(.search-input-wrapper-employee){
+    flex-direction: row;
+  }
+
   .filter-section{
     align-items: start;
     gap: 5px;
     width: 100%;
+  }
+
+  .search-input-wrapper-employee + .filter-section {
+    width: auto;
   }
 
   .filter-section > .filter-seacrh-favorite{

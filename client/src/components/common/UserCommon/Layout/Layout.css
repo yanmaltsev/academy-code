@@ -45,9 +45,81 @@
     margin-top: 100px;
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+.support-button-container {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 1000;
+}
+
+.support-button {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(90deg, #BE7C00, #FEC700);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.3s ease-out;
+}
+
+.support-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.support-icon {
+  width: 28px;
+  height: 28px;
+  filter: brightness(0) invert(1);
+}
+
+.support-close-btn {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  background-color: #ff4444;
+  color: white;
+  border: 2px solid white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 0;
+  transition: all 0.2s ease;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.2s ease;
+}
+
+.support-button:hover .support-close-btn {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.support-close-btn:hover {
+  background-color: #cc0000;
+  transform: scale(1.1);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {
@@ -95,6 +167,11 @@
         justify-content: center;
         z-index: 1001;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .support-button-container {
+        bottom: 90px;
+        right: 15px;
     }
 }
 
@@ -144,4 +221,27 @@
         z-index: 1001;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+
+    .support-button-container {
+        bottom: 90px;
+        right: 15px;
+    }
+    
+    .support-button {
+        width: 48px;
+        height: 48px;
+    }
+    
+    .support-icon {
+        width: 24px;
+        height: 24px;
+    }
+    
+    .support-close-btn {
+        width: 20px;
+        height: 20px;
+        font-size: 14px;
+        top: -6px;
+        right: -6px;
+    } 
 }

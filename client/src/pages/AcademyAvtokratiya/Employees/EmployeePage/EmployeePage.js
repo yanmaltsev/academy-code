@@ -17,6 +17,9 @@ const EmployeesPage = () => {
   const [accessChecked, setAccessChecked] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
   const [userProfile, setUserProfile] = useState(null);
+  const [avatarVersion, setAvatarVersion] = useState(Date.now());
+
+  const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
   useEffect(() => {
     const handleResize = () => {
@@ -73,6 +76,7 @@ const EmployeesPage = () => {
       const data = await response.json();
       if (data.success) {
         setUserProfile(data.user);
+        setAvatarVersion(Date.now());
       }
     } catch (error) {
       console.error('Ошибка загрузки профиля:', error);
@@ -419,7 +423,7 @@ const EmployeesPage = () => {
 
   const handleBack = () => {
     navigate(`/employees`);
-};
+  };
 
   const canEdit = hasEditAccess();
 
@@ -431,8 +435,21 @@ const EmployeesPage = () => {
         ):(
             <div className='employee-section'>
                 <div className='employee-header'>
+                  <div className='back-section' onClick={handleBack}>
+                    <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                    <span className="back-navigation__text">Назад</span>
+                  </div>
+                  <div className='employee-header-info'>
                     <div className='employee-info-section'>
-                        <Icon url='/images/icons/employee.svg' width={48} height={48} />
+                        <img 
+                          style={{borderRadius: "50px"}} 
+                          src={`${imageBaseUrl}/users/${employeeId}.png?v=${avatarVersion}`}
+                          width="48px" 
+                          height="48px"
+                          onError={(e) => {
+                            e.target.src = '/images/icons/employee.svg';
+                          }}
+                        />
                         <div className='employee-info'>
                             <span className='employee-name'>{formatEmployeeName(employeeDetails?.employee)}</span>
                             <span className='employee-positions'>{formatEmployeePositions(employeeDetails?.employee)}</span>
@@ -458,6 +475,7 @@ const EmployeesPage = () => {
                             fontSize={isMobile ? '24px' : '32px'}
                         />
                     </div>
+                  </div>
                 </div>
 
                 <div className="employee-courses">

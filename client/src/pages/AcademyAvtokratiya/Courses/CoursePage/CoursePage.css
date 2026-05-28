@@ -1,7 +1,7 @@
 @import '../../../../styles/variables.css';
 
 .course-information-section{
-  display: flex;
+  display: flex !important;
   flex-direction: column;
   gap: 20px;
   width: 100%;
@@ -11,12 +11,12 @@
 }
 
 .course-description-section{
-  display: flex;
+  display: flex !important;
   gap: 50px;
 
   .course-description-left,
   .course-description-right{
-    display: flex;
+    display: flex !important;
     gap: 20px;
     flex-direction: column;
     flex: 1;
@@ -25,7 +25,7 @@
 
   .course-description-left{
     .course-header{
-      display: flex;
+      display: flex !important;
       gap: 10px;
       flex-direction: column;
 
@@ -36,7 +36,7 @@
       }
 
       .course-info{
-        display: flex;
+        display: flex !important;
         align-items: center;
         gap: 10px;
 
@@ -47,7 +47,7 @@
           color: #2E2E2E;
           font-size: 14px;
           line-height: 20px;
-          display: flex;
+          display: flex !important;
           align-items: center;
           gap: 5px;
         }
@@ -62,7 +62,7 @@
     }
 
     .course-actions{
-      display: flex;
+      display: flex !important;
       flex-direction: column;
       gap: 20px;
       padding: 20px;
@@ -70,13 +70,13 @@
       border-radius: 20px;
 
       .course-progress {
-        display: flex;
+        display: flex !important;
         align-items: center;
         gap: 10px;
         justify-content: space-between;
 
         .course-stats{
-          display: flex;
+          display: flex !important;
           align-items: center;
           gap: 5px;
           white-space: nowrap;
@@ -97,7 +97,7 @@
       }
 
       .courses-buttons{
-        display: flex;
+        display: flex !important;
         gap: 10px;
         align-items: center;
       }
@@ -110,12 +110,12 @@
 
   .course-description-right{
     .course-authors{
-      display: flex;
+      display: flex !important;
       flex-direction: column;
       gap: 10px;
       
       .course-author{
-        display: flex;
+        display: flex !important;
         flex-direction: column;
         gap: 5px;
 
@@ -135,7 +135,7 @@
     }
 
     .course-categories{
-      display: flex;
+      display: flex !important;
       gap: 10px;
       flex-direction: column;
 
@@ -147,7 +147,7 @@
       }
 
       .categories-list{
-        display: flex;
+        display: flex !important;
         align-items: center;
         gap: 10px;
 
@@ -163,7 +163,7 @@
     }
 
     .course-tags{
-      display: flex;
+      display: flex !important;
       gap: 10px;
       flex-direction: column;
 
@@ -175,7 +175,7 @@
       }
 
       .tags-list{
-        display: flex;
+        display: flex !important;
         align-items: center;
         gap: 10px;
         overflow-x: auto;
@@ -206,6 +206,10 @@
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {
+  .course-information-section{
+    gap: 0px;
+  }
+
   .course-description-section {
     padding: 20px 15px;
     margin: 0px -15px 20px -15px;
@@ -214,6 +218,10 @@
 }
 
 @media (max-width: 768px) {
+  .course-information-section{
+    gap: 0px;
+  }
+
   .course-description-section {
     flex-direction: column;
     gap: 20px;

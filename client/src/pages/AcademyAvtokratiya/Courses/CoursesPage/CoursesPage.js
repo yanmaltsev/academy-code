@@ -492,7 +492,7 @@ const CoursesPage = () => {
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     
     // Если разница в днях от 0 до 10 включительно — показываем метку "Новое"
-    return diffDays >= 0 && diffDays <= 10;
+    return diffDays >= 0 && diffDays <= 14;
   };
 
   const FavoriteHeart = ({ courseId }) => {
@@ -564,7 +564,7 @@ const CoursesPage = () => {
             </div>
           </div>
           <div className='header-bottom'>
-            <div className="search-input-wrapper">
+            <div className={`search-input-wrapper ${(user?.positions.length > 1 || user?.positions[0]?.name === 'lpr') ? '' : 'search-input-wrapper-employee'}`}>
               <span className="search-prefix"><Icon url='/images/icons/search.svg' width="20px" height="20px"/></span>
               <input
                 type="text"
@@ -617,7 +617,7 @@ const CoursesPage = () => {
                 </div>
               )}
 
-              {types_business.length > 0 && (
+              {(types_business.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage && (
                 <div className="positions-dropdown-filter" ref={businessDropdownRef}>
                   <div className="dropdown">
                     <button 
@@ -665,7 +665,7 @@ const CoursesPage = () => {
           </div>
         </div>
 
-        {tags.length > 0 && (
+        {(tags.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage && (
           <div className="tags-section">
             {tags.map((tag, index) => (
               <button

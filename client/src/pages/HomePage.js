@@ -26,6 +26,7 @@ const HomePage = () => {
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
     const [isForgotPasswordModalOpen, setIsForgotPasswordModalOpen] = useState(false);
+    const [avatarVersion, setAvatarVersion] = useState(Date.now());
     const navigate = useNavigate();
 
     const isLPR = user?.positions?.some(position => position?.name === 'lpr');
@@ -153,6 +154,7 @@ const HomePage = () => {
         if (data.success) {
           setUser(data.user);
           checkUserBirthday(data.user);
+          setAvatarVersion(Date.now());
           return data.user;
         }
         return null;
@@ -539,7 +541,15 @@ const HomePage = () => {
                 <div className="info-card user-card">
                   <div className='user-card-left'>
                     <div className='user-section'>
-                      <Icon url='/images/icons/profile_main_yellow.svg' width="48px" height="48px"/>
+                      <img 
+                        style={{borderRadius: "50px"}} 
+                        src={`${imageBaseUrl}/users/${user.id}.png?v=${avatarVersion}`}
+                        width="48px" 
+                        height="48px"
+                        onError={(e) => {
+                          e.target.src = '/images/icons/profile_main_yellow.svg';
+                        }}
+                      />
                       <div className="user-details">
                         <div className="user-name">{getUserInfoName(user)}</div>
                         <div className="user-positions">{getUserInfoPositions(user)}</div>
@@ -651,7 +661,7 @@ const HomePage = () => {
                           <div className="rating-user-info">
                             <img 
                               style={{borderRadius: "50px"}} 
-                              src={`${imageBaseUrl}/users/${person.id}.png`}
+                              src={`${imageBaseUrl}/users/${person.id}.png?v=${avatarVersion}`}
                               width="40px" 
                               height="40px"
                               onError={(e) => {

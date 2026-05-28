@@ -751,39 +751,11 @@ const DiskPage = () => {
                             <Icon url='/images/icons/disk_title.svg' width="48px" height="48px"/>
                             <h1 className="h1">Документы</h1>
                         </div>
-                        <div className='header-right' ref={dropdownRef}>
+                        <div className='header-right'>
                             <div className='disk-info'>
-                                <span>{diskSize.total_size_formatted} / {diskSize.max_size_formatted}</span>
                                 <div className='disk-size'><ProgressBar progress={diskSize.percentage}/></div>
-                                
-                                <div className="dropdown">
-                                    {canEdit &&
-                                    <button className='button button-normal button-primary-gradient' onClick={toggleDropdown}>
-                                        <Icon url="/images/icons/plus_white.svg" width={12} height={12} />
-                                            Добавить
-                                        <Icon url="/images/icons/arrow_down_white.svg" width={10} height={5} />
-                                    </button>}
-                                    {((!currentFolder) || (currentFolder?.company_id !== null)) && canEdit && (
-                                        <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`} style={{width: "200px"}}>
-                                            <div className="dropdown-item" onClick={handleAddFolder} style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}>
-                                                <Icon url='/images/icons/folder_small.svg' width={16} height={16}/>Папка
-                                            </div>
-                                            <div onClick={() => fileInputRef.current?.click()} className="dropdown-item" style={{display: "flex", alignItems:"center", gap:"10px", cursor:"pointer"}}>
-                                                <Icon url='/images/icons/file_small.svg' width={16} height={16}/>Файл
-                                            </div>
-                                            <input
-                                                type="file"
-                                                ref={fileInputRef}
-                                                style={{ display: 'none' }}
-                                                multiple
-                                                accept={ALLOWED_EXTENSIONS.join(',')}
-                                                onChange={(e) => uploadFiles(e.target.files)}
-                                            />
-                                        </div>
-                                    )}
-                                </div>
+                                <span>{diskSize.total_size_formatted} / {diskSize.max_size_formatted}</span>
                             </div>
-                            
                         </div>
                     </div>
                     <div className="header-bottom">
@@ -1176,6 +1148,49 @@ const DiskPage = () => {
                                             ))}
                                         </>
                                     )}
+                                    {canEdit && (
+                                        <div className="disk-add-item" ref={dropdownRef}>
+                                            <div className="dropdown">
+                                                <button 
+                                                    className="disk-add-button" 
+                                                    onClick={toggleDropdown}
+                                                >
+                                                    <Icon url="/images/icons/plus_gray.svg" width={46} height={46} />
+                                                    Добавить
+                                                </button>
+                                                <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`}>
+                                                    <div 
+                                                        className="dropdown-item" 
+                                                        onClick={() => {
+                                                            handleAddFolder();
+                                                            setDropdownOpen(false);
+                                                        }}
+                                                    >
+                                                        <Icon url='/images/icons/folder_small.svg' width={16} height={16}/>
+                                                        <span>Папку</span>
+                                                    </div>
+                                                    <div 
+                                                        className="dropdown-item" 
+                                                        onClick={() => {
+                                                            fileInputRef.current?.click();
+                                                            setDropdownOpen(false);
+                                                        }}
+                                                    >
+                                                        <Icon url='/images/icons/file_small.svg' width={16} height={16}/>
+                                                        <span>Файл</span>
+                                                    </div>
+                                                </div>
+                                                <input
+                                                    type="file"
+                                                    ref={fileInputRef}
+                                                    style={{ display: 'none' }}
+                                                    multiple
+                                                    accept={ALLOWED_EXTENSIONS.join(',')}
+                                                    onChange={(e) => uploadFiles(e.target.files)}
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         ) : (currentFolder?.company_id !== null || !currentFolder) && (
@@ -1196,6 +1211,52 @@ const DiskPage = () => {
                                         <span>Папка пуста</span>
                                         <span>Загрузите файлы или создайте новую папку</span>
                                     </div>
+                                    {canEdit && (
+                                        <div className="disk-add-item-empty" ref={dropdownRef}>
+                                            <div className="dropdown" style={{width: "200px", left:"0"}}>
+                                                <button 
+                                                    className="button button-normal button-primary-gradient" 
+                                                    onClick={toggleDropdown}
+                                                    style={{margin: "0 auto"}}
+                                                >
+                                                    Добавить
+                                                    <img width="10" height="5" src="/images/icons/arrow_down_white.svg"></img>
+                                                </button>
+                                                <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`} style={{width:"200px"}}>
+                                                    <div 
+                                                        className="dropdown-item" 
+                                                        onClick={() => {
+                                                            handleAddFolder();
+                                                            setDropdownOpen(false);
+                                                        }}
+                                                        style={{display:"flex",alignItems:"center",gap:"10px",cursor:"pointer"}}
+                                                    >
+                                                        <Icon url='/images/icons/folder_small.svg' width={16} height={16}/>
+                                                        <span>Папку</span>
+                                                    </div>
+                                                    <div 
+                                                        className="dropdown-item" 
+                                                        onClick={() => {
+                                                            fileInputRef.current?.click();
+                                                            setDropdownOpen(false);
+                                                        }}
+                                                        style={{display:"flex",alignItems:"center",gap:"10px",cursor:"pointer"}}
+                                                    >
+                                                        <Icon url='/images/icons/file_small.svg' width={16} height={16}/>
+                                                        <span>Файл</span>
+                                                    </div>
+                                                </div>
+                                                <input
+                                                    type="file"
+                                                    ref={fileInputRef}
+                                                    style={{ display: 'none' }}
+                                                    multiple
+                                                    accept={ALLOWED_EXTENSIONS.join(',')}
+                                                    onChange={(e) => uploadFiles(e.target.files)}
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         )}

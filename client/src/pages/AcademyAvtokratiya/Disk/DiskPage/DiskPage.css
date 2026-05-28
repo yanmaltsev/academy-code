@@ -102,6 +102,47 @@
             flex-wrap: wrap;
             gap: 10px;
 
+            .disk-add-item{
+                border: 1.5px dashed #E3E3E3;
+                border-radius: 30px;
+                display: flex;
+                align-items: center;
+
+                .dropdown{
+                    .disk-add-button{
+                        display: flex;
+                        flex-direction: column;
+                        gap: 10px;
+                        background: none;
+                        border: none;
+                        width: 100%;
+                        text-align: center;
+                        align-items: center;
+                        color: #29292A;
+                        font-size: 16px;
+                        line-height: 24px;
+                        font-weight: var(--font-weight-bold);
+                        font-family: var(--font-family);
+                        cursor: pointer;
+                        padding: 10px;
+                    }
+
+                    .dropdown-menu{
+                        width: calc(100% - 20px);
+                        margin-top: -30px;
+                        margin-left: 10px;
+                        left: 0;
+
+                        .dropdown-item{
+                            display: flex;
+                            gap: 10px;
+                            align-items: center;
+                            cursor: pointer;
+                        }
+                    }
+                }
+            }
+
             .disk-item{
                 display: flex;
                 flex-direction: column;

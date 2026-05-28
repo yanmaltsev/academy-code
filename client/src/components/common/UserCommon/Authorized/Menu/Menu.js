@@ -129,8 +129,8 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
         { path: '/', icon: 'main', label: 'Главная', pageId: null, requireLpr: false, requireEmailConfirmation: false }, // Главная доступна всем, даже без подтверждения почты
         { path: '/avtokratiya', icon: 'avtokratiya', label: 'Клуб для собственников', pageId: 3, requireLpr: false, requireEmailConfirmation: true },
         { path: '/courses', icon: 'education', label: isLpr ? 'Обучение сотрудников' : 'Обучение', pageId: null, requireLpr: false, requireEmailConfirmation: true },
-        { path: '/disk', icon: 'disk', label: 'Документы', pageId: 1, requireLpr: false, requireEmailConfirmation: true },
         { path: '/employees', icon: 'employees', label: 'Сотрудники', pageId: 2, requireLpr: false, requireEmailConfirmation: true },
+        { path: '/disk', icon: 'disk', label: 'Документы', pageId: 1, requireLpr: false, requireEmailConfirmation: true },
     ];
 
     // Фильтруем пункты меню по доступам и подтверждению почты (только после загрузки)
