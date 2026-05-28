@@ -27,7 +27,7 @@ const Metric = ({
     const unitText = pluralizeFn ? pluralizeFn(value) : unit;
 
     return (
-        <span className={`metric ${className}`} {...props}>
+        <span className={`metric ${className}`} {...props} style={{display: "flex"}}>
             {iconUrl && <Icon url={iconUrl} width={iconWidth} height={iconHeight} />}
             {value} {unitText}
         </span>

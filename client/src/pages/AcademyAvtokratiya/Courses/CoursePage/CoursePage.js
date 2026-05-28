@@ -141,10 +141,10 @@ const CoursePage = () => {
                         <span className="back-navigation__text">Назад к Курсам</span>
                     </div>
                     <div className='course-description-section'>
-                        <div className='course-description-left'>
-                            <div className='course-header'>
+                        <div className='course-description-left' style={{display: "flex"}}>
+                            <div className='course-header' style={{display: "flex"}}>
                                 <div className='course-name'>{course.name}</div>
-                                <div className='course-info'>
+                                <div className='course-info' style={{display: "flex"}}>
                                     <Metric 
                                         value={course.duration} 
                                         unit="hour" 
@@ -174,18 +174,18 @@ const CoursePage = () => {
                             <div className='course-description'>
                                 {course.description}
                             </div>
-                            <div className='course-actions'>
-                                <div className='course-progress'>
+                            <div className='course-actions' style={{display: "flex"}}>
+                                <div className='course-progress' style={{display: "flex"}}>
                                     <ProgressBar 
                                         progress={course.total_scores > 0 ? Math.round(course.earned_scores*100/course.total_scores) : 0}
                                     />
-                                    <div className='course-stats'>
+                                    <div className='course-stats' style={{display: "flex"}}>
                                         <span>{course.total_scores > 0 ? Math.round(course.earned_scores*100/course.total_scores) : 0} %</span>
                                         <Icon url='/images/icons/point.svg' width="3px" height="3px"/>
                                         <span>ещё {remainingHours} {getHoursText(remainingHours)}</span>
                                     </div>
                                 </div>
-                                <div className='courses-buttons'>
+                                <div className='courses-buttons' style={{display: "flex"}}>
                                     <button className='button button-normal button-primary-gradient' onClick={() => handleLessonAction(lesson)}>
                                         <Icon 
                                             url={lesson?.number === 1 ? '/images/icons/play_white.svg' : '/images/icons/play_circle.svg'} 
@@ -201,7 +201,7 @@ const CoursePage = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className='course-description-right'>
+                        <div className='course-description-right' style={{display: "flex"}}>
                             <img 
                                 src={`${imageBaseUrl}/courses/${course.id}.png`}
                                 alt={course.name}
@@ -212,10 +212,10 @@ const CoursePage = () => {
                                 }}
                             />
 
-                            <div className='course-authors'>
+                            <div className='course-authors' style={{display: "flex"}}>
                                 {course.authors && course.authors.length > 0 ? (
                                     course.authors.map((author, index) => (
-                                        <div key={author.id} className='course-author'>
+                                        <div key={author.id} className='course-author' style={{display: "flex"}}>
                                             <div className='author-name'>{author.name}</div>
                                             {author.description && (
                                                 <div className='author-description'>{author.description}</div>
@@ -223,14 +223,14 @@ const CoursePage = () => {
                                         </div>
                                     ))
                                 ) : (
-                                    <div className='course-author'>
+                                    <div className='course-author' style={{display: "flex"}}>
                                         <div className='author-name'>Автор не указан</div>
                                     </div>
                                 )}
                             </div>
-                            <div className='course-categories'>
+                            <div className='course-categories' style={{display: "flex"}}>
                                 <span className='categories-title'>Категории</span>
-                                <div className='categories-list'>
+                                <div className='categories-list' style={{display: "flex"}}>
                                 {course.business_types && course.business_types.length > 0 ? (
                                     course.business_types.map((type, index) => (
                                     <span key={index} className='category-tag'>
@@ -243,9 +243,9 @@ const CoursePage = () => {
                                 )}
                                 </div>
                             </div>
-                            <div className='course-tags'>
+                            <div className='course-tags' style={{display: "flex"}}>
                                 <span className='tags-title'>Теги</span>
-                                <div className='tags-list'>
+                                <div className='tags-list' style={{display: "flex"}}>
                                     {course.hashtags && course.hashtags.length > 0 ? (
                                         course.hashtags.map((tag, index) => (
                                         <span key={index} className='tags-tag'>
