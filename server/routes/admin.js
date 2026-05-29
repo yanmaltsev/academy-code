@@ -5,6 +5,7 @@ const {
     getUsersCount,
     getCompanyCount,
     getEducationCount,
+    getDashboardMetrics,
 } = require('../controllers/adminDashboardController');
 const {
     getCompanies,
@@ -118,6 +119,7 @@ router.post('/putFeedbackToArchive', authenticateAdmin, putFeedbackToArchive);
 router.post('/removeFeedbackFromArchive', authenticateAdmin, removeFeedbackFromArchive);
 router.get('/companyCount', authenticateAdmin, getCompanyCount);
 router.get('/educationCount', authenticateAdmin, getEducationCount);
+router.get('/dashboard/metrics', authenticateAdmin, getDashboardMetrics);
 router.get('/getCompanies', authenticateAdmin, getCompanies);
 router.post('/companies/add', authenticateAdmin, addCompany);
 router.get('/getPositions', authenticateAdmin, getPositions);
