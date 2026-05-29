@@ -273,6 +273,70 @@ const EmployeesPage = () => {
     }
   };
 
+  // Сбросить прогресс сотрудника по конкретному курсу
+  const handleResetCourseProgress = async (employeeId, courseId, courseName) => {
+    if (!hasEditAccess()) return;
+    
+    if (!window.confirm(`Вы уверены, что хотите сбросить прогресс сотрудника по курсу "${courseName}"?`)) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE_URL}/employees/${employeeId}/reset-course-progress/${courseId}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        alert('Прогресс по курсу успешно сброшен');
+        await loadEmployeeDetails(employeeId);
+      } else {
+        alert('Ошибка при сбросе прогресса: ' + data.message);
+      }
+    } catch (error) {
+      console.error('Ошибка сброса прогресса:', error);
+      alert('Ошибка при сбросе прогресса');
+    }
+  };
+
+  // Снять курс с сотрудника
+  const handleUnassignCourse = async (employeeId, courseId, courseName) => {
+    if (!hasEditAccess()) return;
+    
+    if (!window.confirm(`Вы уверены, что хотите снять курс "${courseName}" с сотрудника?`)) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE_URL}/employees/${employeeId}/unassign-course/${courseId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        alert('Курс успешно снят с сотрудника');
+        await loadEmployeeDetails(employeeId);
+      } else {
+        alert('Ошибка при снятии курса: ' + data.message);
+      }
+    } catch (error) {
+      console.error('Ошибка снятия курса:', error);
+      alert('Ошибка при снятии курса');
+    }
+  };
+
   // Назначить курс сотруднику
   const handleAssignCourse = async (employeeId, courseId) => {
     if (!hasEditAccess()) return;
@@ -498,51 +562,65 @@ const EmployeesPage = () => {
                                 
                             return (
                             <div key={course.id} className="employee-course-card">
-                                <div className="employee-course-header">
+                              <div className="employee-course-header">
                                 <span>{course.name}</span>
                                 <div className="employee-progress-section">
-                                    <ProgressBar progress={lessonsProgress}/>
-                                    <span>{Math.round(lessonsProgress)}%</span>
+                                  <ProgressBar progress={lessonsProgress}/>
+                                  <span>{Math.round(lessonsProgress)}%</span>
                                 </div>
-                                </div>
-                                <div className="employee-course-progress-display">
+                              </div>
+                              <div className="employee-course-progress-display">
                                 <div className='progress-display'>
-                                    <CircularProgress 
-                                    progress={videoProgress} 
-                                    size={80} 
-                                    strokeWidth={8} 
-                                    />
+                                  <CircularProgress 
+                                  progress={videoProgress} 
+                                  size={80} 
+                                  strokeWidth={8} 
+                                  />
                                     <div className="progress-label">
-                                    <span>{course.completed_lessons_video}/{course.total_lessons_video}</span>
-                                    <span>Изучено уроков</span>
+                                      <span>{course.completed_lessons_video}/{course.total_lessons_video}</span>
+                                      <span>Изучено уроков</span>
                                     </div>
                                 </div>
                                 {course.total_lessons_test > 0 &&
-                                    <div className='progress-display'>
+                                  <div className='progress-display'>
                                     <CircularProgress 
-                                        progress={testProgress} 
-                                        size={80} 
-                                        strokeWidth={8} 
+                                      progress={testProgress} 
+                                      size={80} 
+                                      strokeWidth={8} 
                                     />
                                     <div className="progress-label">
-                                        <span>{course.completed_lessons_test}/{course.total_lessons_test}</span>
-                                        <span>Пройдено тестов</span>
+                                      <span>{course.completed_lessons_test}/{course.total_lessons_test}</span>
+                                      <span>Пройдено тестов</span>
                                     </div>
-                                    </div>
+                                  </div>
                                 }
                                 {course.avg_test_score_percentage > 0 &&
-                                    <div className='progress-display'>
+                                  <div className='progress-display'>
                                     <CircularProgress 
                                         progress={course.avg_test_score_percentage} 
                                         size={80} 
                                         strokeWidth={8} 
                                     />
                                     <div className="progress-label">
-                                        <span>Средний % верных ответов</span>
+                                      <span>Средний % верных ответов</span>
                                     </div>
-                                    </div>
+                                  </div>
                                 }
-                                </div>
+                              </div>
+                              {canEdit &&
+                                (<div className='employee-course-actions'>
+                                  <button
+                                    className='button button-normal button-white'
+                                    onClick={() => handleResetCourseProgress(employeeId, course.id, course.name)}>
+                                      Сбросить прогресс
+                                  </button>
+                                  <button
+                                    className='button button-normal button-primary'
+                                    onClick={() => handleUnassignCourse(employeeId, course.id, course.name)}>
+                                      Снять курс
+                                  </button>
+                                </div>)
+                              }
                             </div>
                             );
                         })

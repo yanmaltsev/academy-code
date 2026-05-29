@@ -1192,7 +1192,7 @@ const DiskPage = () => {
                                                     <button 
                                                         className="disk-add-button" 
                                                         onClick={hasEditAccess() ? toggleDropdown : undefined} 
-                                                        style={{display: "flex"}}
+                                                        style={{display: "flex",flexDirection: "column",gap: "10px"}}
                                                         disabled={!hasEditAccess()}
                                                     >
                                                         <Icon url="/images/icons/plus_gray.svg" width={46} height={46} />

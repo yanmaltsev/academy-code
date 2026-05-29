@@ -138,6 +138,12 @@
                     }
                 }
             }
+
+            .employee-course-actions{
+                padding: 0px 30px 20px 30px;
+                display: flex;
+                gap: 10px;
+            }
         }
     }
 

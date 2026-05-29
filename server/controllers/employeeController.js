@@ -1008,6 +1008,172 @@ const getEmployeeAccess = async (req, res) => {
   }
 };
 
+const resetEmployeeCourseProgress = async (req, res) => {
+  const { employeeId, courseId } = req.params;
+  const userId = req.user.id;
+
+  try {
+    // Проверяем, что сотрудник существует и принадлежит той же компании
+    const companyQuery = 'SELECT id_company FROM users WHERE id = $1';
+    const companyResult = await pool.query(companyQuery, [userId]);
+
+    if (companyResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Пользователь не найден'
+      });
+    }
+
+    const companyId = companyResult.rows[0].id_company;
+
+    // Проверяем, что сотрудник в той же компании
+    const employeeQuery = `
+      SELECT u.id 
+      FROM users u
+      WHERE u.id = $1 
+        AND u.id_company = $2
+        AND u.id != $3
+        AND NOT EXISTS (
+          SELECT 1 FROM users_positions up
+          JOIN positions p ON up.id_position = p.id
+          WHERE up.id_user = u.id AND p.name = 'lpr'
+        )
+    `;
+
+    const employeeResult = await pool.query(employeeQuery, [employeeId, companyId, userId]);
+
+    if (employeeResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Сотрудник не найден или доступ запрещен'
+      });
+    }
+
+    // Проверяем, что курс назначен сотруднику
+    const courseCheckQuery = `
+      SELECT id FROM users_courses 
+      WHERE id_user = $1 AND id_course = $2
+    `;
+    const courseCheckResult = await pool.query(courseCheckQuery, [employeeId, courseId]);
+
+    if (courseCheckResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Курс не назначен сотруднику'
+      });
+    }
+
+    // Начинаем транзакцию
+    await pool.query('BEGIN');
+
+    // Удаляем прогресс сотрудника только по урокам этого курса
+    const deleteProgressQuery = `
+      DELETE FROM users_lessons 
+      WHERE id_user = $1 
+        AND id_lesson IN (
+          SELECT id FROM lessons WHERE id_course = $2
+        )
+    `;
+    await pool.query(deleteProgressQuery, [employeeId, courseId]);
+
+    // Завершаем транзакцию
+    await pool.query('COMMIT');
+
+    res.json({
+      success: true,
+      message: 'Прогресс сотрудника по курсу успешно сброшен'
+    });
+
+  } catch (error) {
+    await pool.query('ROLLBACK');
+    console.error('Ошибка сброса прогресса по курсу:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при сбросе прогресса по курсу'
+    });
+  }
+};
+
+// Снятие курса с сотрудника
+const unassignEmployeeCourse = async (req, res) => {
+  const { employeeId, courseId } = req.params;
+  const userId = req.user.id;
+
+  try {
+    // Проверяем, что сотрудник существует и принадлежит той же компании
+    const companyQuery = 'SELECT id_company FROM users WHERE id = $1';
+    const companyResult = await pool.query(companyQuery, [userId]);
+
+    if (companyResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Пользователь не найден'
+      });
+    }
+
+    const companyId = companyResult.rows[0].id_company;
+
+    // Проверяем, что сотрудник в той же компании
+    const employeeQuery = `
+      SELECT u.id 
+      FROM users u
+      WHERE u.id = $1 
+        AND u.id_company = $2
+        AND u.id != $3
+        AND NOT EXISTS (
+          SELECT 1 FROM users_positions up
+          JOIN positions p ON up.id_position = p.id
+          WHERE up.id_user = u.id AND p.name = 'lpr'
+        )
+    `;
+
+    const employeeResult = await pool.query(employeeQuery, [employeeId, companyId, userId]);
+
+    if (employeeResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Сотрудник не найден или доступ запрещен'
+      });
+    }
+
+    // Проверяем, что курс назначен сотруднику
+    const courseCheckQuery = `
+      SELECT id FROM users_courses 
+      WHERE id_user = $1 AND id_course = $2
+    `;
+    const courseCheckResult = await pool.query(courseCheckQuery, [employeeId, courseId]);
+
+    if (courseCheckResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Курс не назначен сотруднику'
+      });
+    }
+
+    // Начинаем транзакцию
+    await pool.query('BEGIN');
+
+    // Удаляем запись о назначении курса
+    await pool.query('DELETE FROM users_courses WHERE id_user = $1 AND id_course = $2', [employeeId, courseId]);
+
+    // Завершаем транзакцию
+    await pool.query('COMMIT');
+
+    res.json({
+      success: true,
+      message: 'Курс успешно снят с сотрудника'
+    });
+
+  } catch (error) {
+    await pool.query('ROLLBACK');
+    console.error('Ошибка снятия курса:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при снятии курса'
+    });
+  }
+};
+
 module.exports = {
   getEmployees,
   getPositions,
@@ -1022,5 +1188,7 @@ module.exports = {
   getQuantityEmployees,
   getEmployeeBirthdays,
   getEmployeeRating,
-  getEmployeeAccess
+  getEmployeeAccess,
+  resetEmployeeCourseProgress,
+  unassignEmployeeCourse
 };
