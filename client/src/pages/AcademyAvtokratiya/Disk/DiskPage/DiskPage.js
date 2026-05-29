@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import './DiskPage.css';
 import { API_BASE_URL } from '../../../../api/api';
 import Icon from '../../../../components/UI/Icon/Icon';
 import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
 import AddFolderModal from '../../../../components/Modal/AcademyAvtokratiya/AddFolderModal/AddFolderModal';
+import CustomTooltip from '../../../../components/UI/CustomTooltip/CustomTooltip';
 
 const DiskPage = () => {
     document.title = 'Документы | Академия Автократии';
@@ -46,6 +47,7 @@ const DiskPage = () => {
     
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
+    const location = useLocation();
 
     const userData = localStorage.getItem('user');
     const token = localStorage.getItem('token');
@@ -236,30 +238,34 @@ const DiskPage = () => {
         loadUserAccess();
     }, [loadUserAccess]);
 
-    // Проверка, есть ли доступ на изменение
-    const hasEditAccess = useCallback(() => {
-        // Проверяем возможность редактирования по подписке
-        let hasSubscriptionAccess = false;
+    // Проверка, есть ли права на редактирование
+    const hasEditPermission = useCallback(() => {
+        return isLprOrDirector || userAccess === 2;
+    }, [isLprOrDirector, userAccess]);
+
+    // Проверка, есть ли активная подписка
+    const hasActiveSubscription = useCallback(() => {
+        if (!userProfile) return false;
         
-        if (userProfile) {
-            // Если unlimited = true, доступ есть
-            if (userProfile.unlimited === true) {
-                hasSubscriptionAccess = true;
-            }
-            // Если есть дата подписки и она не просрочена
-            else if (userProfile.date_unsubscription) {
-                const unsubscriptionDate = new Date(userProfile.date_unsubscription);
-                const currentDate = new Date();
-                // Если дата подписки больше или равна текущей дате
-                if (unsubscriptionDate >= currentDate) {
-                    hasSubscriptionAccess = true;
-                }
-            }
+        // Если unlimited = true, подписка активна
+        if (userProfile.unlimited === true) {
+            return true;
         }
         
-        // Доступ на редактирование есть только если есть права И есть доступ по подписке
-        return (isLprOrDirector || userAccess === 2) && hasSubscriptionAccess;
-    }, [isLprOrDirector, userAccess, userProfile]);
+        // Если есть дата подписки и она не просрочена
+        if (userProfile.date_unsubscription) {
+            const unsubscriptionDate = new Date(userProfile.date_unsubscription);
+            const currentDate = new Date();
+            return unsubscriptionDate >= currentDate;
+        }
+        
+        return false;
+    }, [userProfile]);
+
+    // Проверка, есть ли полный доступ на изменение (права + подписка)
+    const hasEditAccess = useCallback(() => {
+        return hasEditPermission() && hasActiveSubscription();
+    }, [hasEditPermission, hasActiveSubscription]);
 
     // Проверка, есть ли доступ на просмотр
     const hasViewAccess = useCallback(() => {
@@ -621,7 +627,6 @@ const DiskPage = () => {
         setSearchResults(null);
         setSearchQuery('');
         navigate(`/disk/folder/${folderId}`);
-        loadFolderContents(folderId);
     };
 
     // Вернуться в корень
@@ -630,21 +635,13 @@ const DiskPage = () => {
         setSearchResults(null);
         setSearchQuery('');
         navigate('/disk');
-        loadFolderContents(null);
     };
 
     // Загружаем данные после проверки доступа
     useEffect(() => {
         if (accessChecked) {
             if (hasViewAccess()) {
-                // Получаем folderId из URL
-                const pathParts = window.location.pathname.split('/');
-                const folderIndex = pathParts.indexOf('folder');
-                const folderId = folderIndex !== -1 && folderIndex < pathParts.length - 1 
-                    ? pathParts[folderIndex + 1] 
-                    : null;
-                
-                loadFolderContents(folderId);
+                loadFolderContents(getFolderIdFromUrl());
                 loadDiskSize();
                 loadUserProfile();
             } else {
@@ -652,6 +649,26 @@ const DiskPage = () => {
             }
         }
     }, [accessChecked, hasViewAccess, loadFolderContents, loadDiskSize, loadUserProfile]);
+
+    // Обработка изменения URL (кнопки назад/вперед браузера)
+    useEffect(() => {
+        if (accessChecked && hasViewAccess()) {
+            const folderId = getFolderIdFromUrl();
+            setSearchResults(null);
+            setSearchQuery('');
+            loadFolderContents(folderId);
+        }
+    }, [location.pathname]); // Срабатывает при изменении пути
+
+    // Функция получения folderId из URL
+    const getFolderIdFromUrl = useCallback(() => {
+        const pathParts = location.pathname.split('/');
+        const folderIndex = pathParts.indexOf('folder');
+        const folderId = folderIndex !== -1 && folderIndex < pathParts.length - 1 
+            ? pathParts[folderIndex + 1] 
+            : null;
+        return folderId;
+    }, [location.pathname]);
 
     // Debounce для поиска
     useEffect(() => {
@@ -742,6 +759,20 @@ const DiskPage = () => {
 
     const canEdit = hasEditAccess();
 
+    const handleBack = () => {
+        if (!hasViewAccess()) return;
+        setSearchResults(null);
+        setSearchQuery('');
+        
+        if (currentFolder?.parent_id) {
+            // Если есть родительская папка, переходим в неё
+            navigate(`/disk/folder/${currentFolder.parent_id}`);
+        } else {
+            // Если родительской папки нет, переходим в корень
+            navigate('/disk');
+        }
+    };
+
     return (
         <div className="page">
             <div className="container">
@@ -802,6 +833,11 @@ const DiskPage = () => {
                 {/* Хлебные крошки */}
                 {!searchResults && breadcrumbs.length !== 0 && (
                     <div className="disk-breadcrumbs">
+                        <div className='back-section' onClick={handleBack}>
+                            <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                            <span className="back-navigation__text">Назад</span>
+                            <span>|</span>
+                        </div>
                         {breadcrumbs.map((crumb, index) => {
                             const isRoot = crumb.id === null;
                             const canDrop = true && canEdit;
@@ -1148,49 +1184,58 @@ const DiskPage = () => {
                                             ))}
                                         </>
                                     )}
-                                    {canEdit && (
+                                    
+                                    {hasEditPermission() ? (
                                         <div className="disk-add-item" ref={dropdownRef} style={{display: "flex"}}>
-                                            <div className="dropdown">
-                                                <button 
-                                                    className="disk-add-button" 
-                                                    onClick={toggleDropdown} style={{display: "flex"}}
-                                                >
-                                                    <Icon url="/images/icons/plus_gray.svg" width={46} height={46} />
-                                                    Добавить
-                                                </button>
-                                                <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`}>
-                                                    <div 
-                                                        className="dropdown-item" 
-                                                        onClick={() => {
-                                                            handleAddFolder();
-                                                            setDropdownOpen(false);
-                                                        }}
+                                            <CustomTooltip text={!hasActiveSubscription() ? 'Доступно при активной подписке' : ''} position='top' width='-webkit-fill-available'>
+                                                <div className="dropdown">
+                                                    <button 
+                                                        className="disk-add-button" 
+                                                        onClick={hasEditAccess() ? toggleDropdown : undefined} 
+                                                        style={{display: "flex"}}
+                                                        disabled={!hasEditAccess()}
                                                     >
-                                                        <Icon url='/images/icons/folder_small.svg' width={16} height={16}/>
-                                                        <span>Папку</span>
-                                                    </div>
-                                                    <div 
-                                                        className="dropdown-item" 
-                                                        onClick={() => {
-                                                            fileInputRef.current?.click();
-                                                            setDropdownOpen(false);
-                                                        }}
-                                                    >
-                                                        <Icon url='/images/icons/file_small.svg' width={16} height={16}/>
-                                                        <span>Файл</span>
-                                                    </div>
+                                                        <Icon url="/images/icons/plus_gray.svg" width={46} height={46} />
+                                                        Добавить
+                                                    </button>
+                                                    {hasEditAccess() && (
+                                                        <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`}>
+                                                            <div 
+                                                                className="dropdown-item" 
+                                                                onClick={() => {
+                                                                    handleAddFolder();
+                                                                    setDropdownOpen(false);
+                                                                }}
+                                                                style={{display:"flex",alignItems:"center",gap:"10px",cursor:"pointer"}}
+                                                            >
+                                                                <Icon url='/images/icons/folder_small.svg' width={16} height={16}/>
+                                                                <span>Папку</span>
+                                                            </div>
+                                                            <div 
+                                                                className="dropdown-item" 
+                                                                onClick={() => {
+                                                                    fileInputRef.current?.click();
+                                                                    setDropdownOpen(false);
+                                                                }}
+                                                                style={{display:"flex",alignItems:"center",gap:"10px",cursor:"pointer"}}
+                                                            >
+                                                                <Icon url='/images/icons/file_small.svg' width={16} height={16}/>
+                                                                <span>Файл</span>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                    <input
+                                                        type="file"
+                                                        ref={fileInputRef}
+                                                        style={{ display: 'none' }}
+                                                        multiple
+                                                        accept={ALLOWED_EXTENSIONS.join(',')}
+                                                        onChange={(e) => uploadFiles(e.target.files)}
+                                                    />
                                                 </div>
-                                                <input
-                                                    type="file"
-                                                    ref={fileInputRef}
-                                                    style={{ display: 'none' }}
-                                                    multiple
-                                                    accept={ALLOWED_EXTENSIONS.join(',')}
-                                                    onChange={(e) => uploadFiles(e.target.files)}
-                                                />
-                                            </div>
+                                            </CustomTooltip>
                                         </div>
-                                    )}
+                                    ) : null}
                                 </div>
                             </div>
                         ) : (currentFolder?.company_id !== null || !currentFolder) && (
@@ -1211,52 +1256,57 @@ const DiskPage = () => {
                                         <span>Папка пуста</span>
                                         <span>Загрузите файлы или создайте новую папку</span>
                                     </div>
-                                    {canEdit && (
-                                        <div className="disk-add-item-empty" ref={dropdownRef}>
-                                            <div className="dropdown" style={{width: "200px", left:"0"}}>
-                                                <button 
-                                                    className="button button-normal button-primary-gradient" 
-                                                    onClick={toggleDropdown}
-                                                    style={{margin: "0 auto"}}
-                                                >
-                                                    Добавить
-                                                    <img width="10" height="5" src="/images/icons/arrow_down_white.svg"></img>
-                                                </button>
-                                                <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`} style={{width:"200px"}}>
-                                                    <div 
-                                                        className="dropdown-item" 
-                                                        onClick={() => {
-                                                            handleAddFolder();
-                                                            setDropdownOpen(false);
-                                                        }}
-                                                        style={{display:"flex",alignItems:"center",gap:"10px",cursor:"pointer"}}
+                                    {hasEditPermission() ? (
+                                        <div className="disk-add-item-empty" ref={dropdownRef} style={{width: "200px", margin:"0 auto"}}>
+                                            <CustomTooltip text={!hasActiveSubscription() ? 'Доступно при активной подписке' : ''} position='bottom' width='200px'>
+                                                <div className="dropdown" style={{width: "200px", left:"0"}}>
+                                                    <button 
+                                                        className="button button-normal button-primary-gradient" 
+                                                        onClick={hasEditAccess() ? toggleDropdown : undefined}
+                                                        style={{margin: "0 auto"}}
+                                                        disabled={!hasEditAccess()}
                                                     >
-                                                        <Icon url='/images/icons/folder_small.svg' width={16} height={16}/>
-                                                        <span>Папку</span>
-                                                    </div>
-                                                    <div 
-                                                        className="dropdown-item" 
-                                                        onClick={() => {
-                                                            fileInputRef.current?.click();
-                                                            setDropdownOpen(false);
-                                                        }}
-                                                        style={{display:"flex",alignItems:"center",gap:"10px",cursor:"pointer"}}
-                                                    >
-                                                        <Icon url='/images/icons/file_small.svg' width={16} height={16}/>
-                                                        <span>Файл</span>
-                                                    </div>
+                                                        Добавить
+                                                        <img width="10" height="5" src="/images/icons/arrow_down_white.svg" alt="" />
+                                                    </button>
+                                                    {hasEditAccess() && (
+                                                        <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`} style={{width:"200px"}}>
+                                                            <div 
+                                                                className="dropdown-item" 
+                                                                onClick={() => {
+                                                                    handleAddFolder();
+                                                                    setDropdownOpen(false);
+                                                                }}
+                                                                style={{display:"flex",alignItems:"center",gap:"10px",cursor:"pointer"}}
+                                                            >
+                                                                <Icon url='/images/icons/folder_small.svg' width={16} height={16}/>
+                                                                <span>Папку</span>
+                                                            </div>
+                                                            <div 
+                                                                className="dropdown-item" 
+                                                                onClick={() => {
+                                                                    fileInputRef.current?.click();
+                                                                    setDropdownOpen(false);
+                                                                }}
+                                                                style={{display:"flex",alignItems:"center",gap:"10px",cursor:"pointer"}}
+                                                            >
+                                                                <Icon url='/images/icons/file_small.svg' width={16} height={16}/>
+                                                                <span>Файл</span>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                    <input
+                                                        type="file"
+                                                        ref={fileInputRef}
+                                                        style={{ display: 'none' }}
+                                                        multiple
+                                                        accept={ALLOWED_EXTENSIONS.join(',')}
+                                                        onChange={(e) => uploadFiles(e.target.files)}
+                                                    />
                                                 </div>
-                                                <input
-                                                    type="file"
-                                                    ref={fileInputRef}
-                                                    style={{ display: 'none' }}
-                                                    multiple
-                                                    accept={ALLOWED_EXTENSIONS.join(',')}
-                                                    onChange={(e) => uploadFiles(e.target.files)}
-                                                />
-                                            </div>
+                                            </CustomTooltip>
                                         </div>
-                                    )}
+                                    ) : null}
                                 </div>
                             </div>
                         )}

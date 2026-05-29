@@ -49,7 +49,7 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 15px 30px;
+    padding: 6px 30px;
     background: var(--bg-white);
     border-radius: 20px;
     flex-wrap: wrap;
@@ -107,6 +107,10 @@
                 border-radius: 30px;
                 display: flex;
                 align-items: center;
+
+                .custom-tooltip-container:has(.disk-add-button){
+                    width: 100%;
+                }
 
                 .dropdown{
                     .disk-add-button{

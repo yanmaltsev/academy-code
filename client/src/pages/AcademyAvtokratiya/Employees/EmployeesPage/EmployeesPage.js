@@ -4,6 +4,7 @@ import AddEmployeeModal from '../../../../components/Modal/AcademyAvtokratiya/Ad
 import EditEmployeeModal from '../../../../components/Modal/AcademyAvtokratiya/EditEmployeeModal/EditEmployeeModal';
 import { API_BASE_URL } from '../../../../api/api';
 import Icon from '../../../../components/UI/Icon/Icon';
+import CustomTooltip from '../../../../components/UI/CustomTooltip/CustomTooltip';
 import './EmployeesPage.css';
 
 const EmployeesPage = () => {
@@ -133,30 +134,34 @@ const EmployeesPage = () => {
     loadUserAccess();
   }, []);
 
-  // Проверка, есть ли доступ на изменение
-  const hasEditAccess = useCallback(() => {
-    // Проверяем возможность редактирования по подписке
-    let hasSubscriptionAccess = false;
+  // Проверка, есть ли доступ на изменение (права доступа)
+  const hasEditPermission = useCallback(() => {
+    return isLprOrDirector || userAccess === 2;
+  }, [isLprOrDirector, userAccess]);
+
+  // Проверка, есть ли активная подписка
+  const hasActiveSubscription = useCallback(() => {
+    if (!userProfile) return false;
     
-    if (userProfile) {
-      // Если unlimited = true, доступ есть
-      if (userProfile.unlimited === true) {
-        hasSubscriptionAccess = true;
-      }
-      // Если есть дата подписки и она не просрочена
-      else if (userProfile.date_unsubscription) {
-        const unsubscriptionDate = new Date(userProfile.date_unsubscription);
-        const currentDate = new Date();
-        // Если дата подписки больше или равна текущей дате
-        if (unsubscriptionDate >= currentDate) {
-          hasSubscriptionAccess = true;
-        }
-      }
+    // Если unlimited = true, подписка активна
+    if (userProfile.unlimited === true) {
+      return true;
     }
     
-    // Доступ на редактирование есть только если есть права И есть доступ по подписке
-    return (isLprOrDirector || userAccess === 2) && hasSubscriptionAccess;
-  }, [isLprOrDirector, userAccess, userProfile]);
+    // Если есть дата подписки и она не просрочена
+    if (userProfile.date_unsubscription) {
+      const unsubscriptionDate = new Date(userProfile.date_unsubscription);
+      const currentDate = new Date();
+      return unsubscriptionDate >= currentDate;
+    }
+    
+    return false;
+  }, [userProfile]);
+
+  // Проверка, есть ли полный доступ на изменение (права + подписка)
+  const hasEditAccess = useCallback(() => {
+    return hasEditPermission() && hasActiveSubscription();
+  }, [hasEditPermission, hasActiveSubscription]);
 
   // Проверка, есть ли доступ на просмотр
   const hasViewAccess = () => {
@@ -376,23 +381,30 @@ const EmployeesPage = () => {
                 Сотрудники
               </h1>
             </div>
-            {canEdit && (
-              <div className='header-right'>
-                {isMobile ?
-                  <span onClick={handleAddEmployee}>
-                    <Icon url='/images/icons/add_circle.svg' width={40} height={40} />
-                  </span>
-                  :
-                  <button 
-                    className="button button-normal button-primary-gradient"
-                    onClick={handleAddEmployee}
-                  >
-                    <Icon url='/images/icons/plus_white.svg' width={12} height={12}/>
-                    Добавить сотрудника
-                  </button>
-                }   
-              </div>
-            )}
+            <div className='header-right'>
+              {hasEditPermission() ? (
+                <CustomTooltip 
+                  text={!hasActiveSubscription() ? 'Доступно при активной подписке' : ''} 
+                  position={isMobile ? 'left' : 'bottom'} 
+                  width={isMobile ? '180px' : '100%'}
+                >
+                  {isMobile ?
+                    <span onClick={hasEditAccess() ? handleAddEmployee : undefined}>
+                      <Icon url='/images/icons/add_circle.svg' width={40} height={40} />
+                    </span>
+                    :
+                    <button 
+                      className="button button-normal button-primary-gradient"
+                      onClick={handleAddEmployee}
+                      disabled={!hasEditAccess()}
+                    >
+                      <Icon url='/images/icons/plus_white.svg' width={12} height={12}/>
+                      Добавить сотрудника
+                    </button>
+                  }
+                </CustomTooltip>
+              ) : null}
+            </div>
           </div>
           <div className="header-bottom">
             <div className="header-actions">

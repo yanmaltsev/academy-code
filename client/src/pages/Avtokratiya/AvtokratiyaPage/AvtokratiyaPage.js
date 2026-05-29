@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Icon from '../../../components/UI/Icon/Icon';
 import { API_BASE_URL } from '../../../api/api';
+import CustomTooltip from '../../../components/UI/CustomTooltip/CustomTooltip';
 import './AvtokratiyaPage.css';
 
 const AvtokratiyaPage = () => {
@@ -288,14 +289,22 @@ const AvtokratiyaPage = () => {
                             <Icon url='/images/icons/suitcase.svg' width="48px" height="48px"/>
                             <h1 className="h1">Автократия</h1>
                         </div>
-                        {hasAccess() &&
-                            <div className='header-right'>
-                                <button className='button button-normal button-primary-gradient' onClick={handleClubClick}>
+                        <div className='header-right'>
+                            <CustomTooltip 
+                                text={!hasAccess() ? 'Доступно при активной подписке' : ''} 
+                                position='bottom' 
+                                width='100%'
+                            >
+                                <button 
+                                    className='button button-normal button-primary-gradient' 
+                                    onClick={handleClubClick}
+                                    disabled={!hasAccess()}
+                                >
                                     <Icon url='/images/icons/club_person.svg' width={24} height={24}/>
                                     Бонусы
                                 </button>
-                            </div>
-                        }
+                            </CustomTooltip>
+                        </div>
                     </div>
                 </div>
 

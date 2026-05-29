@@ -167,7 +167,7 @@ const getCourses = async (req, res) => {
                   FROM courses_business 
                   WHERE id_course = c.id 
                   LIMIT 1
-                ) = 1 THEN 'Магазин автозапчастей'
+                ) = 1 THEN 'Магазины'
                 WHEN (
                   SELECT id_business 
                   FROM courses_business 
@@ -377,7 +377,7 @@ const getCourses = async (req, res) => {
                   FROM courses_business 
                   WHERE id_course = c.id 
                   LIMIT 1
-                ) = 1 THEN 'Магазин автозапчастей'
+                ) = 1 THEN 'Магазины'
                 WHEN (
                   SELECT id_business 
                   FROM courses_business 

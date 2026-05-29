@@ -660,7 +660,9 @@ const getEmployeeUnassignedCourses = async (req, res) => {
       JOIN courses_positions cp ON c.id = cp.id_course
       JOIN positions p ON cp.id_position = p.id
       JOIN users_positions up ON cp.id_position = up.id_position
+      JOIN users u ON up.id_user = u.id
       WHERE up.id_user = $1
+      AND c.id_type_user = u.id_type
       AND NOT EXISTS (
         SELECT 1 
         FROM users_courses uc 
