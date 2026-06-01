@@ -9,29 +9,29 @@
     gap: 10px;
     flex-direction: column;
 
-    .back-section{
-        display: flex;
-        gap: 13px;
-        color: #2E2E2E;
-        font-size: 14px;
-        line-height: 20px;
-        align-items: center;
-        cursor: pointer;
-
-        .extra_text{
-            display: -webkit-box;
-            -webkit-line-clamp: 1;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            word-break: break-word;
-        }
-    }
-
     .h1-section-back{
         display: flex;
         gap: 10px;
         align-items: center;
+    }
+}
+
+.back-section{
+    display: flex;
+    gap: 13px;
+    color: #2E2E2E;
+    font-size: 14px;
+    line-height: 20px;
+    align-items: center;
+    cursor: pointer;
+
+    .extra_text{
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        word-break: break-all;
     }
 }
 

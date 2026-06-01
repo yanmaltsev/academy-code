@@ -57,6 +57,13 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
 
   const publicRoutes = ['/', '/terms', '/privacy', '/join', '/confirm-email'];
 
+  // Отслеживание для Яндекс.Метрики
+  useEffect(() => {
+    if (window.ym) {
+      window.ym(109282622, 'hit', location.pathname + location.search);
+    }
+  }, [location]);
+
   // Проверка должностей пользователя
   const checkUserPositions = (userData) => {
     try {

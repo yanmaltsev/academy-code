@@ -263,7 +263,7 @@
                         -webkit-box-orient: vertical;
                         overflow: hidden;
                         text-overflow: ellipsis;
-                        word-break: break-word;
+                        word-break: break-all;
                     }
 
                     .employee-progress-section {

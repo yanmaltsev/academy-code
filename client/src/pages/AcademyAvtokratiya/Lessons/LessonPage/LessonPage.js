@@ -744,18 +744,21 @@ const LessonPage = () => {
                 onComplete={() => setShowConfetti(false)}
             />
             <div className="container">
-                <BackNavigation 
-                    text="Назад"
-                    onClick={handleBack}
-                    extra_text={lesson?.id_category === 1 ? course?.name : lesson.name}
-                    right_element={isMobile && (lesson?.id_category === 1 || lesson?.id_category === 5) && (
-                        <div onClick={handleOpenMenu} style={{height: "40px"}}>
-                            <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
-                        </div>
-                    )}
-                />
                 <div className={(lesson.id_category === 1 || lesson.id_category === 5) ? 'content-lesson-course' : 'content-lesson-course not-course'}>
                     <div className='content-lesson'>
+                        <div className='back-section' onClick={handleBack}>
+                            <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                            <span className="back-navigation__text">Назад</span>
+                            <span>|</span>
+                            <span className='extra_text'>{lesson?.id_category === 1 ? course?.name : lesson.name}</span>
+                            <div style={{marginLeft: "auto"}}>
+                                {isMobile && (lesson?.id_category === 1 || lesson?.id_category === 5) && (
+                                    <div onClick={handleOpenMenu} style={{height: "40px"}}>
+                                        <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                         {/* Видео */}
                         {renderLessonContent()}
 

@@ -8,7 +8,7 @@
 
     .content-lesson {
         background-color: var(--bg-white);
-        padding: 30px;
+        padding: 20px 30px 30px 30px;
         border-radius: 20px;
         display: flex;
         gap: 20px;

@@ -7,7 +7,6 @@ import BookViewer from '../../../../../components/UI/BookViewer/BookViewer';
 import FullscreenBookModal from '../../../../../components/Modal/Avtokratiya/FullscreenBookModal/FullscreenBookModal';
 import { API_BASE_URL } from '../../../../../api/api';
 import './MaterialPage.css';
-import { data } from 'jquery';
 
 const MaterialPage = () => {
     const navigate = useNavigate();
@@ -176,11 +175,11 @@ const MaterialPage = () => {
     return (
         <div className="page">
             <div className="container">
-                <BackNavigation 
-                    text="Назад"
-                    onClick={handleBack}
-                />
                 <div className="header-page">
+                    <div className='back-section' onClick={handleBack}>
+                        <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                        <span className="back-navigation__text">Назад</span>
+                    </div>
                     <div className='header-top'>
                         <div className="header-left">
                             <h1 className="h1">{material.name}</h1>

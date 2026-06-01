@@ -208,6 +208,7 @@
 @media (min-width: 768px) and (max-width: 1024px) {
   .course-information-section{
     gap: 0px;
+    padding: 15px;
   }
 
   .course-description-section {
@@ -220,6 +221,7 @@
 @media (max-width: 768px) {
   .course-information-section{
     gap: 0px;
+    padding: 15px;
   }
 
   .course-description-section {

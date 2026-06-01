@@ -702,7 +702,7 @@ const getCourseInfo = async (req, res) => {
                           ARRAY(
                             SELECT 
                               CASE cb.id_business
-                                WHEN 1 THEN 'Магазин автозапчастей'
+                                WHEN 1 THEN 'Магазин'
                                 WHEN 2 THEN 'Автосервисы'
                                 ELSE 'Другой тип бизнеса'
                               END

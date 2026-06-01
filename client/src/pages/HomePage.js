@@ -507,7 +507,7 @@ const HomePage = () => {
             {(user.email_confirmation && isLPR) &&
               <img 
                 className='tg-banner-img' 
-                src={`/images/tg-banner.png?v=${imageVersion}`}
+                src={isMobile ? `${imageBaseUrl}/banners/1_mobile.png?v=${imageVersion}` : `${imageBaseUrl}/banners/1.png?v=${imageVersion}`}
                 onClick={() => {
                   const needSync = (user.tg === null || user.tg === undefined || user.tg === '') && !user.unlimited;
                   const url = needSync 
@@ -657,7 +657,7 @@ const HomePage = () => {
                   {(rating && rating.length > 0 && user?.email_confirmation) ? (
                     <div className="rating-list">
                       {rating.map((person, index) => (
-                        <div key={person.id} className={`rating-item`}>
+                        <div key={person.id} className={`rating-item`} onClick={() => navigate(`/employees/${person.id}`)}>
                           <div className="rating-user-info">
                             <img 
                               style={{borderRadius: "50px"}} 
