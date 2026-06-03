@@ -17,8 +17,10 @@ const getUserProfile = async (req, res) => {
         u.nickname,
         u.id_company,
         u.id_type,
+        tu.link,
         u.email_confirmation,
         u.unlimited,
+        u.onboarding,
         TO_CHAR(birthday, 'YYYY-MM-DD') as birthday,
         c.name as company_name,
         ARRAY_AGG(
@@ -32,8 +34,9 @@ const getUserProfile = async (req, res) => {
       LEFT JOIN companies c ON u.id_company = c.id
       LEFT JOIN users_positions up ON u.id = up.id_user
       LEFT JOIN positions p ON up.id_position = p.id
+      LEFT JOIN types_users tu ON u.id_type = tu.id
       WHERE u.id = $1
-      GROUP BY u.id, u.login, u.name, u.surname, u.id_company, c.name
+      GROUP BY u.id, u.login, u.name, u.surname, u.id_company, c.name, tu.link
     `;
 
     const result = await pool.query(query, [userId]);
@@ -129,7 +132,9 @@ const getUserProfile = async (req, res) => {
         nickname: user.nickname,
         birthday: user.birthday,
         id_type: user.id_type,
+        link_partner: user.link,
         unlimited: user.unlimited,
+        onboarding: user.onboarding,
         email_confirmation: user.email_confirmation,
         company: {
           id: user.id_company,
@@ -204,6 +209,67 @@ const updateUserProfile = async (req, res) => {
 
     const birthdayValue = birthday && birthday.trim() !== '' ? birthday : null;
     const userUpdateResult = await pool.query(userUpdateQuery, [name, surname, nicknameValue, birthdayValue, userId]);
+
+    // Завершаем транзакцию
+    await pool.query('COMMIT');
+
+    res.json({
+      success: true,
+      message: 'Профиль успешно обновлен',
+      user: userUpdateResult.rows[0]
+    });
+
+  } catch (error) {
+    // Откатываем транзакцию в случае ошибки
+    await pool.query('ROLLBACK');
+    
+    console.error('Ошибка обновления профиля:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ошибка сервера при обновлении профиля'
+    });
+  }
+};
+
+const updateUserOnboarding = async (req, res) => {
+  const userId = req.user.id;
+  const { name, surname, tg, birthday, company_name, business_type, team_size} = req.body;
+
+  try {
+    // Начинаем транзакцию
+    await pool.query('BEGIN');
+
+    // Получаем текущего пользователя чтобы узнать id_company
+    const userQuery = 'SELECT id_company FROM users WHERE id = $1';
+    const userResult = await pool.query(userQuery, [userId]);
+
+    if (userResult.rows.length === 0) {
+      await pool.query('ROLLBACK');
+      return res.status(404).json({
+        success: false,
+        message: 'Пользователь не найден'
+      });
+    }
+
+    const id_company = userResult.rows[0].id_company;
+
+    // Обновляем название компании
+    if (id_company) {
+      const companyQuery = 'UPDATE companies SET name = $1 WHERE id = $2';
+      await pool.query(companyQuery, [company_name, id_company]);
+    }
+
+    // Обновляем данные пользователя
+    const userUpdateQuery = `
+      UPDATE users 
+      SET name = $1, surname = $2, birthday = $3, onboarding = $4, onboarding_info = $5
+      WHERE id = $6
+      RETURNING id, name, surname, TO_CHAR(birthday, 'YYYY-MM-DD') as birthday, id_company
+    `;
+
+    const birthdayValue = birthday && birthday.trim() !== '' ? birthday : null;
+    const onboarding_info = `Телеграм: ${tg}, Тип бизнеса: ${business_type}, Сотрудников в компании: ${team_size}`;
+    const userUpdateResult = await pool.query(userUpdateQuery, [name, surname, birthdayValue, true, onboarding_info, userId]);
 
     // Завершаем транзакцию
     await pool.query('COMMIT');
@@ -866,6 +932,7 @@ const uploadAvatar = async (req, res) => {
 module.exports = {
   getUserProfile,
   updateUserProfile,
+  updateUserOnboarding,
   getUserProgress,
   getLastCourse,
   getPositions,

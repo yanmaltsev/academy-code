@@ -269,7 +269,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
           <div className={`header-content header-content-light ${isMobile ? 'mobile' : ''}`}>
             
             <div className="header-content-left">
-              {isMobile && (
+              {isMobile ? (
                 <img 
                     src='/images/logo_light.png'
                     alt="Автократия" 
@@ -277,6 +277,18 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
                     height="32px"
                     onClick={openMainPage}
                   />
+              ) : (
+                userProfile?.id_type && (
+                  <a href={`${userProfile.link_partner}`} target='_blank' style={{height:"26px"}}>
+                    <img 
+                      src={`${imageBaseUrl}/partners/${userProfile.id_type}.svg`}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.style.display = 'none';
+                      }}
+                    />
+                  </a>
+                )
               )}
             </div>
             

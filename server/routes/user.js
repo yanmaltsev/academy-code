@@ -15,7 +15,8 @@ const { getUserProfile,
         removeFavoriteMaterial,
         getFavoriteLessons,
         addFavoriteLesson,
-        removeFavoriteLesson } = require('../controllers/userController');
+        removeFavoriteLesson,
+        updateUserOnboarding } = require('../controllers/userController');
 const { authenticateToken } = require('../middleware/auth');
 const multer = require('multer');
 
@@ -36,6 +37,7 @@ router.get('/positions', authenticateToken, getPositions);
 router.get('/stats', authenticateToken, getUserStats);
 router.get('/last-course', authenticateToken, getLastCourse);
 router.get('/access', authenticateToken, getUserAccess);
+router.put('/onboarding', authenticateToken, updateUserOnboarding);
 
 // Маршруты для избранных материалов
 router.get('/favorites/materials', authenticateToken, getFavoriteMaterials);
