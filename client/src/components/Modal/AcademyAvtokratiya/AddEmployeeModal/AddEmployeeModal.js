@@ -204,7 +204,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
         </div>
         <CustomTooltip text={disabled ? 'Доступно только для должности «Руководитель»' : ''} position="top" width="150px">
           <div className="access-options">
-            <label className={`access-option ${disabled ? 'disabled' : ''}`}>
+            <label className={`access-option ${disabled ? 'disabled' : ''}`} style={{display:"flex",gap:"10px"}}>
               <input
                 type="radio"
                 name={`page-${page.id}`}
@@ -215,7 +215,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
               />
               <span className="radio-label">Нет доступа</span>
             </label>
-            <label className={`access-option ${disabled ? 'disabled' : ''}`}>
+            <label className={`access-option ${disabled ? 'disabled' : ''}`} style={{display:"flex",gap:"10px"}}>
               <input
                 type="radio"
                 name={`page-${page.id}`}
@@ -227,7 +227,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
               <span className="radio-label">Просмотр</span>
             </label>
             {!hideModify && (
-              <label className={`access-option ${disabled ? 'disabled' : ''}`}>
+              <label className={`access-option ${disabled ? 'disabled' : ''}`} style={{display:"flex",gap:"10px"}}>
                 <input
                   type="radio"
                   name={`page-${page.id}`}
