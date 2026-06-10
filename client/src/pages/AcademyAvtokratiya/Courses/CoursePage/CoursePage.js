@@ -5,7 +5,6 @@ import { API_BASE_URL } from '../../../../api/api';
 import ProgressBar from '../../../../components/UI/ProgressBar/ProgressBar';
 import Icon from '../../../../components/UI/Icon/Icon';
 import Metric from '../../../../components/UI/Metric/Metric';
-import BackNavigation from '../../../../components/UI/BackNavigation/BackNavigation';
 import { getHoursText } from '../../../../utils/pluralize';
 
 const CoursePage = () => {

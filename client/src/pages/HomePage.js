@@ -29,14 +29,14 @@ const HomePage = () => {
     const [avatarVersion, setAvatarVersion] = useState(Date.now());
     const navigate = useNavigate();
 
-    const isLPR = user?.positions?.some(position => position?.name === 'lpr');
+    const isLPR = user?.positions?.some(position => position?.name === 'lpr' || position?.name === 'expert');
     const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
     const expertsScrollRef = useRef(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
     const [openItems, setOpenItems] = useState([]);
-    const imageVersion = '4';
+    const imageVersion = '6';
 
     const updateExpertsScrollState = useCallback(() => {
         const el = expertsScrollRef.current;

@@ -88,7 +88,7 @@ const EmployeesPage = () => {
     try {
       const user = JSON.parse(userData);
       const hasLprOrDirector = user?.positions?.some(position => 
-        position?.name === 'lpr'
+        position?.name === 'lpr' || position?.name === 'expert'
       );
       setIsLprOrDirector(hasLprOrDirector);
       return hasLprOrDirector;

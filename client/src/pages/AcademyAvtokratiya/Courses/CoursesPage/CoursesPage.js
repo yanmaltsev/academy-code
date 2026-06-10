@@ -32,6 +32,7 @@ const CoursesPage = () => {
   const [favoriteCourses, setFavoriteCourses] = useState([]);
   const [loadingFavorites, setLoadingFavorites] = useState(false);
   const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
+  const [imageVersion, setImageVersion] = useState(Date.now());
   const [viewMode, setViewMode] = useState('grid');
   const [pagination, setPagination] = useState({
     currentPage: 1,
@@ -44,7 +45,7 @@ const CoursesPage = () => {
   const dropdownRef = useRef(null);
   const businessDropdownRef = useRef(null);
 
-  const isLPR = JSON.parse(localStorage.getItem('user'))?.positions?.some(position => position?.name === 'lpr');
+  const isLPR = JSON.parse(localStorage.getItem('user'))?.positions?.some(position => position?.name === 'lpr' || position?.name === 'expert');
   const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
   const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
   
@@ -264,7 +265,7 @@ const CoursesPage = () => {
       const data = await response.json();
       
       if (data.success) {
-        const filteredPositions = data.positions.filter(position => position.id !== 1);
+        const filteredPositions = data.positions.filter(position => position.id !== 1 && position.id !== 6);
         setPositions(filteredPositions);
       } else {
         console.error('Ошибка загрузки должностей');
@@ -530,13 +531,111 @@ const CoursesPage = () => {
             <div className="header-left">
               {isAvtokratiyaPage ? <Icon url='/images/icons/avtokratiya_sections/courses.svg' width="48px" height="48px"/> : <Icon url='/images/icons/book.svg' width="48px" height="48px"/>}
               <h1 className="h1">
-                {(user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')
+                {/* {(user?.positions.length > 1 || user?.positions[0]?.name === 'lpr' || user?.positions[0]?.name === 'expert')
                 ? "Курсы" :
                 user?.positions[0]?.ru_name
-                }
+                } */}
+                Курсы
               </h1>
             </div>
             <div className='header-right'>
+              <div className={`search-input-wrapper ${(user?.positions.length > 1 || user?.positions[0]?.name === 'lpr' || user?.positions[0]?.name === 'expert') ? '' : 'search-input-wrapper-employee'}`}>
+                <span className="search-prefix"><Icon url='/images/icons/search.svg' width="20px" height="20px"/></span>
+                <input
+                  type="text"
+                  placeholder="Поиск..."
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  className="form-input"
+                />
+              </div>
+              <div className="filter-section">
+                {((positions.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr' || user?.positions[0]?.name === 'expert')) && !isAvtokratiyaPage) &&
+                (
+                  <div className="positions-dropdown-filter" ref={dropdownRef}>
+                    <div className="dropdown">
+                      <button className="dropdown-toggle form-select" onClick={toggleDropdown}>
+                        Должности
+                      </button>
+                      <div className={`dropdown-menu ${dropdownOpen ? 'show' : ''}`} style={{left:"0"}}>
+                        {positions.map((position) => (
+                          <div key={position.id} className="dropdown-item">
+                            <label className="checkbox-label">
+                              <input
+                                type="checkbox"
+                                className="checkbox-input"
+                                checked={selectedPositionIds.includes(position.id)}
+                                onChange={() => handlePositionCheckboxChange(position.id)}
+                              />
+                              <span className="checkbox-text">{position.ru_name}</span>
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {((types_business.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr' || user?.positions[0]?.name === 'expert')) || isAvtokratiyaPage) && (
+                  <div className="positions-dropdown-filter" ref={businessDropdownRef}>
+                    <div className="dropdown">
+                      <button 
+                        className="dropdown-toggle form-select" 
+                        onClick={() => setBusinessDropdownOpen(!businessDropdownOpen)}
+                      >
+                        Тип бизнеса
+                      </button>
+                      <div className={`dropdown-menu ${businessDropdownOpen ? 'show' : ''}`} style={{left:"0"}}>
+                        <div className="dropdown-item">
+                          <label className="checkbox-label">
+                            <input
+                              type="radio"
+                              className="radio-input"
+                              checked={selectedBusinessType === ''}
+                              onChange={() => {
+                                handleBusinessTypeChange('');
+                                setBusinessDropdownOpen(false);
+                              }}
+                            />
+                            <span className="checkbox-text">Все</span>
+                          </label>
+                        </div>
+                        {types_business.map((type, index) => (
+                          <div key={index} className="dropdown-item">
+                            <label className="checkbox-label">
+                              <input
+                                type="radio"
+                                className="radio-input"
+                                checked={selectedBusinessType === type.name}
+                                onChange={() => {
+                                  handleBusinessTypeChange(type.name);
+                                  setBusinessDropdownOpen(false);
+                                }}
+                              />
+                              <span className="checkbox-text">{type.name}</span>
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="favorite-filter">
+                  <button 
+                    className={`favorite-toggle-btn ${showOnlyFavorites ? 'active' : ''}`}
+                    onClick={handleFavoriteFilter}
+                  >
+                    <img 
+                      src="/images/icons/heart_gray.svg" 
+                      alt="Избранное"
+                      className="heart-icon"
+                      width="20" 
+                      height="17"
+                    />
+                  </button>
+                </div>
+              </div>
               <div className="view-toggle">
                 <button 
                   className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
@@ -563,8 +662,8 @@ const CoursesPage = () => {
               </div>
             </div>
           </div>
-          <div className='header-bottom'>
-            <div className={`search-input-wrapper ${(user?.positions.length > 1 || user?.positions[0]?.name === 'lpr') ? '' : 'search-input-wrapper-employee'}`}>
+          {/* <div className='header-bottom'>
+            <div className={`search-input-wrapper ${(user?.positions.length > 1 || user?.positions[0]?.name === 'lpr' || user?.positions[0]?.name === 'expert') ? '' : 'search-input-wrapper-employee'}`}>
               <span className="search-prefix"><Icon url='/images/icons/search.svg' width="20px" height="20px"/></span>
               <input
                 type="text"
@@ -587,11 +686,10 @@ const CoursesPage = () => {
                     width="20" 
                     height="17"
                   />
-                  <span>Избранные</span>
                 </button>
               </div>
 
-              {((positions.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) && !isAvtokratiyaPage) &&
+              {((positions.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr' || user?.positions[0]?.name === 'expert')) && !isAvtokratiyaPage) &&
               (
                 <div className="positions-dropdown-filter" ref={dropdownRef}>
                   <div className="dropdown">
@@ -617,7 +715,7 @@ const CoursesPage = () => {
                 </div>
               )}
 
-              {((types_business.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) || isAvtokratiyaPage) && (
+              {((types_business.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr' || user?.positions[0]?.name === 'expert')) || isAvtokratiyaPage) && (
                 <div className="positions-dropdown-filter" ref={businessDropdownRef}>
                   <div className="dropdown">
                     <button 
@@ -662,10 +760,10 @@ const CoursesPage = () => {
                 </div>
               )}
             </div>
-          </div>
+          </div> */}
         </div>
 
-        {((tags.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr')) || isAvtokratiyaPage) && (
+        {((tags.length > 0 && (user?.positions.length > 1 || user?.positions[0]?.name === 'lpr' || user?.positions[0]?.name === 'expert')) || isAvtokratiyaPage) && (
           <div className="tags-section">
             {tags.map((tag, index) => (
               <button
@@ -697,9 +795,19 @@ const CoursesPage = () => {
                   onClick={() => handleCourseClick(course.id)}
                 >
                   <div className="course-image-container">
-                    <div className="course-type">{course.business_type}</div>
+                    <div className="course-type" style={{backgroundColor: course.id_type_user === 1 ? "rgba(255, 255, 255, 0.3)" : course.type_user_color, fontStyle: course.id_type_user === 1 ? "normal" : course.type_user_font_style}}>
+                      {(course?.id_type_user === 1) ?
+                        course.business_type
+                        : (
+                          <div style={{display:"flex", alignItems:"center", gap:"5px"}}>
+                            <Icon url='/images/icons/star_white.svg' width={12} height={12} />
+                            {course.type_user_name}
+                          </div>
+                        )
+                      }
+                    </div>
                     <img 
-                      src={`${imageBaseUrl}/courses/${course.id}.png`}
+                      src={`${imageBaseUrl}/courses/${course.id}.png?v=${imageVersion}`}
                       alt={course.name}
                       className="course-image"
                       onError={(e) => {

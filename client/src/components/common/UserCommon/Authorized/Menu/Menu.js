@@ -32,9 +32,9 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
                 if (userData.success) {
                     setIsEmailConfirmed(userData.user?.email_confirmation || false);
                     
-                    // Проверяем, является ли пользователь LPR
+                    // Проверяем, является ли пользователь LPR или эксперт
                     const hasLpr = userData.user?.positions?.some(position => 
-                        position?.name === 'lpr'
+                        position?.name === 'lpr' || position?.name === 'expert'
                     );
                     setIsLpr(hasLpr);
                 }

@@ -335,19 +335,21 @@ const TestPage = () => {
                 onComplete={() => setShowConfetti(false)}
             />
             <div className="container">
-                <BackNavigation 
-                    text="Назад"
-                    onClick={handleBack}
-                    extra_text={courseName}
-                    right_element={isMobile && (
-                        <div onClick={handleOpenMenu} style={{height: "40px"}}>
-                            <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
-                        </div>
-                    )}
-                />
-
                 <div className='content-lesson-course'>
                     <div className='content-lesson'>
+                        <div className='back-section' onClick={handleBack}>
+                            <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                            <span className="back-navigation__text">Назад</span>
+                            <span>|</span>
+                            <span className='extra_text'>{courseName}</span>
+                            <div style={{marginLeft: "auto"}}>
+                                {isMobile && (
+                                    <div onClick={handleOpenMenu} style={{height: "40px"}}>
+                                        <Icon className='burger' url='/images/icons/burger.svg' width={40} height={40}/>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                         {(results && !showTest) ?
                             (<div className="test-content" id="test-content">
                                 <div className='test-header'>

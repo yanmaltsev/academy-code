@@ -170,6 +170,14 @@ body {
   border: none;
 }
 
+/* Серая */
+.button-gray{
+  background: #EDEEF0;
+  color: black;
+  border: none;
+  border: #EDEEF0;
+}
+
 /* Прозрачная */
 .button-transparent{
   background: rgba(255, 255, 255, 0.3);

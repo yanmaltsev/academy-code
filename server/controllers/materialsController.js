@@ -4,7 +4,7 @@ const { checkUserAccess } = require('../utils/accessCheck');
 const getMaterials = async (req, res) => {
     try {
         const userId = req.user.id;
-        const { category, page = 1, limit = 10, favorites = 'false', tags } = req.query;
+        const { category, page = 1, limit = 10, favorites = 'false', tags, search } = req.query;
         const offset = (parseInt(page) - 1) * parseInt(limit);
         const showOnlyFavorites = favorites === 'true';
         
@@ -105,6 +105,21 @@ const getMaterials = async (req, res) => {
                 paramCounter++;
                 countParamCounter++;
             }
+        }
+        
+        // Добавляем поиск
+        if (search && search.trim()) {
+            const searchTerm = `%${search.toLowerCase()}%`;
+            const condition = ` AND (
+                LOWER(am.name) LIKE $${paramCounter} OR 
+                LOWER(COALESCE(am.description, '')) LIKE $${paramCounter}
+            )`;
+            query += condition;
+            countQuery += condition;
+            queryParams.push(searchTerm);
+            countParams.push(searchTerm);
+            paramCounter++;
+            countParamCounter++;
         }
         
         // Получаем общее количество

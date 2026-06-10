@@ -3,7 +3,7 @@
 .course-information-section{
   display: flex !important;
   flex-direction: column;
-  gap: 20px;
+  gap: 10px;
   width: 100%;
   background-color: var(--bg-white);
   border-radius: 20px;
@@ -17,7 +17,7 @@
   .course-description-left,
   .course-description-right{
     display: flex !important;
-    gap: 20px;
+    gap: 10px;
     flex-direction: column;
     flex: 1;
     min-width: 0;

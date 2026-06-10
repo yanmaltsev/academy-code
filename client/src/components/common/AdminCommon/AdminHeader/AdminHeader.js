@@ -4,20 +4,43 @@ import './AdminHeader.css';
 
 const AdminHeader = () => {
     const location = useLocation();
-    const pathname = location.pathname;
 
-    const titles = {
-        '/admin': 'Главная',
-        '/admin/feedback': 'Обратная связь',
-        '/admin/companies': 'Компании',
-        '/admin/positions': 'Должности',
-        '/admin/car-business': 'Типы автобизнеса',
-        '/admin/hashtags': 'Хэштеги',
+    const materialsLinks = (
+        <div className='grouped-admin-links'>
+            <NavLink to="/admin/courses">Курсы</NavLink>
+            |
+            <NavLink to="/admin/lessons">Уроки</NavLink>
+            |
+            <NavLink to="/admin/questions">Вопросы</NavLink>
+        </div>
+    );
+
+    const getTitle = (pathname) => {
+        // Точные совпадения
+        if (pathname === '/admin') return 'Главная';
+        if (pathname === '/admin/feedback') return 'Обратная связь';
+        if (pathname === '/admin/companies') return 'Компании';
+        if (pathname === '/admin/authors') return 'Авторы';
+        if (pathname === '/admin/positions') return 'Должности';
+        if (pathname === '/admin/carBusiness') return 'Типы автобизнеса';
+        if (pathname === '/admin/hashtags') return 'Хэштеги';
+        if (pathname === '/admin/banner') return 'Баннеры';
+        
+        // Динамические пути
+        if (pathname.startsWith('/admin/questions')) return materialsLinks;
+        if (pathname.startsWith('/admin/courses')) return materialsLinks;
+        if (pathname.startsWith('/admin/lessons')) return materialsLinks;
+        
+        // Дефолтное значение
+        return 'Админ панель';
     };
+
+    // Использование:
+    const title = getTitle(location.pathname);
 
     return (
         <header className='admin-header'>
-            {titles[pathname] || 'Административная панель'}
+            {title}
 
             <div className='admin-header-right'>
                 <div id="header-content"></div>

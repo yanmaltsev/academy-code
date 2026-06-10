@@ -112,27 +112,29 @@ const getFolderContents = async (req, res) => {
         let foldersQuery;
         if (folderId) {
             foldersQuery = await pool.query(
-                `SELECT f.*, 
+                `SELECT 
+                    f.*, 
                     u.name as created_by_name,
                     u.surname as created_by_surname,
-                    (SELECT COUNT(*) FROM files WHERE folder_id = f.id) as files_count,
+                    get_recursive_files_count(f.id) as files_count,
                     (SELECT COUNT(*) FROM folders WHERE parent_id = f.id) as subfolders_count
                 FROM folders f
                 LEFT JOIN users u ON f.created_by = u.id
-                WHERE f.parent_id = $1 AND (f.company_id = $2 OR f.company_id is NULL)
+                WHERE f.parent_id = $1 AND (f.company_id = $2 OR f.company_id IS NULL)
                 ORDER BY f.company_id DESC, f.name`,
                 [folderId, companyId]
             );
         } else {
             foldersQuery = await pool.query(
-                `SELECT f.*, 
+                `SELECT 
+                    f.*, 
                     u.name as created_by_name,
                     u.surname as created_by_surname,
-                    (SELECT COUNT(*) FROM files WHERE folder_id = f.id) as files_count,
+                    get_recursive_files_count(f.id) as files_count,
                     (SELECT COUNT(*) FROM folders WHERE parent_id = f.id) as subfolders_count
                 FROM folders f
                 LEFT JOIN users u ON f.created_by = u.id
-                WHERE f.parent_id IS NULL AND (f.company_id = $1 OR f.company_id is NULL)
+                WHERE f.parent_id IS NULL AND (f.company_id = $1 OR f.company_id IS NULL)
                 ORDER BY f.company_id DESC, f.name`,
                 [companyId]
             );
@@ -695,7 +697,7 @@ const searchDisk = async (req, res) => {
             `SELECT f.*, 
                     u.name as created_by_name,
                     u.surname as created_by_surname,
-                    (SELECT COUNT(*) FROM files WHERE folder_id = f.id) as files_count,
+                    get_recursive_files_count(f.id) as files_count,
                     (SELECT COUNT(*) FROM folders WHERE parent_id = f.id) as subfolders_count
              FROM folders f
              LEFT JOIN users u ON f.created_by = u.id

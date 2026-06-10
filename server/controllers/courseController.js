@@ -23,7 +23,7 @@ const getCourses = async (req, res) => {
       SELECT EXISTS(
         SELECT 1 FROM users_positions up
         JOIN positions p ON up.id_position = p.id
-        WHERE up.id_user = $1 AND p.name = 'lpr'
+        WHERE up.id_user = $1 AND p.name IN ('lpr', 'expert')
       ) as is_lpr
     `;
     
@@ -93,6 +93,9 @@ const getCourses = async (req, res) => {
           TO_CHAR(c.date, 'YYYY') as year,
           c.date,
           c.id_type_user,
+          tu.name as type_user_name,
+          tu.color as type_user_color,
+          tu.font_style as type_user_font_style,
           (
             SELECT COUNT(*) 
             FROM lessons l 
@@ -180,6 +183,7 @@ const getCourses = async (req, res) => {
           END as business_type,
           true as has_access
         FROM courses c
+        LEFT JOIN types_users tu ON c.id_type_user = tu.id
         WHERE 1=1
         ${userTypeCondition}
       `;
@@ -190,14 +194,14 @@ const getCourses = async (req, res) => {
       if (positionFilter === 'lpr') {
         const condition = ` AND EXISTS (
           SELECT 1 FROM courses_positions cp 
-          WHERE cp.id_course = c.id AND cp.id_position = 1
+          WHERE cp.id_course = c.id AND cp.id_position IN (1, 6)
         )`;
         baseQuery += condition;
         baseCountQuery += condition;
       } else if (positionFilter === 'other') {
         const condition = ` AND EXISTS (
           SELECT 1 FROM courses_positions cp 
-          WHERE cp.id_course = c.id AND cp.id_position != 1
+          WHERE cp.id_course = c.id AND cp.id_position NOT IN (1, 6)
         )`;
         baseQuery += condition;
         baseCountQuery += condition;
@@ -301,6 +305,9 @@ const getCourses = async (req, res) => {
           TO_CHAR(c.date, 'YYYY') as year,
           c.date,
           c.id_type_user,
+          tu.name as type_user_name,
+          tu.color as type_user_color,
+          tu.font_style as type_user_font_style,
           (
             SELECT COUNT(*) 
             FROM lessons l 
@@ -390,6 +397,7 @@ const getCourses = async (req, res) => {
           END as business_type,
           true as has_access
         FROM courses c
+        LEFT JOIN types_users tu ON c.id_type_user = tu.id
         INNER JOIN users_courses uc ON c.id = uc.id_course
         WHERE uc.id_user = $${paramCounter}
         AND EXISTS (

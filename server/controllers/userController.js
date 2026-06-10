@@ -53,8 +53,8 @@ const getUserProfile = async (req, res) => {
     // Фильтруем null значения из массива должностей
     const userPositions = user.positions ? user.positions.filter(p => p.id !== null) : [];
     
-    // Проверяем, есть ли у пользователя должность с id = 1 (LPR)
-    const hasLprPosition = userPositions.some(pos => pos.id === 1);
+    // Проверяем, есть ли у пользователя должность с id = 1 или 6 (LPR)
+    const hasLprPosition = userPositions.some(pos => pos.id === 1 || pos.id === 6);
     
     let platformId = user.id; // По умолчанию используем свой id
     
@@ -388,7 +388,7 @@ const getPositions = async (req, res) => {
       SELECT p.id, p.ru_name 
       FROM positions p
       JOIN users_positions up ON up.id_position = p.id
-      WHERE p.name != 'lpr' AND up.id_user = $1
+      WHERE p.name NOT IN ('lpr', 'expert') AND up.id_user = $1
       ORDER BY id
     `;
 
@@ -785,7 +785,7 @@ const getUserStats = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    let positionQuery = `SELECT * FROM users_positions WHERE id_user=$1 AND id_position=1`;
+    let positionQuery = `SELECT * FROM users_positions WHERE id_user=$1 AND id_position IN (1, 6)`;
     const lprResult = await pool.query(positionQuery, [userId]);
 
     let statsQuery;

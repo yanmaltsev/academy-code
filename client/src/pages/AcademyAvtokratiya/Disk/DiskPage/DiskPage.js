@@ -173,7 +173,7 @@ const DiskPage = () => {
         try {
             const user = JSON.parse(userData);
             const hasLprOrDirector = user?.positions?.some(position => 
-                position?.name === 'lpr'
+                position?.name === 'lpr' || position?.name === 'expert'
             );
             setIsLprOrDirector(hasLprOrDirector);
             return hasLprOrDirector;
@@ -831,7 +831,7 @@ const DiskPage = () => {
                 </div>
 
                 {/* Хлебные крошки */}
-                {!searchResults && breadcrumbs.length !== 0 && (
+                {/* {!searchResults && breadcrumbs.length !== 0 && (
                     <div className="disk-breadcrumbs">
                         <div className='back-section' onClick={handleBack}>
                             <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
@@ -899,7 +899,7 @@ const DiskPage = () => {
                             );
                         })}
                     </div>
-                )}
+                )} */}
 
                 {/* Результаты поиска */}
                 {searchResults ? (
@@ -935,7 +935,7 @@ const DiskPage = () => {
                                                     <div className="disk-item-info">
                                                         <div className="disk-item-name">{folder.name}</div>
                                                         <div className="disk-item-meta">
-                                                            {folder.files_count || 0} файлов, {folder.subfolders_count || 0} папок
+                                                            {folder.files_count || 0} файлов
                                                         </div>
                                                     </div>
                                                 </div>
@@ -997,6 +997,12 @@ const DiskPage = () => {
                         {/* Данные компании */}
                         {(folders.length !== 0 || files.length !== 0) ? (
                             <div className="disk-section">
+                                {!searchResults && breadcrumbs.length !== 0 && (
+                                    <div className='back-section' onClick={handleBack}>
+                                        <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                                        <span className="back-navigation__text">Назад</span>
+                                    </div>
+                                )}
                                 <div className='disk-section-title'>
                                     <Icon url='/images/icons/folder_yellow.svg' width={24} height={24}/>
                                     {(!currentFolder) ? (
@@ -1064,7 +1070,7 @@ const DiskPage = () => {
                                                     <div className="disk-item-info">
                                                         <div className="disk-item-name">{folder.name}</div>
                                                         <div className="disk-item-meta">
-                                                            {folder.files_count || 0} файлов, {folder.subfolders_count || 0} папок
+                                                            {folder.files_count || 0} файлов
                                                         </div>
                                                     </div>
                                                     {canEdit && (
@@ -1240,6 +1246,12 @@ const DiskPage = () => {
                             </div>
                         ) : (currentFolder?.company_id !== null || !currentFolder) && (
                             <div className="disk-section">
+                                {!searchResults && breadcrumbs.length !== 0 && (
+                                    <div className='back-section' onClick={handleBack}>
+                                        <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                                        <span className="back-navigation__text">Назад</span>
+                                    </div>
+                                )}
                                 <div className='disk-section-title'>
                                     <Icon url='/images/icons/folder_yellow.svg' width={24} height={24}/>
                                     {(!currentFolder) ? (
@@ -1314,6 +1326,12 @@ const DiskPage = () => {
                         {/* Общая документация */}
                         {(sharedFolders.length !== 0 || sharedFiles.length !== 0) ? (
                             <div className="disk-section">
+                                {!searchResults && breadcrumbs.length !== 0 && (
+                                    <div className='back-section' onClick={handleBack}>
+                                        <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                                        <span className="back-navigation__text">Назад</span>
+                                    </div>
+                                )}
                                 <div className='disk-section-title'>
                                     <Icon url='/images/icons/folder_yellow.svg' width={24} height={24}/>
                                     {(!currentFolder) ? (
@@ -1339,7 +1357,7 @@ const DiskPage = () => {
                                                     <div className="disk-item-info">
                                                         <div className="disk-item-name">{folder.name}</div>
                                                         <div className="disk-item-meta">
-                                                            {folder.files_count || 0} файлов, {folder.subfolders_count || 0} папок
+                                                            {folder.files_count || 0} файлов
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1406,6 +1424,12 @@ const DiskPage = () => {
                             </div>
                         ) : (currentFolder?.company_id === null || !currentFolder) && (
                             <div className="disk-section">
+                                {!searchResults && breadcrumbs.length !== 0 && (
+                                    <div className='back-section' onClick={handleBack}>
+                                        <Icon url='/images/icons/arrow_back.svg' width={5} height={10} />
+                                        <span className="back-navigation__text">Назад</span>
+                                    </div>
+                                )}
                                 <div className='disk-section-title'>
                                     <Icon url='/images/icons/folder_yellow.svg' width={24} height={24}/>
                                     {(!currentFolder) ? (

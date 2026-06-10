@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { Navigate, useLocation } from 'react-router-dom';
 import Header from '../NotAuthorized/Header/Header';
+import OnboardingModal from '../../../Modal/AcademyAvtokratiya/OnboardingModal/OnboardingModal';
 import Menu from '../Authorized/Menu/Menu';
 import HeaderUser from '../Authorized/HeaderUser/HeaderUser';
 import FooterUser from '../Authorized/FooterUser/FooterUser';
@@ -47,6 +48,8 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
   const [accessChecked, setAccessChecked] = useState(false);
   const [hasAccess, setHasAccess] = useState(true);
   const [showSupportIcon, setShowSupportIcon] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [onboardingCompleted, setOnboardingCompleted] = useState(false);
   const checkPerformed = useRef(false);
   const location = useLocation();
   
@@ -68,7 +71,7 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
   const checkUserPositions = (userData) => {
     try {
       const user = JSON.parse(userData);
-      return user?.positions?.some(position => position?.name === 'lpr');
+      return user?.positions?.some(position => position?.name === 'lpr' || position?.name === 'expert');
     } catch (error) {
       console.error('Ошибка проверки должностей:', error);
       return false;
@@ -257,7 +260,34 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
     checkAuthAndAccess();
   }, [pageId]); // Добавляем pageId в зависимости
 
+  useEffect(() => {
+    const checkOnboarding = async () => {
+      if (user && user.onboarding === false && user.email_confirmation === true) {
+        setShowOnboarding(true);
+      };
+    }
+
+    if (user && user.id) {
+      checkOnboarding();
+    }
+  }, [user]);
+
+  // Функция завершения онбординга
+  const handleOnboardingComplete = (success) => {
+    if (success) {
+      setShowOnboarding(false);
+      setOnboardingCompleted(true);
+      // Обновляем пользователя в state
+      if (user) {
+        const updatedUser = { ...user, onboarding: true };
+        setUser(updatedUser);
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+      }
+    }
+  };
+
   const isAuthenticated = !!user;
+  const isOnboardingActive = isAuthenticated && showOnboarding;
   const isPublicRoute = publicRoutes.includes(location.pathname);
   
   // Проверяем, нужно ли делать редирект для авторизованных пользователей с неподтвержденной почтой
@@ -288,7 +318,7 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
   }
 
   return (
-    <div className={isAuthenticated ? "app-layout" : "layout"}>
+    <div className={isAuthenticated ? `app-layout ${isOnboardingActive ? 'onboarding-active' : ''}` : "layout"}>
       {isAuthenticated ?
         <>
           {isMobile && isMobileMenuOpen && (
@@ -324,6 +354,11 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
             show={isAuthenticated && showSupportIcon}
             onHide={hideSupportIcon}
             onOpen={openSupportChat}
+          />
+          <OnboardingModal 
+            isOpen={showOnboarding}
+            onClose={handleOnboardingComplete}
+            userId={user?.id}
           />
         </>
         :

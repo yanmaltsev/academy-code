@@ -339,7 +339,7 @@ const recordLessonProgress = async (req, res) => {
 const getLessons = async (req, res) => {
     try {
         const userId = req.user.id;
-        const { category, page = 1, limit = 10, favorites = 'false', tags } = req.query;
+        const { category, page = 1, limit = 10, favorites = 'false', tags, search } = req.query;
         const offset = (parseInt(page) - 1) * parseInt(limit);
         const showOnlyFavorites = favorites === 'true';
         
@@ -404,6 +404,17 @@ const getLessons = async (req, res) => {
                 }
             }
             
+            // Добавляем поиск
+            if (search && search.trim()) {
+                const searchTerm = `%${search.toLowerCase()}%`;
+                countQuery += ` AND (
+                    LOWER(l.name) LIKE $${countParamCounter} OR 
+                    LOWER(COALESCE(l.description, '')) LIKE $${countParamCounter}
+                )`;
+                countParams.push(searchTerm);
+                countParamCounter++;
+            }
+            
             countQuery += `) as grouped_lessons`;
             
             const countResult = await pool.query(countQuery, countParams);
@@ -453,6 +464,17 @@ const getLessons = async (req, res) => {
                     queryParams.push(tagIds);
                     paramCounter++;
                 }
+            }
+            
+            // Добавляем поиск
+            if (search && search.trim()) {
+                const searchTerm = `%${search.toLowerCase()}%`;
+                query += ` AND (
+                    LOWER(l.name) LIKE $${paramCounter} OR 
+                    LOWER(COALESCE(l.description, '')) LIKE $${paramCounter}
+                )`;
+                queryParams.push(searchTerm);
+                paramCounter++;
             }
             
             query += ` ORDER BY l.name, l.id_author, COALESCE(l.description, ''), l.date ASC`;
@@ -542,6 +564,17 @@ const getLessons = async (req, res) => {
             }
         }
         
+        // Добавляем поиск
+        if (search && search.trim()) {
+            const searchTerm = `%${search.toLowerCase()}%`;
+            countQuery += ` AND (
+                LOWER(name) LIKE $${countParamCounter} OR 
+                LOWER(COALESCE(description, '')) LIKE $${countParamCounter}
+            )`;
+            countParams.push(searchTerm);
+            countParamCounter++;
+        }
+        
         const countResult = await pool.query(countQuery, countParams);
         const totalCount = parseInt(countResult.rows[0]?.total) || 0;
         
@@ -591,6 +624,17 @@ const getLessons = async (req, res) => {
                 queryParams.push(tagIds);
                 paramCounter++;
             }
+        }
+        
+        // Добавляем поиск
+        if (search && search.trim()) {
+            const searchTerm = `%${search.toLowerCase()}%`;
+            query += ` AND (
+                LOWER(l.name) LIKE $${paramCounter} OR 
+                LOWER(COALESCE(l.description, '')) LIKE $${paramCounter}
+            )`;
+            queryParams.push(searchTerm);
+            paramCounter++;
         }
         
         const sortOrder = hasAccess ? 'DESC' : 'ASC';

@@ -14,13 +14,14 @@ const MaterialsList = ({
     icon, 
     selectedTags = [], 
     showOnlyFavorites = false,
+    searchQuery = '',
     onFavoritesUpdate 
 }) => {
     const navigate = useNavigate();
     const [materials, setMaterials] = useState([]);
     const [loading, setLoading] = useState(true);
     const [favoriteMaterials, setFavoriteMaterials] = useState([]);
-    const [loadingFavorites, setLoadingFavorites] = useState(new Set()); // Храним id материалов, которые сейчас обновляются
+    const [loadingFavorites, setLoadingFavorites] = useState(new Set());
     const [pagination, setPagination] = useState({
         currentPage: 1,
         totalPages: 1,
@@ -94,6 +95,9 @@ const MaterialsList = ({
                     url += `&tags=${tagId}`;
                 });
             }
+            if (searchQuery && searchQuery.trim()) {
+                url += `&search=${encodeURIComponent(searchQuery.trim())}`;
+            }
             
             const response = await fetch(url, {
                 method: 'GET',
@@ -122,22 +126,21 @@ const MaterialsList = ({
         } finally {
             setLoading(false);
         }
-    }, [categoryId, showOnlyFavorites, selectedTags]);
+    }, [categoryId, showOnlyFavorites, selectedTags, searchQuery]);
 
     // Загружаем материалы при изменении зависимостей
     useEffect(() => {
         loadFavoriteMaterials();
-    }, []);
+    }, [loadFavoriteMaterials]);
 
     useEffect(() => {
         loadMaterials(1);
-    }, [categoryId, showOnlyFavorites, selectedTags]);
+    }, [categoryId, showOnlyFavorites, selectedTags, searchQuery, loadMaterials]);
 
     // Переключение избранного для материала (без перезагрузки списка)
     const toggleFavorite = useCallback(async (materialId, e) => {
         e.stopPropagation();
         
-        // Оптимистичное обновление UI
         const isFavorite = favoriteMaterials.includes(materialId);
         
         // Добавляем id в загрузку
@@ -214,7 +217,7 @@ const MaterialsList = ({
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Функция проверки: является ли материал новым (дата не старше 10 дней)
+    // Функция проверки: является ли материал новым (дата не старше 14 дней)
     const isMaterialNew = (dateString) => {
         if (!dateString) return false;
         
@@ -264,7 +267,12 @@ const MaterialsList = ({
     if (materials.length === 0) {
         return (
             <div className="not-found">
-                <p>Материалы не найдены</p>
+                <p>
+                    {searchQuery.trim() || selectedTags.length > 0 || showOnlyFavorites
+                        ? 'По вашему запросу ничего не найдено'
+                        : 'Материалы не найдены'
+                    }
+                </p>
             </div>
         );
     }

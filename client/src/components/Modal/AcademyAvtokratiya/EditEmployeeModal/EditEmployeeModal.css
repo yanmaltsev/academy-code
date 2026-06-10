@@ -40,10 +40,13 @@
             gap: 15px;
 
             .access-block-title{
-                font-size: 18px;
-                line-height: 26px;
+                font-size: 16px;
+                line-height: 22px;
                 color: var(--text-dark);
                 font-weight: var(--font-weight-bold);
+                display: flex;
+                align-items: center;
+                gap: 10px;
             }
 
             .access-options{
@@ -93,6 +96,11 @@
                     }
                 }
             }
+
+            .custom-tooltip {
+                width: 220px !important;
+                margin-left: -60px;
+            }
         }
     }
 }
@@ -102,6 +110,10 @@
   .form-edit{
     .access-container{
       .access-block{
+        .access-block-title > img {
+          display: none;
+        }
+        
         .access-options{
           .access-option{
             gap: 5px;
@@ -115,6 +127,11 @@
               line-height: 18px;
             }
           }
+        }
+
+        .custom-tooltip {
+          width: 200px !important;
+          margin-left: -90px;
         }
       }
     }

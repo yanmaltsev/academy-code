@@ -18,10 +18,17 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
   const profileDropdownRef = useRef(null);
   const [avatarVersion, setAvatarVersion] = useState(Date.now());
 
-  // Проверка, является ли пользователь LPR
-  const isLPR = user?.positions?.some(position => position?.name === 'lpr');
+  // Проверка, является ли пользователь LPR или эксперт
+  const isLPR = user?.positions?.some(position => position?.name === 'lpr' || position?.name === 'expert');
 
   const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
+
+  // Функция для обрезки имени
+  const truncateName = (name, maxLength = 10) => {
+    if (!name) return '';
+    if (name.length <= maxLength) return name;
+    return name.slice(0, maxLength) + '...';
+  };
 
   // Проверка, нужно ли показывать тарифы и оплату
   const shouldShowPayment = () => {
@@ -316,7 +323,7 @@ const HeaderUser = ({ toggleSidebar, isMobile, isMobileMenuOpen }) => {
                       e.target.src = `/images/icons/profile_circle.svg`;
                     }}
                   />
-                  <span className="button-text">{userProfile?.name}</span>
+                  <span className="button-text">{truncateName(userProfile?.name, 10)}</span>
                   <Icon url='/images/icons/arrow_down.svg' width="10px" height="5px"/>
                 </button>
                 

@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Icon from '../../../../../components/UI/Icon/Icon';
-import BackNavigation from '../../../../../components/UI/BackNavigation/BackNavigation';
 import MaterialsList from '../../../../../components/MaterialsList/MaterialsList';
 import { API_BASE_URL } from '../../../../../api/api';
+import './MaterialsPage.css';
 
 const MaterialsPage = () => {
     const navigate = useNavigate();
@@ -34,6 +34,8 @@ const MaterialsPage = () => {
     const [selectedTags, setSelectedTags] = useState([]);
     const [favoriteMaterials, setFavoriteMaterials] = useState([]);
     const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [searchTimeout, setSearchTimeout] = useState(null);
 
     // Определяем категорию по текущему пути
     const getCategoryFromPath = () => {
@@ -145,6 +147,7 @@ const MaterialsPage = () => {
     useEffect(() => {
         setSelectedTags([]);
         setShowOnlyFavorites(false);
+        setSearchQuery('');
     }, [location.pathname]);
 
     const handleBack = () => {
@@ -162,6 +165,31 @@ const MaterialsPage = () => {
     const handleFavoriteFilter = () => {
         setShowOnlyFavorites(prev => !prev);
     };
+
+    // Обработчик поиска с debounce
+    const handleSearchChange = (e) => {
+        const value = e.target.value;
+        setSearchQuery(value);
+        
+        if (searchTimeout) {
+            clearTimeout(searchTimeout);
+        }
+        
+        const timeout = setTimeout(() => {
+            // Поиск будет обработан в MaterialsList через проп searchQuery
+        }, 500);
+        
+        setSearchTimeout(timeout);
+    };
+
+    // Очистка таймаута при размонтировании
+    useEffect(() => {
+        return () => {
+            if (searchTimeout) {
+                clearTimeout(searchTimeout);
+            }
+        };
+    }, [searchTimeout]);
 
     // Обновление избранных после действий в MaterialsList
     const handleFavoritesUpdate = (updatedFavorites) => {
@@ -182,6 +210,18 @@ const MaterialsPage = () => {
                             <h1 className="h1">{config.title}</h1>
                         </div>
                         <div className='header-right'>
+                            <div className="search-input-wrapper">
+                                <span className="search-prefix">
+                                    <Icon url='/images/icons/search.svg' width="20px" height="20px"/>
+                                </span>
+                                <input
+                                    type="text"
+                                    placeholder="Поиск..."
+                                    value={searchQuery}
+                                    onChange={handleSearchChange}
+                                    className="form-input"
+                                />
+                            </div>
                             <div className="materials-filters">
                                 <div className="favorite-filter">
                                     <button 
@@ -224,6 +264,7 @@ const MaterialsPage = () => {
                     icon={config.img}
                     selectedTags={selectedTags}
                     showOnlyFavorites={showOnlyFavorites}
+                    searchQuery={searchQuery}
                     onFavoritesUpdate={handleFavoritesUpdate}
                 />
             </div>

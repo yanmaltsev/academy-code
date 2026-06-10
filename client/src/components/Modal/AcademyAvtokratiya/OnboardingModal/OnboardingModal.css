@@ -1,0 +1,261 @@
+@import '../../../../styles/variables.css';
+
+.onboarding-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease;
+
+    .onboarding-modal-content {
+        background: linear-gradient(270deg, #FEDB69, #FFF7DE);
+        border-radius: 20px;
+        width: 90%;
+        max-width: 550px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        animation: slideUp 0.4s ease;
+        position: absolute;
+        overflow-x: hidden;
+
+        .onboarding-img{
+            width: 100%;
+
+            .computer-onboarding{
+                position: absolute;
+                z-index: 1;
+                margin-top: 25px;
+                margin-left: 20%;
+            }
+
+            .person-onboarding{
+                position: absolute;
+                z-index: 3;
+                margin-top: 29px;
+                margin-right: 25%;
+                right: 0;
+            }
+        }
+
+        .onboarding-modal-body {
+            margin: 165px 12px 12px 12px;
+            padding: 32px 20px 20px 20px;
+            background-color: white;
+            border-radius: 30px;
+            position: sticky;
+            z-index: 2;
+
+            .onboarding-modal-footer{
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                justify-content: space-between;
+                border-top: 2px solid #8c8d903e;
+                padding-top: 32px;
+
+                .onboarding-steps{
+                    color: #A1A5A9;
+                    font-size: 16px;
+                    line-height: 22px;
+                }
+
+                .onboarding-actions{
+                    display: flex;
+                    gap: 10px;
+                }
+            }
+
+            .onboarding-step {
+                animation: fadeInStep 0.3s ease;
+                padding-bottom: 32px;
+
+                .step-content{
+                    display: flex;
+                    flex-direction: column;
+                    gap: 20px;
+
+                    .step-title{
+                        font-size: 32px;
+                        line-height: 40px;
+                        color: #171918;
+                        font-weight: 600;
+                        text-align: center;
+                    }
+
+                    .step-description{
+                        font-size: 16px;
+                        line-height: 22px;
+                        color: #4A4B4C;
+                        text-align: center;
+                    }
+                }
+            }
+        }
+    }
+    
+    .onboarding-modal-content:has(.onboarding-step-2),
+    .onboarding-modal-content:has(.onboarding-step-3){
+        background: white;
+
+        .onboarding-img{
+            width: 100%;
+
+            .computer-onboarding{
+                display: none;
+            }
+
+            .person-onboarding{
+                display: none;
+            }
+        }
+
+        .onboarding-modal-body {
+            margin: 0px;
+            padding: 20px;
+
+            .onboarding-step{
+                padding-bottom: 20px;
+
+                .step-header{
+                    margin: 0;
+                    border-bottom: 2px solid var(--text-light-gray);
+                    margin: -10px -20px 0px -20px;
+                    padding: 0px 20px 10px 20px;
+
+                    .step-header-title{
+                        color: #171918;
+                        font-size: 24px;
+                        font-weight: 600;
+                        line-height: 32px;
+                    }
+                }
+
+                .step-content{
+                    margin-top: 10px;
+                }
+            }
+
+            .onboarding-modal-footer{
+                padding-top: 0px;
+                border-top: none;
+            }
+        }
+    }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes fadeInStep {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 768px) {
+    .onboarding-modal-overlay {
+        .onboarding-modal-content {
+            .onboarding-img{
+                .computer-onboarding{
+                    margin-left: 10%;
+                }
+
+                .person-onboarding{
+                    margin-right: 15%;
+                }
+            }
+
+            .onboarding-modal-body {
+                padding: 20px;
+
+                .onboarding-step {
+                    .step-content{
+                        .step-title{
+                            font-size: 26px;
+                            line-height: 32px;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    .button-end{
+        font-size: 0px !important;
+    }
+
+    .button-end::before {
+        content: "Начать";
+        font-size: 16px;
+        z-index: 2;
+    }
+}
+
+#onboarding-video-player{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0px;
+    left: 0px;
+    border-width: 0px;
+    border-radius: 20px;
+}
+
+.button-wrapper {
+    position: relative;
+}
+
+.button-filling {
+    position: relative;
+    color: #333 !important;
+    border: 2px solid #007bff !important;
+}
+
+.button-active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    border: none !important;
+}
+
+.button-fill-overlay {
+    border-radius: inherit;
+}

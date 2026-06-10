@@ -34,6 +34,8 @@ const authUser = async (req, res) => {
         let userQuery;
         let userQueryParams;
 
+        const normalizedLogin = login.toLowerCase();
+
         if (userType === 'lpr') {
             userQuery = `
                 SELECT 
@@ -43,10 +45,10 @@ const authUser = async (req, res) => {
                 FROM users u
                 LEFT JOIN users_positions up ON u.id = up.id_user
                 LEFT JOIN positions p ON up.id_position = p.id
-                WHERE u.login = $1 AND p.name = 'lpr'
+                WHERE LOWER(u.login) = $1 AND p.name IN ('lpr', 'expert')
                 LIMIT 1
             `;
-            userQueryParams = [login];
+            userQueryParams = [normalizedLogin];
         } else if (userType === 'employee') {
             userQuery = `
                 SELECT 
@@ -56,10 +58,10 @@ const authUser = async (req, res) => {
                 FROM users u
                 LEFT JOIN users_positions up ON u.id = up.id_user
                 LEFT JOIN positions p ON up.id_position = p.id
-                WHERE u.login = $1 AND p.name != 'lpr'
+                WHERE LOWER(u.login) = $1 AND p.name != 'lpr'
                 LIMIT 1
             `;
-            userQueryParams = [login];
+            userQueryParams = [normalizedLogin];
         } else {
             return res.status(400).json({
                 success: false,
@@ -161,10 +163,13 @@ const registerUser = async (req, res) => {
             });
         }
 
-        // Проверка существования пользователя с таким логином
+        // Приведение email к нижнему регистру
+        const normalizedEmail = email.toLowerCase();
+
+        // Проверка существования пользователя с таким логином (в нижнем регистре)
         const existingUser = await pool.query(
-            'SELECT * FROM users WHERE login = $1',
-            [email]
+            'SELECT * FROM users WHERE LOWER(login) = $1',
+            [normalizedEmail]
         );
         if (existingUser.rows.length > 0) {
             return res.status(400).json({
@@ -215,9 +220,10 @@ const registerUser = async (req, res) => {
                 id_company,
                 email_confirmation,
                 id_type,
-                unlimited
+                unlimited,
+                onboarding
             ) 
-            VALUES ($1, $2, $3, $4, $5, $6, $7) 
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8) 
             RETURNING id, login, name, id_company
         `;
 
@@ -228,7 +234,8 @@ const registerUser = async (req, res) => {
             companyId,
             false,
             id_type,
-            false
+            false,
+            true
         ]);
 
         const newUser = userResult.rows[0];
@@ -311,7 +318,7 @@ const registerUser = async (req, res) => {
                     <p>Пожалуйста, подтвердите ваш адрес электронной почты.</p>
                     <p></p>
                     <p>
-                        <a href="${confirmationUrl}" style="background: linear-gradient(270deg, rgba(254, 199, 0, 1) 0%, rgba(190, 124, 0, 1) 100%);
+                        <a href="${confirmationUrl}" style="background: #DDA000;
                                                             color: white;
                                                             border: none;
                                                             text-decoration: none;
@@ -325,6 +332,7 @@ const registerUser = async (req, res) => {
                         </a>
                     </p>
                     <p></p>
+                    <p>Или перейдите по ссылке: <a href="${confirmationUrl}">${confirmationUrl}</a></p>
                     <p>Ссылка действительна в течение 24 часов.</p>
                     <hr>
                     <p style="font-size: 12px; color: #666;">Если вы не регистрировались на нашем сайте, просто проигнорируйте это письмо.</p>
@@ -396,11 +404,12 @@ const confirmEmail = async (req, res) => {
 
         const userId = decoded.userId;
         const email = decoded.email;
+        const normalizedEmail = email.toLowerCase();
 
         // Проверяем, существует ли пользователь
         const userResult = await pool.query(
-            'SELECT * FROM users WHERE id = $1 AND login = $2',
-            [userId, email]
+            'SELECT * FROM users WHERE id = $1 AND LOWER(login) = $2',
+            [userId, normalizedEmail]
         );
 
         if (userResult.rows.length === 0) {
@@ -451,11 +460,13 @@ const resendConfirmation = async (req, res) => {
                 message: 'Email обязателен'
             });
         }
+        
+        const normalizedEmail = email.toLowerCase();
 
         // Ищем пользователя с неподтвержденным email
         const userResult = await pool.query(
-            'SELECT * FROM users WHERE login = $1 AND email_confirmation = false',
-            [email]
+            'SELECT * FROM users WHERE LOWER(login) = $1 AND email_confirmation = false',
+            [normalizedEmail]
         );
 
         if (userResult.rows.length === 0) {
@@ -491,7 +502,7 @@ const resendConfirmation = async (req, res) => {
                     <p>Пожалуйста, подтвердите ваш адрес электронной почты.</p>
                     <p></p>
                     <p>
-                        <a href="${confirmationUrl}" style="background: linear-gradient(270deg, rgba(254, 199, 0, 1) 0%, rgba(190, 124, 0, 1) 100%);
+                        <a href="${confirmationUrl}" style="background: #DDA000;
                                                             color: white;
                                                             border: none;
                                                             text-decoration: none;
@@ -505,6 +516,7 @@ const resendConfirmation = async (req, res) => {
                         </a>
                     </p>
                     <p></p>
+                    <p>Или перейдите по ссылке: <a href="${confirmationUrl}">${confirmationUrl}</a></p>
                     <p>Ссылка действительна в течение 24 часов.</p>
                     <hr>
                     <p style="font-size: 12px; color: #666;">Если вы не регистрировались на нашем сайте, просто проигнорируйте это письмо.</p>
@@ -563,10 +575,12 @@ const registerUserViaBot = async (req, res) => {
                 message: 'Неверный формат email'
             });
         }
+
+        const normalizedEmail = email.toLowerCase();
         
         const existingEmail = await pool.query(
-            'SELECT * FROM users WHERE login = $1',
-            [email]
+            'SELECT * FROM users WHERE LOWER(login) = $1',
+            [normalizedEmail]
         );
         
         if (existingEmail.rows.length > 0) {
@@ -599,9 +613,10 @@ const registerUserViaBot = async (req, res) => {
                 id_company,
                 email_confirmation,
                 id_type,
-                unlimited
+                unlimited,
+                onboarding
             ) 
-            VALUES ($1, $2, $3, $4, $5, $6) 
+            VALUES ($1, $2, $3, $4, $5, $6, $7) 
             RETURNING id, login, name, id_company
         `;
 
@@ -611,7 +626,8 @@ const registerUserViaBot = async (req, res) => {
             companyId,
             true,
             1,
-            false
+            false,
+            true
         ]);
 
         const newUser = userResult.rows[0];
@@ -660,10 +676,12 @@ const forgotPassword = async (req, res) => {
             });
         }
 
+        const normalizedEmail = email.toLowerCase();
+
         // Ищем пользователя с таким email
         const userResult = await pool.query(
-            'SELECT * FROM users WHERE login = $1',
-            [email]
+            'SELECT * FROM users WHERE LOWER(login) = $1',
+            [normalizedEmail]
         );
 
         if (userResult.rows.length === 0) {
@@ -699,7 +717,7 @@ const forgotPassword = async (req, res) => {
                     <p>Вы запросили сброс пароля для установки нового пароля.</p>
                     <p></p>
                     <p>
-                        <a href="${resetUrl}" style="background: linear-gradient(270deg, rgba(254, 199, 0, 1) 0%, rgba(190, 124, 0, 1) 100%);
+                        <a href="${resetUrl}" style="background: #DDA000;
                                                     color: white;
                                                     border: none;
                                                     text-decoration: none;
@@ -713,6 +731,7 @@ const forgotPassword = async (req, res) => {
                         </a>
                     </p>
                     <p></p>
+                    <p>Или перейдите по ссылке: <a href="${resetUrl}">${resetUrl}</a></p>
                     <p>Ссылка действительна в течение 1 часа.</p>
                     <hr>
                     <p style="font-size: 12px; color: #666;">Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо.</p>

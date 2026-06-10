@@ -14,7 +14,7 @@ const ProtectedRoute = ({ children, pageId, fallbackPath = '/' }) => {
         try {
             const user = JSON.parse(userData);
             const hasLprOrDirector = user?.positions?.some(position => 
-                position?.name === 'lpr'
+                position?.name === 'lpr' || position?.name === 'expert'
             );
             return hasLprOrDirector;
         } catch (error) {

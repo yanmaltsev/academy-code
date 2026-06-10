@@ -98,6 +98,11 @@ const RegisterModal = ({ isOpen, onClose, onRegisterSuccess, onSwitchToAuth }) =
             return;
         }
 
+        if (formData.name.trim().length > 20) {
+            setError('Имя не должно превышать 20 символов');
+            return;
+        }
+
         if (!formData.email.trim()) {
             setError('Введите email');
             return;
@@ -106,6 +111,11 @@ const RegisterModal = ({ isOpen, onClose, onRegisterSuccess, onSwitchToAuth }) =
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(formData.email)) {
             setError('Введите корректный email');
+            return;
+        }
+
+        if (formData.email.trim().length > 254) {
+            setError('Почта не должна превышать 254 символа');
             return;
         }
 
@@ -208,6 +218,7 @@ const RegisterModal = ({ isOpen, onClose, onRegisterSuccess, onSwitchToAuth }) =
                                     type="text" 
                                     name="name"
                                     placeholder="Введите ваше имя"
+                                    maxLength={20}
                                     className="form-input"
                                     value={formData.name}
                                     onChange={handleInputChange}
@@ -223,6 +234,7 @@ const RegisterModal = ({ isOpen, onClose, onRegisterSuccess, onSwitchToAuth }) =
                                     name="email"
                                     placeholder="example@mail.com"
                                     className="form-input"
+                                    maxLength={254}
                                     value={formData.email}
                                     onChange={handleInputChange}
                                     required

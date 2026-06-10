@@ -23,8 +23,8 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarVersion, setAvatarVersion] = useState(Date.now());
 
-  // Проверяем является ли пользователь LPR
-  const isLPR = user?.positions?.some(position => position?.name === 'lpr');
+  // Проверяем является ли пользователь LPR или экспертом
+  const isLPR = user?.positions?.some(position => position?.name === 'lpr' || position?.name === 'expert');
   const imageBaseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
   useEffect(() => {
@@ -300,6 +300,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                 onChange={handleInputChange}
                 className="form-input"
                 placeholder="Введите имя"
+                maxLength={20}
                 readOnly={!isLPR}
                 required
               />
@@ -314,6 +315,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                 onChange={handleInputChange}
                 className="form-input"
                 placeholder="Введите фамилию"
+                maxLength={30}
                 readOnly={!isLPR}
                 required
               />
@@ -363,6 +365,7 @@ const ProfileModal = ({ isOpen, onClose, user, onLogout }) => {
                 onChange={handleInputChange}
                 className="form-input"
                 placeholder="Введите название компании"
+                maxLength={30}
                 readOnly={!isLPR}
                 required
               />

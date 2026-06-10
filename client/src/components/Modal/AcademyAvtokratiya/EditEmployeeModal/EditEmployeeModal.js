@@ -25,6 +25,12 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
     // Проверяем, есть ли среди выбранных должностей руководитель
     const hasDirectorPosition = formData.selectedPositions.some(id => DIRECTOR_POSITION_IDS.includes(id));
 
+    const categoryIcons = {
+        'Документы': '/images/icons/document_page_employee.svg',
+        'Сотрудники': '/images/icons/employees_page_employee.svg',
+        'Автократия': '/images/icons/avtokratiya_page_employee.svg'
+    };
+
     // Группируем страницы по категориям
     const groupedPages = {
         'Документы': pages.filter(page => page.name === 'Документы'),
@@ -70,7 +76,7 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
 
             const data = await response.json();
             if (data.success) {
-                const filteredPositions = data.positions.filter(position => position.id !== 1);
+                const filteredPositions = data.positions.filter(position => position.id !== 1 && position.id !== 6);
                 setPositions(filteredPositions);
             }
         } catch (error) {
@@ -256,7 +262,15 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onEmployeeUpdated }) => 
         
         return (
             <div key={page.id} className="access-block">
-                <div className="access-block-title">{page.name}</div>
+                <div className="access-block-title">
+                    <Icon 
+                        width="20px" 
+                        height="20px" 
+                        url={categoryIcons[page.name]}
+                        className="category-icon"
+                    />
+                    {page.name}
+                </div>
                 <CustomTooltip text={disabled ? 'Доступно только для должности «Руководитель»' : ''} position="top" width="140px">
                     <div className="access-options">
                         <label className={`access-option ${disabled ? 'disabled' : ''}`}>

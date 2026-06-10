@@ -32,6 +32,9 @@
         line-height: 22px;
         color: var(--text-dark);
         font-weight: var(--font-weight-bold);
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
 
       .access-options{
@@ -108,6 +111,10 @@
   .add-employee-form{
     .access-container{
       .access-block{
+        .access-block-title > img {
+          display: none;
+        }
+        
         .access-options{
           .access-option{
             gap: 5px;

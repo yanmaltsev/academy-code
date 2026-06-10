@@ -12,6 +12,7 @@ const LessonsList = ({
     basePath, 
     selectedTags = [], 
     showOnlyFavorites = false,
+    searchQuery = '',
     onFavoritesUpdate 
 }) => {
     const navigate = useNavigate();
@@ -51,7 +52,7 @@ const LessonsList = ({
         return `${day} ${month} ${year}`;
     };
 
-    // Функция проверки: является ли урок новым (дата не старше 10 дней)
+    // Функция проверки: является ли урок новым (дата не старше 14 дней)
     const isLessonNew = (dateString) => {
         if (!dateString) return false;
         
@@ -110,6 +111,9 @@ const LessonsList = ({
                     url += `&tags=${tagId}`;
                 });
             }
+            if (searchQuery && searchQuery.trim()) {
+                url += `&search=${encodeURIComponent(searchQuery.trim())}`;
+            }
             
             const response = await fetch(url, {
                 method: 'GET',
@@ -138,17 +142,17 @@ const LessonsList = ({
         } finally {
             setLoading(false);
         }
-    }, [categoryId, showOnlyFavorites, selectedTags]);
+    }, [categoryId, showOnlyFavorites, selectedTags, searchQuery]);
 
     // Загружаем избранное при монтировании
     useEffect(() => {
         loadFavoriteLessons();
-    }, []);
+    }, [loadFavoriteLessons]);
 
     // Загружаем уроки при изменении зависимостей
     useEffect(() => {
         loadLessons(1);
-    }, [categoryId, showOnlyFavorites, selectedTags]);
+    }, [categoryId, showOnlyFavorites, selectedTags, searchQuery, loadLessons]);
 
     // Переключение избранного для урока (без перезагрузки списка)
     const toggleFavorite = useCallback(async (lessonId, e) => {
@@ -262,7 +266,12 @@ const LessonsList = ({
     if (lessons.length === 0) {
         return (
             <div className="not-found">
-                <p>Материалы не найдены</p>
+                <p>
+                    {searchQuery.trim() || selectedTags.length > 0 || showOnlyFavorites
+                        ? 'По вашему запросу ничего не найдено'
+                        : 'Материалы не найдены'
+                    }
+                </p>
             </div>
         );
     }

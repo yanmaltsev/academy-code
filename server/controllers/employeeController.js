@@ -125,9 +125,9 @@ const getPositions = async (req, res) => {
   try {
     // Получаем все должности кроме LPR
     const query = `
-      SELECT id, ru_name 
+      SELECT id, name, ru_name 
       FROM positions 
-      WHERE name != 'lpr'
+      WHERE name NOT IN ('lpr', 'expert')
       ORDER BY id
     `;
 
@@ -159,9 +159,11 @@ const addEmployee = async (req, res) => {
       });
     }
 
+    const normalizedLogin = login.toLowerCase();
+
     // Проверяем, не занят ли логин
-    const checkLoginQuery = 'SELECT id FROM users WHERE login = $1';
-    const checkLoginResult = await pool.query(checkLoginQuery, [login]);
+    const checkLoginQuery = 'SELECT id FROM users WHERE LOWER(login) = $1';
+    const checkLoginResult = await pool.query(checkLoginQuery, [normalizedLogin]);
 
     if (checkLoginResult.rows.length > 0) {
       return res.status(400).json({
@@ -425,7 +427,7 @@ const resetEmployeeProgress = async (req, res) => {
         AND NOT EXISTS (
           SELECT 1 FROM users_positions up
           JOIN positions p ON up.id_position = p.id
-          WHERE up.id_user = u.id AND p.name = 'lpr'
+          WHERE up.id_user = u.id AND p.name IN ('lpr', 'expert')
         )
     `;
 
@@ -733,14 +735,16 @@ const updateEmployee = async (req, res) => {
         message: 'Все обязательные поля должны быть заполнены'
       });
     }
+    
+    const normalizedLogin = login.toLowerCase();
 
     // Проверяем уникальность логина (если он меняется)
     if (login) {
       const checkLoginQuery = `
         SELECT id FROM users 
-        WHERE login = $1 AND id != $2
+        WHERE LOWER(login) = $1 AND id != $2
       `;
-      const loginResult = await pool.query(checkLoginQuery, [login, employeeId]);
+      const loginResult = await pool.query(checkLoginQuery, [normalizedLogin, employeeId]);
 
       if (loginResult.rows.length > 0) {
         return res.status(400).json({
@@ -935,7 +939,7 @@ const getEmployeeRating = async (req, res) => {
         SELECT 1 
         FROM users_positions up 
         WHERE up.id_user = u.id 
-          AND up.id_position != 1
+          AND up.id_position NOT IN (1, 6)
       )
     ORDER BY total_score DESC
     LIMIT 5;
@@ -1036,7 +1040,7 @@ const resetEmployeeCourseProgress = async (req, res) => {
         AND NOT EXISTS (
           SELECT 1 FROM users_positions up
           JOIN positions p ON up.id_position = p.id
-          WHERE up.id_user = u.id AND p.name = 'lpr'
+          WHERE up.id_user = u.id AND p.name IN ('lpr', 'expert')
         )
     `;
 
@@ -1123,7 +1127,7 @@ const unassignEmployeeCourse = async (req, res) => {
         AND NOT EXISTS (
           SELECT 1 FROM users_positions up
           JOIN positions p ON up.id_position = p.id
-          WHERE up.id_user = u.id AND p.name = 'lpr'
+          WHERE up.id_user = u.id AND p.name IN ('lpr', 'expert')
         )
     `;
 

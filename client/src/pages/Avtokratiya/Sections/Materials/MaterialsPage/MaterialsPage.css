@@ -1,0 +1,10 @@
+@media (max-width: 768px) {
+    .header-top:has(.materials-filters){
+        flex-direction: column;
+        align-items: start;
+
+        .header-right{
+            width: 100%;
+        }
+    }
+}

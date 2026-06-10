@@ -32,8 +32,8 @@ const checkUserAccess = async (userId) => {
         // Фильтруем null значения из массива должностей
         const userPositions = user.positions ? user.positions.filter(p => p.id !== null) : [];
         
-        // Проверяем, есть ли у пользователя должность с id = 1 (LPR)
-        const hasLprPosition = userPositions.some(pos => pos.id === 1);
+        // Проверяем, есть ли у пользователя должность с id = 1 или 6 (LPR)
+        const hasLprPosition = userPositions.some(pos => pos.id === 1 || pos.id === 6);
         
         let platformId = user.id; // По умолчанию используем свой id
         
@@ -44,7 +44,7 @@ const checkUserAccess = async (userId) => {
                 SELECT u.id
                 FROM users u
                 INNER JOIN users_positions up ON u.id = up.id_user
-                WHERE u.id_company = $1 AND up.id_position = 1
+                WHERE u.id_company = $1 AND up.id_position IN (1, 6)
                 LIMIT 1
             `;
             
