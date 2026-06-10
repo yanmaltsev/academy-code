@@ -799,9 +799,9 @@ const CoursesPage = () => {
                       {(course?.id_type_user === 1) ?
                         course.business_type
                         : (
-                          <div style={{display:"flex", alignItems:"center", gap:"5px"}}>
+                          <div style={{display:"flex", alignItems:"center", gap:"5px",height:"15px"}}>
                             <Icon url='/images/icons/star_white.svg' width={12} height={12} />
-                            {course.type_user_name}
+                            <img src={`${imageBaseUrl}/partners/${course.id_type_user}_text.svg?v=${imageVersion}`} height={10}></img>
                           </div>
                         )
                       }
