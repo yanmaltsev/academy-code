@@ -36,16 +36,16 @@ const HomePage = () => {
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
     const [openItems, setOpenItems] = useState([]);
-    const imageVersion = '7';
+    const imageVersion = '8';
 
     const updateExpertsScrollState = useCallback(() => {
-        const el = expertsScrollRef.current;
-        if (!el) return;
-        const { scrollLeft, scrollWidth, clientWidth } = el;
-        const maxScroll = scrollWidth - clientWidth;
-        const edge = 2;
-        setCanScrollLeft(scrollLeft > edge);
-        setCanScrollRight(maxScroll > edge && scrollLeft < maxScroll - edge);
+      const el = expertsScrollRef.current;
+      if (!el) return;
+      const { scrollLeft, scrollWidth, clientWidth } = el;
+      const maxScroll = scrollWidth - clientWidth;
+      const edge = 2;
+      setCanScrollLeft(scrollLeft > edge);
+      setCanScrollRight(maxScroll > edge && scrollLeft < maxScroll - edge);
     }, []);
 
     useLayoutEffect(() => {
