@@ -72,7 +72,7 @@ const ClubPage = () => {
             iconWidth: '168px',
             iconHeight: '133px',
             iconClass: 'icon-chat',
-            url: 'https://t.me/+nuhtkT0-xto4NGQy',
+            url: user?.unlimited ? 'https://t.me/+t3XSeLjigmtiMTgy' : 'https://t.me/+nuhtkT0-xto4NGQy',
             type: 'telegram'
         },
         {
@@ -102,7 +102,7 @@ const ClubPage = () => {
             iconWidth: '168px',
             iconHeight: '133px',
             iconClass: 'icon-tg-chat',
-            url: 'https://t.me/avtokratiya_club_bot',
+            url: user?.unlimited ? 'https://t.me/+CCZKGg06wlswZmEy' : 'https://t.me/+tQSnpmenaH8yYmFi',
             type: 'telegram'
         }
     ];

@@ -853,7 +853,6 @@ const LessonPage = () => {
                         <div className="tab-content">
                             {otherFiles.length > 0 && activeTab === 'materials' && (
                                 <div className="tab-pane">
-                                    <span className='tab-title'>Доп. материалы к уроку</span>
                                     <div className="lesson-files">
                                         {otherFiles.map((file) => (
                                             <div key={file.id} className="lesson-file-item" onClick={() => window.open(file.file_link, '_blank')}>
@@ -880,18 +879,12 @@ const LessonPage = () => {
 
                             {lesson?.abstract && activeTab === 'abstract' && (
                                 <div className="tab-pane">
-                                    <span className='tab-title'>Описание</span>
                                     <div className='abstract-section' dangerouslySetInnerHTML={{ __html: lesson?.abstract }}></div>
                                 </div>
                             )}
 
                             {lesson?.id_author && activeTab === 'author' && (
                                 <div className="tab-pane">
-                                    <span className='tab-title'>{(() => {
-                                        if (lesson?.id_category === 3) return 'О госте';
-                                        if (lesson?.id_category === 5) return 'О спикере';
-                                        return 'Об авторе';
-                                    })()}</span>
                                     <div className='author-section'>
                                         <img 
                                             src={`${imageBaseUrl}/users/${lesson?.id_author}.png`}

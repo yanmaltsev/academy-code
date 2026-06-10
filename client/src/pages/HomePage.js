@@ -706,7 +706,7 @@ const HomePage = () => {
                     <img className='cars-image' src={`/images/homePage/block1/cars.png?v=${imageVersion}`} />
                     <div className='dark-gradient'></div>
                     <img className='right-bottom-img yellow-gradient' src={`/images/homePage/block1/yellow_gradient.png?v=${imageVersion}`} />
-                    <img className='right-bottom-img' src={`/images/homePage/block1/kostya.png?v=${imageVersion}`} />  
+                    {/* <img className='right-bottom-img' src={`/images/homePage/block1/kostya.png?v=${imageVersion}`} />   */}
 
                     <div className='introduction'>
                         <h1>Как владельцу <span className='business'>автобизнеса</span> выстроить системный и масштабируемый бизнес?</h1>
