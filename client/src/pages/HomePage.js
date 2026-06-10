@@ -36,7 +36,7 @@ const HomePage = () => {
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
     const [openItems, setOpenItems] = useState([]);
-    const imageVersion = '8';
+    const imageVersion = '9';
 
     const updateExpertsScrollState = useCallback(() => {
       const el = expertsScrollRef.current;
@@ -1091,32 +1091,32 @@ const HomePage = () => {
 
                 <div className='lessons'>
                     <div className='lesson-card'>
-                        <img src={`${imageBaseUrl}/courses/3.png`}/>
+                        <img src={`${imageBaseUrl}/courses/3.png?v=${imageVersion}`}/>
                         <h2>Эффективный Яндекс.Директ для продажи автозапчастей</h2>
                         <p>Вы с нуля разберетесь в Яндекс Директе и своими руками запустите первую рекламную кампанию, чтобы получать заявки и контролировать результат, а не просто тратить бюджет.</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src={`${imageBaseUrl}/courses/17.png`}/>
+                        <img src={`${imageBaseUrl}/courses/17.png?v=${imageVersion}`}/>
                         <h2>Как участвовать в тендерах магазину запчастей и сервису?</h2>
                         <p>Для тех, кто давно смотрит в сторону тендеров, но каждый раз откладывает из-за ощущения, что там слишком сложно, запутанно и без отдельного специалиста не разобраться.</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src={`${imageBaseUrl}/courses/16.png`}/>
+                        <img src={`${imageBaseUrl}/courses/16.png?v=${imageVersion}`}/>
                         <h2>Как правильно пользоваться нормочасами?</h2>
                         <p>Что такое трудоемкость, как она считается, откуда берутся нормативы и как правильно пользоваться электронными каталогами, чтобы не ошибаться в расчетах и заказ-нарядах.</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src={`${imageBaseUrl}/courses/24.png`}/>
+                        <img src={`${imageBaseUrl}/courses/24.png?v=${imageVersion}`}/>
                         <h2>Как зарабатывать на свечах зажигания?</h2>
                         <p>Ошибки в подборе свечей зажигания - это возвраты, недовольные клиенты и потерянная прибыль. В мини-курсе разбираем практику для ежедневной работы.</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src={`${imageBaseUrl}/courses/6.png`}/>
+                        <img src={`${imageBaseUrl}/courses/6.png?v=${imageVersion}`}/>
                         <h2>Мастер-приемщик. Старт</h2>
                         <p>Стань мастером-приемщиком, который держит процесс и растит выручку. Все, что нужно с первого дня: от приема клиента до закрытия заказ-наряда.</p>
                     </div>
                     <div className='lesson-card'>
-                        <img src={`${imageBaseUrl}/courses/2.png`}/>
+                        <img src={`${imageBaseUrl}/courses/2.png?v=${imageVersion}`}/>
                         <h2>Подбор запчастей</h2>
                         <p>Стань подборщиком, к которому возвращаются за каждой деталью. С нуля до профи: каталоги, VIN, аналоги, сложные случаи. Скорость и точность, которые приносят деньги магазину.</p>
                     </div>
