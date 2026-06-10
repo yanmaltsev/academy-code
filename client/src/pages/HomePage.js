@@ -36,7 +36,7 @@ const HomePage = () => {
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
     const [openItems, setOpenItems] = useState([]);
-    const imageVersion = '6';
+    const imageVersion = '7';
 
     const updateExpertsScrollState = useCallback(() => {
         const el = expertsScrollRef.current;
