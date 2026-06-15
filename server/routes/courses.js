@@ -7,7 +7,8 @@ const { getCourses,
     getAdditionalMaterials,
     getFile,
     getTypesBusiness,
-    getCourseInfo } = require('../controllers/courseController');
+    getCourseInfo,
+    getCoursesAndLessonsStats } = require('../controllers/courseController');
 const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
@@ -15,6 +16,7 @@ const router = express.Router();
 router.get('/types-business', authenticateToken, getTypesBusiness);
 router.post('/assign', authenticateToken, assignCourseToUsers);
 router.get('/position', authenticateToken, getCourses);
+router.get('/courses-lessons-stats', authenticateToken, getCoursesAndLessonsStats);
 router.get('/files/:fileId', authenticateToken, getFile);
 router.get('/:courseId', authenticateToken, getCourseInfo);
 router.get('/:courseId/lessons', authenticateToken, getCourseWithLessons);

@@ -1,0 +1,24 @@
+.no-subscription-modal-progress, .no-subscription-modal-more-lessons, no-subscription-modal-full-access-benefits{
+    font-size: 16px;
+    line-height: 22px;
+}
+
+.no-subscription-modal-progress{
+    margin-bottom: 10px;
+}
+
+.no-subscription-modal-more-lessons, .no-subscription-modal-full-access-benefits{
+    margin-top: 10px;
+}
+
+.no-subscription-modal-pricing-section{
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+
+    .price{
+        font-weight: 600;
+    }
+}

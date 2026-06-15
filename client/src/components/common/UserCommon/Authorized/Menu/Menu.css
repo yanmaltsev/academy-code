@@ -44,6 +44,12 @@
     background: var(--bg-white);
     border-radius: 20px;
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-nav > div:first-child {
+    flex: 1;
 }
 
 .nav-item {
@@ -80,6 +86,21 @@
     margin-left: 12px;
     font-size: 16px;
     line-height: 22px;
+}
+
+.tg-buttons-actions{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    padding: 0px 30px 30px 30px;
+
+    .button{
+        width: stretch;
+        text-align: center;
+        padding: 13px 15px;
+        justify-content: center;
+    }
 }
 
 @media (max-width: 1024px) {

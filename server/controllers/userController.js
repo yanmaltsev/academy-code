@@ -794,7 +794,7 @@ const getUserStats = async (req, res) => {
         SELECT 
         (
           SELECT COUNT(*) 
-          FROM courses c
+          FROM courses c WHERE c.id_type_user = u.id_type OR c.id_type_user = 1
         ) as user_courses_count,
         (
           SELECT COUNT(DISTINCT c.id)

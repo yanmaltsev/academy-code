@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../../api/api';
 import './LessonsList.css';
 import Pagination from '../UI/Pagination/Pagination';
+import NoSubscriptionAvtokratiyaMaterialsModal from '../Modal/AcademyAvtokratiya/NoSubscriptionModal/NoSubscriptionAvtokratiyaMaterialsModal/NoSubscriptionAvtokratiyaMaterialsModal';
+import PaymentModal from '../Modal/AcademyAvtokratiya/PaymentModal/PaymentModal';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -13,7 +15,7 @@ const LessonsList = ({
     selectedTags = [], 
     showOnlyFavorites = false,
     searchQuery = '',
-    onFavoritesUpdate 
+    onFavoritesUpdate
 }) => {
     const navigate = useNavigate();
     const [lessons, setLessons] = useState([]);
@@ -29,6 +31,11 @@ const LessonsList = ({
         hasPrevPage: false
     });
 
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [modalType, setModalType] = useState('lesson');
+    const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+    const [materialsData, setMaterialsData] = useState(null);
+
     const baseUrl = 'https://academy-avtokratiya.storage.yandexcloud.net';
 
     // Функция склонения месяца
@@ -38,6 +45,30 @@ const LessonsList = ({
             'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
         ];
         return months[monthNumber];
+    };
+
+    const showSubscriptionModal = (type) => {
+        setModalType(type);
+        setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+    };
+
+    // Функция для открытия модального окна оплаты
+    const openPaymentModal = () => {
+        setIsModalOpen(false); // Закрываем текущее модальное окно
+        setIsPaymentModalOpen(true); // Открываем окно оплаты
+    };
+
+    // Функция для закрытия модального окна оплаты
+    const closePaymentModal = () => {
+        setIsPaymentModalOpen(false);
+    };
+
+    const handleSubscribe = () => {
+        openPaymentModal();
     };
 
     // Функция форматирования даты
@@ -144,6 +175,32 @@ const LessonsList = ({
         }
     }, [categoryId, showOnlyFavorites, selectedTags, searchQuery]);
 
+    const loadStatsData = useCallback(async () => {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            const statsResponse = await fetch(`${API_BASE_URL}/courses/courses-lessons-stats`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            const statsData = await statsResponse.json();
+            
+            if (statsData.success) {
+                setMaterialsData({
+                    totalCourses: statsData.total_courses,
+                    totalLessonsAllCourses: statsData.total_lessons
+                });
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки статистики:', error);
+        }
+    }, []);
+
     // Загружаем избранное при монтировании
     useEffect(() => {
         loadFavoriteLessons();
@@ -153,6 +210,10 @@ const LessonsList = ({
     useEffect(() => {
         loadLessons(1);
     }, [categoryId, showOnlyFavorites, selectedTags, searchQuery, loadLessons]);
+
+    useEffect(() => {
+        loadStatsData();
+    }, [loadStatsData]);
 
     // Переключение избранного для урока (без перезагрузки списка)
     const toggleFavorite = useCallback(async (lessonId, e) => {
@@ -221,7 +282,7 @@ const LessonsList = ({
 
     const handleCardClick = (lesson) => {
         if (lesson.disabled) {
-            alert('Этот материал доступен только по подписке. Оформите подписку для полного доступа.');
+            showSubscriptionModal(categoryName);
             return;
         }
         navigate(`${basePath}/${lesson.id}`);
@@ -332,6 +393,19 @@ const LessonsList = ({
                     onPageChange={handlePageChange}
                 />
             )}
+
+            <NoSubscriptionAvtokratiyaMaterialsModal 
+                isOpen={isModalOpen}
+                onClose={closeModal}
+                onConfirm={handleSubscribe}
+                type={modalType}
+                materialsData={materialsData} 
+            />
+
+            <PaymentModal 
+                isOpen={isPaymentModalOpen}
+                onClose={closePaymentModal}
+            />
         </>
     );
 };

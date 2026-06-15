@@ -226,6 +226,36 @@ const Menu = ({ isCollapsed, toggleSidebar, isMobile, isMobileOpen, closeMobileM
                         );
                     })}
                 </div>
+                {/* <div style={{padding: "0px 30px 10px 30px"}}>
+                    <div className="type-toggle">
+                        <button 
+                            type="button"
+                            className='toggle-option active'
+                            style={{lineHeight:"10px"}}
+                        >
+                            <Icon url='/images/icons/sun.svg'></Icon>
+                        </button>
+                        <button 
+                            type="button"
+                            className='toggle-option'
+                            style={{lineHeight:"10px"}}
+                        >
+                            <Icon url='/images/icons/moon.svg'></Icon>
+                        </button>
+                    </div>
+                </div>
+                {!isCollapsed &&
+                    <div className='tg-buttons-actions'>
+                        <button className='button button-normal button-white'>
+                            <Icon url='/images/icons/tg_primary.svg'></Icon>
+                            Чат
+                        </button>
+                        <button className='button button-normal button-primary-gradient'>
+                            <Icon url='/images/icons/tg_white.svg'></Icon>
+                            Канал
+                        </button>
+                    </div>
+                } */}
             </nav>
         </div>
     );

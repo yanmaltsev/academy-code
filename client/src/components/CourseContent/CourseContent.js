@@ -3,6 +3,8 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import './CourseContent.css';
 import { API_BASE_URL } from '../../api/api';
 import Icon from '../UI/Icon/Icon';
+import NoSubscriptionCourseModal from '../Modal/AcademyAvtokratiya/NoSubscriptionModal/NoSubscriptionCourseModal/NoSubscriptionCourseModal';
+import PaymentModal from '../Modal/AcademyAvtokratiya/PaymentModal/PaymentModal';
 
 const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
     const location = useLocation();
@@ -18,7 +20,37 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
     // Состояние для активного модуля
     const [activeModule, setActiveModule] = useState(null);
 
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [modalType, setModalType] = useState('lesson');
+    const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+
+    const [courseDetails, setCourseDetails] = useState(null);
+
     const isAvtokratiyaPage = location.pathname.includes('/avtokratiya');
+
+    const showSubscriptionModal = (type) => {
+        setModalType(type);
+        setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+    };
+
+    // Функция для открытия модального окна оплаты
+    const openPaymentModal = () => {
+        setIsModalOpen(false); // Закрываем текущее модальное окно
+        setIsPaymentModalOpen(true); // Открываем окно оплаты
+    };
+
+    // Функция для закрытия модального окна оплаты
+    const closePaymentModal = () => {
+        setIsPaymentModalOpen(false);
+    };
+
+    const handleSubscribe = () => {
+        openPaymentModal();
+    };
 
     useEffect(() => {
         if (courseId) {
@@ -91,6 +123,27 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
                 
                 setLessonsByModule(processedLessonsByModule);
                 setMaterials(courseData.materials || []);
+
+                const statsResponse = await fetch(`${API_BASE_URL}/courses/courses-lessons-stats`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const statsData = await statsResponse.json();
+
+                setCourseDetails({
+                    completedFirstLesson: getCompletedFirstLesson(processedLessonsByModule),
+                    lessonsCount: getLessonsCount(processedLessonsByModule)[0],
+                    testsCount: getLessonsCount(processedLessonsByModule)[1],
+                    courseName: courseData.course?.name,
+                    hasFinalTest: hasFinalTestInCourse(processedLessonsByModule),
+                    modules: getModulesStructure(processedLessonsByModule),
+                    totalCourses: statsData.success ? statsData.total_courses : 0,
+                    totalLessonsAllCourses: statsData.success ? statsData.total_lessons : 0
+                });
                 
                 // Получаем отсортированные ID модулей
                 const sortedIds = Object.keys(processedLessonsByModule).sort((a, b) => {
@@ -117,6 +170,63 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
         }
     };
 
+    // Подсчет пройденных уроков
+    const getCompletedFirstLesson = (lessonsData) => {
+        return Object.values(lessonsData)[0][0].completed;
+    };
+
+    // Подсчет общего количества уроков
+    const getLessonsCount = (lessonsData) => {
+        let countLesson = 0;
+        let countTest = 0;
+        Object.values(lessonsData).forEach(lessons => {
+            lessons.forEach(lesson => {
+                if (lesson.type === 1) {
+                    countLesson++;
+                }
+                if (lesson.type === 3) {
+                    countTest++;
+                }
+            });
+        });
+        return [countLesson, countTest];
+    };
+
+    // Проверка наличия итогового теста
+    const hasFinalTestInCourse = (lessonsData) => {
+        const lastModule = Object.values(lessonsData)[Object.values(lessonsData).length - 1];
+        const lastLesson = [...lastModule].reverse()[0];
+        const hasFinalTestInCourse = lastLesson?.name?.toLowerCase().includes('итоговый тест');
+        return hasFinalTestInCourse || false;
+    };
+
+    // Получение структуры модулей для отображения следующих уроков
+    const getModulesStructure = (lessonsData) => {
+        const modules = [];
+        const sortedModuleIds = Object.keys(lessonsData).sort((a, b) => {
+            if (a === "0") return -1;
+            if (b === "0") return 1;
+            return parseInt(a) - parseInt(b);
+        });
+
+        sortedModuleIds.forEach(moduleId => {
+            const moduleLessons = lessonsData[moduleId];
+            if (moduleLessons.length > 0) {
+                modules.push({
+                    id: moduleId,
+                    name: `Модуль ${moduleId}`,
+                    lessons: moduleLessons.map(lesson => ({
+                        id: lesson.id,
+                        name: lesson.name,
+                        type: lesson.type
+                    }))
+                });
+            }
+        });
+
+        return modules;
+    };
+
     // Функция для поиска модуля, содержащего текущий урок
     const findModuleWithLesson = (targetLessonId, lessonsData) => {
         for (const moduleId in lessonsData) {
@@ -140,7 +250,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
     // Открываем дополнительные материалы
     const handleAdditionalMaterials = (courseId) => {
         if (!hasFullAccess) {
-            alert('Дополнительные материалы доступны только по подписке. Оформите подписку для полного доступа.');
+            showSubscriptionModal('material');
             return;
         }
 
@@ -241,7 +351,7 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
     const handleLessonAction = (lesson) => {
         // Если урок заблокирован, показываем сообщение
         if (lesson.disabled) {
-            alert('Этот урок доступен только по подписке. Оформите подписку для полного доступа.');
+            showSubscriptionModal('lesson');
             return;
         }
 
@@ -268,109 +378,123 @@ const CourseContent = ({ courseId: propCourseId, lessonId: propLessonId }) => {
     };
 
     return (
-        <div className="course-content-menu">
-            {/* Переключатель модулей */}
-            {sortedModuleIds.length > 1 && (
-                <div className="type-toggle">
-                    {sortedModuleIds.map((moduleId, index) => {
-                        const isActive = activeModule === moduleId;
-                        const moduleLabel = sortedModuleIds.length > 2 ? `М${index + 1}` : `Модуль ${index + 1}`;
+        <>
+            <div className="course-content-menu">
+                {/* Переключатель модулей */}
+                {sortedModuleIds.length > 1 && (
+                    <div className="type-toggle">
+                        {sortedModuleIds.map((moduleId, index) => {
+                            const isActive = activeModule === moduleId;
+                            const moduleLabel = sortedModuleIds.length > 2 ? `М${index + 1}` : `Модуль ${index + 1}`;
 
-                        return (
-                            <button
-                                key={moduleId}
-                                className={`toggle-option ${isActive ? 'active' : ''}`}
-                                onClick={() => setActiveModule(moduleId)}
-                            >
-                                {moduleLabel}
-                            </button>
-                        );
-                    })}
-                </div>
-            )}
-
-            <div className="course-lessons-list">
-                {/* Показываем только активный модуль */}
-                {activeModule && lessonsByModule[activeModule] && (
-                    <div key={`module-${activeModule}`} className="course-module-section">
-                        {(() => {
-                            let lessonCounter = 1;
-                            return lessonsByModule[activeModule].map((lesson) => {
-                                const isLesson = lesson.type === 1 || lesson.type === 2;
-                                const currentNumber = isLesson ? lessonCounter : null;
-                                if (isLesson) {
-                                    lessonCounter++;
-                                }
-                                
-                                return (
-                                    <div 
-                                        key={lesson.id} 
-                                        className={`course-lesson-item ${isLessonActive(lesson) ? 'active-lesson' : ''} ${lesson.disabled ? 'disabled-lesson' : ''}`} 
-                                        onClick={() => handleLessonAction(lesson)}
-                                    >
-                                        <div className="course-lesson-left" style={{display: "flex"}}>
-                                            <Icon 
-                                                url={
-                                                    lesson.type === 1 
-                                                        ? (lesson.id == lessonId ? '/images/icons/lesson_video_yellow.svg' : '/images/icons/lesson_video.svg')
-                                                        : (lesson.id == lessonId ? '/images/icons/lesson_test_yellow.svg' : '/images/icons/lesson_test.svg')
-                                                } 
-                                                width="32" 
-                                                height="32"
-                                            />
-                                            <div className="course-lesson-info">
-                                                <span>
-                                                    {currentNumber && `${currentNumber}. `}
-                                                    {lesson.type === 3 ? 'Тест «' : ''}
-                                                    {lesson.name}
-                                                    {lesson.type === 3 ? '»' : ''}
-                                                </span>
-                                                    <div className="course-lesson-details" style={{display: "flex"}}>
-                                                    {getLessonAdditionalInfo(lesson) && (
-                                                        <>
-                                                            {getLessonAdditionalInfo(lesson)}
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="course-lesson-right">
-                                            {lesson.completed && ((lesson.score * 100 / lesson.scores) > 70) &&
-                                                (<Icon url='/images/icons/check_mark.svg' width={36} height={36}/>)
-                                            }
-                                        </div>
-                                    </div>
-                                );
-                            });
-                        })()}
+                            return (
+                                <button
+                                    key={moduleId}
+                                    className={`toggle-option ${isActive ? 'active' : ''}`}
+                                    onClick={() => setActiveModule(moduleId)}
+                                >
+                                    {moduleLabel}
+                                </button>
+                            );
+                        })}
                     </div>
                 )}
 
-                {materials.length !== 0 && (
-                    <div 
-                        key="additional-materials"
-                        className={`additional-materials course-lesson-item ${isAdditionalMaterialsActive() ? 'active-material' : ''} ${!hasFullAccess ? 'disabled-lesson' : ''}`} 
-                        onClick={() => handleAdditionalMaterials(courseId)}
-                    >
-                        <div className="course-lesson-left" style={{display: "flex"}}>
-                            <Icon 
-                                url={isAdditionalMaterialsActive() ? '/images/icons/lesson_materials_yellow.svg' : '/images/icons/lesson_materials.svg'}
-                                width="32" 
-                                height="32"
-                            />
-                            <div className="course-lesson-info">
+                <div className="course-lessons-list">
+                    {/* Показываем только активный модуль */}
+                    {activeModule && lessonsByModule[activeModule] && (
+                        <div key={`module-${activeModule}`} className="course-module-section">
+                            {(() => {
+                                let lessonCounter = 1;
+                                return lessonsByModule[activeModule].map((lesson) => {
+                                    const isLesson = lesson.type === 1;
+                                    const currentNumber = isLesson ? lessonCounter : null;
+                                    if (isLesson) {
+                                        lessonCounter++;
+                                    }
+                                    
+                                    return (
+                                        <div 
+                                            key={lesson.id} 
+                                            className={`course-lesson-item ${isLessonActive(lesson) ? 'active-lesson' : ''} ${lesson.disabled ? 'disabled-lesson' : ''}`} 
+                                            onClick={() => handleLessonAction(lesson)}
+                                        >
+                                            <div className="course-lesson-left" style={{display: "flex"}}>
+                                                <Icon 
+                                                    url={
+                                                        lesson.type === 1 
+                                                            ? (lesson.id == lessonId ? '/images/icons/lesson_video_yellow.svg' : '/images/icons/lesson_video.svg')
+                                                            : (lesson.id == lessonId ? '/images/icons/lesson_test_yellow.svg' : '/images/icons/lesson_test.svg')
+                                                    } 
+                                                    width="32" 
+                                                    height="32"
+                                                />
+                                                <div className="course-lesson-info">
+                                                    <span>
+                                                        {currentNumber && `${currentNumber}. `}
+                                                        {lesson.type === 3 ? 'Тест «' : ''}
+                                                        {lesson.name}
+                                                        {lesson.type === 3 ? '»' : ''}
+                                                    </span>
+                                                        <div className="course-lesson-details" style={{display: "flex"}}>
+                                                        {getLessonAdditionalInfo(lesson) && (
+                                                            <>
+                                                                {getLessonAdditionalInfo(lesson)}
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="course-lesson-right">
+                                                {lesson.completed && ((lesson.score * 100 / lesson.scores) > 70) &&
+                                                    (<Icon url='/images/icons/check_mark.svg' width={36} height={36}/>)
+                                                }
+                                            </div>
+                                        </div>
+                                    );
+                                });
+                            })()}
+                        </div>
+                    )}
+
+                    {materials.length !== 0 && (
+                        <div 
+                            key="additional-materials"
+                            className={`additional-materials course-lesson-item ${isAdditionalMaterialsActive() ? 'active-material' : ''} ${!hasFullAccess ? 'disabled-lesson' : ''}`} 
+                            onClick={() => handleAdditionalMaterials(courseId)}
+                        >
+                            <div className="course-lesson-left" style={{display: "flex"}}>
+                                <Icon 
+                                    url={isAdditionalMaterialsActive() ? '/images/icons/lesson_materials_yellow.svg' : '/images/icons/lesson_materials.svg'}
+                                    width="32" 
+                                    height="32"
+                                />
                                 <div className="course-lesson-info">
-                                    <span>Доп. материалы к курсу</span>
-                                    <div className="course-lesson-details" style={{display: "flex"}}>
-                                        {materials.length} шт.
+                                    <div className="course-lesson-info">
+                                        <span>Доп. материалы к курсу</span>
+                                        <div className="course-lesson-details" style={{display: "flex"}}>
+                                            {materials.length} шт.
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
-        </div>
+            <NoSubscriptionCourseModal 
+                isOpen={isModalOpen}
+                onClose={closeModal}
+                onConfirm={handleSubscribe}
+                type={modalType}
+                courseData={courseDetails}
+            />
+
+            <PaymentModal 
+                isOpen={isPaymentModalOpen}
+                onClose={closePaymentModal}
+            />
+        </>
     );
 };
 

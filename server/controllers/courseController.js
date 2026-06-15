@@ -1174,6 +1174,34 @@ const getTypesBusiness = async (req, res) => {
   }
 };
 
+const getCoursesAndLessonsStats = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    
+    const query = `
+      SELECT 
+        COUNT(DISTINCT c.id) as total_courses,
+        COUNT(l.id) as total_lessons
+      FROM courses c
+      LEFT JOIN lessons l ON l.id_course = c.id
+      WHERE c.id_type_user = (SELECT u.id_type FROM users u WHERE u.id = $1)
+        OR c.id_type_user = 1
+    `;
+      
+    const result = await pool.query(query, [userId]);
+    
+    res.json({
+      success: true,
+      total_courses: parseInt(result.rows[0].total_courses),
+      total_lessons: parseInt(result.rows[0].total_lessons)
+    });
+      
+  } catch (error) {
+    console.error('Ошибка получения статистики:', error);
+    res.status(500).json({ success: false, message: 'Ошибка сервера' });
+  }
+};
+
 module.exports = {
   getCourses,
   getCourseWithLessons,
@@ -1183,5 +1211,6 @@ module.exports = {
   getAdditionalMaterials,
   getFile,
   getTypesBusiness,
-  getCourseInfo
+  getCourseInfo,
+  getCoursesAndLessonsStats
 };

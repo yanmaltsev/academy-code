@@ -11,7 +11,6 @@ import './Layout.css';
 import Icon from '../../../UI/Icon/Icon';
 import { API_BASE_URL } from '../../../../api/api';
 
-// Вынесли SupportButton за пределы Layout, чтобы избежать пересоздания при ререндерах
 const SupportButton = ({ show, onHide, onOpen }) => {
   if (!show) return null;
   
@@ -39,6 +38,82 @@ const SupportButton = ({ show, onHide, onOpen }) => {
   );
 };
 
+const FloatingTelegramButton = ({ user, show, onHide }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  if (!show) return null;
+
+  const needSync = (user.tg === null || user.tg === undefined || user.tg === '') && !user.unlimited;
+  const urlChat = needSync 
+    ? `https://t.me/avtokratiya_club_bot?start=sync_platform_${user.id}` 
+    : (user.unlimited 
+        ? 'https://t.me/+t3XSeLjigmtiMTgy' 
+        : 'https://t.me/+nuhtkT0-xto4NGQy');
+  
+  const urlChannel = needSync 
+    ? `https://t.me/avtokratiya_club_bot?start=sync_platform_${user.id}` 
+    : (user.unlimited 
+        ? 'https://t.me/+CCZKGg06wlswZmEy' 
+        : 'https://t.me/+tQSnpmenaH8yYmFi');
+
+  const handleChatClick = () => {
+    window.open(urlChat, '_blank');
+    setIsExpanded(false);
+  };
+
+  const handleChannelClick = () => {
+    window.open(urlChannel, '_blank');
+    setIsExpanded(false);
+  };
+
+  const handleHide = (e) => {
+    e.stopPropagation();
+    onHide();
+    setIsExpanded(false);
+  };
+
+  return ReactDOM.createPortal(
+    <div 
+      className={`floating-tg-container ${isExpanded ? 'expanded' : ''}`}
+      onMouseEnter={() => setIsExpanded(true)}
+      onMouseLeave={() => setIsExpanded(false)}
+    >
+      <div className="floating-tg-button">
+        <img 
+          src='/images/icons/tg_white.svg' 
+          alt="Telegram" 
+          className="tg-icon"
+        />
+        <button 
+          className="tg-close-btn"
+          onClick={handleHide}
+          aria-label="Закрыть"
+        >
+          ×
+        </button>
+      </div>
+
+      <div className="tg-expanded-buttons">
+        <button 
+          className="tg-expanded-btn"
+          onClick={handleChatClick}
+        >
+          <img src='/images/icons/tg_white.svg' alt="Chat" />
+          Чат
+        </button>
+        <button 
+          className="tg-expanded-btn"
+          onClick={handleChannelClick}
+        >
+          <img src='/images/icons/tg_white.svg' alt="Channel" />
+          Канал
+        </button>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
 const Layout = ({ children, pageId, fallbackPath = '/' }) => {
   const [user, setUser] = useState(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -48,6 +123,7 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
   const [accessChecked, setAccessChecked] = useState(false);
   const [hasAccess, setHasAccess] = useState(true);
   const [showSupportIcon, setShowSupportIcon] = useState(true);
+  const [showTgButton, setShowTgButton] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [onboardingCompleted, setOnboardingCompleted] = useState(false);
   const checkPerformed = useRef(false);
@@ -59,6 +135,13 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
   });
 
   const publicRoutes = ['/', '/terms', '/privacy', '/join', '/confirm-email'];
+
+  const isLprOrExpert = useCallback(() => {
+    if (!user) return false;
+    return user?.positions?.some(position => 
+      position?.name === 'lpr' || position?.name === 'expert'
+    );
+  }, [user]);
 
   // Отслеживание для Яндекс.Метрики
   useEffect(() => {
@@ -105,11 +188,31 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
     }
   }, []);
 
+  useEffect(() => {
+    const tgHiddenUntil = localStorage.getItem('tgButtonHiddenUntil');
+    if (tgHiddenUntil) {
+      const hiddenUntil = new Date(parseInt(tgHiddenUntil));
+      const now = new Date();
+      if (now < hiddenUntil) {
+        setShowTgButton(false);
+      } else {
+        localStorage.removeItem('tgButtonHiddenUntil');
+        setShowTgButton(true);
+      }
+    }
+  }, []);
+
   // Функция для скрытия иконки на 12 часов
   const hideSupportIcon = useCallback(() => {
     const twelveHoursLater = Date.now() + (12 * 60 * 60 * 1000);
     localStorage.setItem('supportHiddenUntil', twelveHoursLater.toString());
     setShowSupportIcon(false);
+  }, []);
+
+  const hideTgButton = useCallback(() => {
+    const twelveHoursLater = Date.now() + (12 * 60 * 60 * 1000);
+    localStorage.setItem('tgButtonHiddenUntil', twelveHoursLater.toString());
+    setShowTgButton(false);
   }, []);
 
   // Функция для открытия чата поддержки
@@ -354,6 +457,11 @@ const Layout = ({ children, pageId, fallbackPath = '/' }) => {
             show={isAuthenticated && showSupportIcon}
             onHide={hideSupportIcon}
             onOpen={openSupportChat}
+          />
+          <FloatingTelegramButton 
+            user={user}
+            show={isAuthenticated && showTgButton && isLprOrExpert()}
+            onHide={hideTgButton}
           />
           <OnboardingModal 
             isOpen={showOnboarding}
