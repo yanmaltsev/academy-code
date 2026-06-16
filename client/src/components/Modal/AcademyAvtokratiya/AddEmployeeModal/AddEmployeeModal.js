@@ -19,6 +19,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
   const [message, setMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [quantity, setQuantity] = useState(0);
+  const [numberEmployees, setNumberEmployees] = useState(0);
 
   // ID должностей руководителя
   const DIRECTOR_POSITION_IDS = [4, 5]; // Руководитель id=4 и id=5
@@ -120,6 +121,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
       
       if (data.success) {
         setQuantity(data.employeeCount);
+        setNumberEmployees(data.numberEmployees);
       } else {
         setMessage('Ошибка загрузки количества сотрудников');
       }
@@ -459,7 +461,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onEmployeeAdded }) => {
             {/* Кнопка добавления */}
             <div className="add-employee-actions">
               <div className="add-employee-text">
-                Добавлено {quantity} из 10 сотрудников
+                Добавлено {quantity} из {numberEmployees} сотрудников
               </div>
               <button 
                 type="submit" 

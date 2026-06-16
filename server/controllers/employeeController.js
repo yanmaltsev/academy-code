@@ -185,6 +185,23 @@ const addEmployee = async (req, res) => {
 
     const { id_company, id_type, unlimited } = currentUserResult.rows[0];
 
+    // Получаем лимит сотрудников из таблицы companies
+    const companyQuery = `
+      SELECT number_employees 
+      FROM companies 
+      WHERE id = $1
+    `;
+    const companyResult = await pool.query(companyQuery, [id_company]);
+    
+    if (companyResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Компания не найдена'
+      });
+    }
+
+    const maxEmployees = parseInt(companyResult.rows[0].number_employees);
+
     // Проверяем количество сотрудников в компании
     const countEmployeesQuery = `
       SELECT COUNT(DISTINCT up.id_user) as employee_count 
@@ -195,7 +212,7 @@ const addEmployee = async (req, res) => {
     const countResult = await pool.query(countEmployeesQuery, [id_company]);
     const employeeCount = parseInt(countResult.rows[0].employee_count);
 
-    if (employeeCount >= 10) {
+    if (employeeCount >= maxEmployees) {
       return res.status(400).json({
         success: false,
         message: 'Превышено максимальное количество сотрудников'
@@ -879,19 +896,31 @@ const getQuantityEmployees = async (req, res) => {
 
   const currentUserQuery = 'SELECT id_company FROM users WHERE id = $1';
   const currentUserResult = await pool.query(currentUserQuery, [userId]);
+  const companyId = currentUserResult.rows[0].id_company;
 
+  // Получаем количество сотрудников
   const countEmployeesQuery = `
-    SELECT COUNT(DISTINCT up.id_user) as employee_count 
+    SELECT COUNT(DISTINCT up.id_user) as employee_count
     FROM users u
     LEFT JOIN users_positions up ON u.id = up.id_user
     WHERE u.id_company = $1
   `;
-  const countResult = await pool.query(countEmployeesQuery, [currentUserResult.rows[0].id_company]);
+  const countResult = await pool.query(countEmployeesQuery, [companyId]);
   const employeeCount = parseInt(countResult.rows[0].employee_count);
+
+  // Получаем лимит сотрудников из компании
+  const companyQuery = `
+    SELECT number_employees
+    FROM companies
+    WHERE id = $1
+  `;
+  const companyResult = await pool.query(companyQuery, [companyId]);
+  const numberEmployees = parseInt(companyResult.rows[0]?.number_employees || 0);
 
   res.json({
     success: true,
-    employeeCount: employeeCount
+    employeeCount: employeeCount,
+    numberEmployees: numberEmployees
   }); 
 }
 
